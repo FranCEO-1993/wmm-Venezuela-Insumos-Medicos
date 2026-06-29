@@ -26,6 +26,11 @@ export default function ActionCenter({ missions, updateMission, showToast, onClo
   const approveFunds = (id: string) => { updateMission(id, { status: 'funded', adminFeedback: null }, 'Zelle Enviado'); showToast('Zelle confirmado'); };
   const rejectFunds = (id: string) => { updateMission(id, { status: 'active', adminFeedback: 'Monto irregular o falta info.' }, 'Fondos Rechazados'); showToast('Rechazo enviado', 'error'); };
 
+  const approveAndCopy = (mission: Mission) => {
+    copyToClipboard(mission.angelZelle!);
+    approveFunds(mission.id);
+  };
+
   const copyToClipboard = (text: string) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
@@ -34,6 +39,7 @@ export default function ActionCenter({ missions, updateMission, showToast, onClo
 
   const btnClass = "p-2 rounded-lg transition-colors";
   const approveBtn = `${btnClass} bg-emerald-50 hover:bg-emerald-100 text-emerald-600`;
+  const compoundBtn = `${btnClass} bg-sky-50 hover:bg-sky-100 text-sky-600`;
   const rejectBtn = `${btnClass} bg-red-50 hover:bg-red-100 text-red-600`;
 
   return (
@@ -93,6 +99,7 @@ export default function ActionCenter({ missions, updateMission, showToast, onClo
                                 </td>
                                 <td className="p-2">
                                     <div className="flex gap-1.5">
+                                        <button onClick={() => approveAndCopy(m)} className={compoundBtn} title="Copy Zelle & Approve"><ClipboardCheck size={18}/></button>
                                         <button onClick={() => approveFunds(m.id)} className={approveBtn}><CheckCircle size={18}/></button>
                                         <button onClick={() => rejectFunds(m.id)} className={rejectBtn}><XCircle size={18}/></button>
                                     </div>
