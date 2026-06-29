@@ -1,10 +1,12 @@
 'use client';
-import { useState } from 'react';
-import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed } from 'lucide-react';
 import Tooltip from '@/components/ui/Tooltip';
 import { CATEGORIES } from '@/lib/constants';
 import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
 import type { CategoryId, ViewProps } from '@/lib/types';
+
+const RECEPTOR_PHONE_KEY = 'wmm_receptor_phone';
 
 const inputClass =
   'w-full bg-white border border-slate-300 rounded-xl p-3 text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors';
@@ -15,14 +17,39 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
   const [step, setStep] = useState(1);
   const [cat, setCat] = useState<CategoryId | null>(null);
   const [formData, setFormData] = useState({ hospital: '', address: '', contactName: '', phone: '', items: '', extremeUrgency: false });
+  const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [savedPhone, setSavedPhone] = useState('');
 
-  const myMissions = missions.filter(m => m.phone === formData.phone || m.id === 'm2');
+  // Remember the receptor's phone so "Mis Alertas" survives reloads (no login).
+  useEffect(() => {
+    const p = typeof window !== 'undefined' ? localStorage.getItem(RECEPTOR_PHONE_KEY) : null;
+    if (p) { setSavedPhone(p); setFormData(f => ({ ...f, phone: p })); }
+  }, []);
+
+  // Show alerts that match either the typed phone or the remembered one.
+  const trackedPhone = formData.phone || savedPhone;
+  const myMissions = trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [];
+
+  const captureLocation = () => {
+    if (!('geolocation' in navigator)) return showToast('GPS no disponible en este equipo', 'error');
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setGeo({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setLocating(false); showToast('Ubicación capturada'); },
+      () => { setLocating(false); showToast('No pudimos leer tu GPS. Escribe la zona.', 'error'); },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!cat) return;
-    const coords = getRandomCaracasCoords();
+    // Prefer real GPS; fall back to an approximate Caracas point only if no GPS.
+    const coords = geo ?? getRandomCaracasCoords();
     const newId = 'm' + Date.now();
+
+    if (typeof window !== 'undefined') localStorage.setItem(RECEPTOR_PHONE_KEY, formData.phone);
+    setSavedPhone(formData.phone);
 
     updateMission(newId, {
       id: newId, category: cat, ...formData,
@@ -36,7 +63,7 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
     setStep(3);
     setTimeout(() => {
       setTab('my_requests');
-      setStep(1); setCat(null);
+      setStep(1); setCat(null); setGeo(null);
     }, 4000);
   };
 
@@ -92,6 +119,10 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                         <div className="space-y-1.5"><label className={labelClass}>Centro <Tooltip text="Hospital, Clínica o Refugio oficial." /></label><input required value={formData.hospital} onChange={e => setFormData({...formData, hospital: e.target.value})} className={`${inputClass} text-sm`} placeholder="Hospital Clínico" /></div>
                         <div className="space-y-1.5"><label className={labelClass}>Zona Exacta</label><input required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: UCV, Caracas" /></div>
                     </div>
+                    <button type="button" onClick={captureLocation} disabled={locating} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-bold transition-colors ${geo ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-teal-50 border-teal-200 text-teal-700 hover:bg-teal-100'} disabled:opacity-60`}>
+                        {geo ? <MapPin size={16} /> : <LocateFixed size={16} className={locating ? 'animate-pulse' : ''} />}
+                        {locating ? 'Obteniendo ubicación…' : geo ? 'Ubicación GPS capturada ✓' : 'Usar mi ubicación (GPS)'}
+                    </button>
                     <div className="space-y-1.5"><label className={labelClass}>Tu Nombre / Cargo <Tooltip text="Quien reciba debe coincidir con este nombre." /></label><input required value={formData.contactName} onChange={e => setFormData({...formData, contactName: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: Dra. Pérez - Guardia" /></div>
                     <div className="space-y-1.5"><label className={labelClass}>WhatsApp de Contacto <Tooltip text="Admin te escribirá para verificar, y el Ángel te llamará al llegar." /></label><input required type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className={`${inputClass} text-lg font-mono`} placeholder="+58 414 1234567" /></div>
                     <button type="submit" className={`w-full ${CATEGORIES[cat].color} text-white font-black text-lg py-4 rounded-2xl mt-4 shadow-sm hover:shadow-md hover:brightness-105 transition-all flex justify-center items-center gap-2`}>{formData.extremeUrgency && <Siren size={20} className="animate-pulse" />} SOLICITAR AYUDA</button>

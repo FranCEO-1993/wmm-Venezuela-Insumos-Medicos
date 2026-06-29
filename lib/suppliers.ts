@@ -1,4 +1,6 @@
-export const SUPPLIERS = [
+import type { GeoPoint } from './utils';
+
+export const SUPPLIERS: GeoPoint[] = [
     {
       "name": "Farmatodo La Castellana",
       "chain": "Farmatodo",

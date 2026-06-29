@@ -1,13 +1,15 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Camera, FileText, UploadCloud, ChevronRight, Siren, Map, Navigation } from 'lucide-react';
+import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Camera, FileText, UploadCloud, ChevronRight, Siren, Map, Navigation, Store } from 'lucide-react';
 import Tooltip from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
-import { calculateDistance, calculateETA } from '@/lib/utils';
+import { SUPPLIERS } from '@/lib/suppliers';
+import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearest } from '@/lib/utils';
 import type { MissionStatus, ViewProps } from '@/lib/types';
 
 interface Coords { lat: number; lng: number; }
+const ANGEL_NAME_KEY = 'wmm_angel_name';
 
 const inputClass =
   'w-full bg-white border border-slate-300 rounded-xl p-4 mt-1 text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors';
@@ -24,6 +26,19 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
 
   const [location, setLocation] = useState<Coords | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const [angelName, setAngelName] = useState('');
+
+  // Lightweight identity (no login): remember the Ángel's name so Admin sees
+  // who took each mission.
+  useEffect(() => {
+    const n = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_NAME_KEY) : null;
+    if (n) setAngelName(n);
+  }, []);
+
+  const saveAngelName = (n: string) => {
+    setAngelName(n);
+    if (typeof window !== 'undefined') localStorage.setItem(ANGEL_NAME_KEY, n);
+  };
 
   useEffect(() => {
     if ("geolocation" in navigator) {
@@ -62,6 +77,9 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
 
   if (activeMission) {
     const CatInfo = CATEGORIES[activeMission.category];
+    const nearestSupplier = activeMission.lat != null && activeMission.lng != null
+      ? findNearest(activeMission.lat, activeMission.lng, SUPPLIERS)
+      : null;
     const getStepStatus = (stepName: MissionStatus) => {
         const flow: MissionStatus[] = ['active', 'pending_funds', 'funded', 'en_route'];
         const currentIndex = flow.indexOf(activeMission.status);
@@ -83,6 +101,11 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
         <div className={`${activeMission.extremeUrgency ? 'bg-red-50 border-red-300 ring-1 ring-red-500/15' : CatInfo.bgLight + ' ' + CatInfo.border} border rounded-2xl p-5 text-center shrink-0`}>
           <h2 className={`text-xl font-black ${activeMission.extremeUrgency ? 'text-red-700' : 'text-slate-900'}`}>{activeMission.hospital}</h2>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-center gap-1"><MapPin size={12}/> {activeMission.address}</p>
+          {activeMission.lat != null && activeMission.lng != null && (
+            <a href={mapsDirectionsUrl(activeMission.lat, activeMission.lng)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 bg-white border border-slate-200 text-blue-600 text-xs font-bold px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors shadow-sm">
+              <Navigation size={14} /> Cómo llegar al destino
+            </a>
+          )}
         </div>
         <div className="flex-1 overflow-y-auto space-y-4 scrollbar-hide">
             {activeMission.adminFeedback && (
@@ -90,6 +113,17 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                     <AlertTriangle className="text-red-500 shrink-0 mt-1"/>
                     <div><p className="text-[10px] font-bold uppercase text-red-600 tracking-widest mb-1">Miami Rechazó el Fondo</p><p className="text-sm text-red-700">{activeMission.adminFeedback}</p></div>
                 </div>
+            )}
+            {activeMission.status === 'active' && nearestSupplier && (
+            <div className="bg-teal-50 border border-teal-200 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in">
+                <span className="bg-white text-teal-600 rounded-lg p-2 ring-1 ring-teal-100 shrink-0"><Store size={20} /></span>
+                <div className="flex-1 min-w-0">
+                    <p className="text-[10px] text-teal-700 uppercase font-bold tracking-widest">Farmacia más cercana</p>
+                    <p className="text-sm font-bold text-slate-900 truncate">{nearestSupplier.point.name}</p>
+                    <p className="text-xs text-slate-500">{nearestSupplier.distanceKm.toFixed(1)} km del destino</p>
+                </div>
+                <a href={mapsDirectionsUrl(nearestSupplier.point.lat, nearestSupplier.point.lng)} target="_blank" rel="noopener noreferrer" className="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 transition-colors shrink-0"><Navigation size={14}/> Ir</a>
+            </div>
             )}
             {activeMission.status === 'active' && (
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm animate-in fade-in">
@@ -162,6 +196,10 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
 
   return (
     <div className="p-4 space-y-4 pb-20">
+      <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
+        <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Tu nombre (Ángel)</label>
+        <input value={angelName} onChange={e => saveAngelName(e.target.value)} placeholder="Ej: Pedro G." className="w-full bg-transparent text-slate-900 font-bold outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
+      </div>
       {!location && gpsError && (<div className="bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-500 flex justify-between items-center shadow-sm"><p className="flex items-center gap-2"><Map className="text-blue-500" size={16}/> {gpsError}</p><button onClick={() => setLocation({lat: 10.48, lng: -66.90})} className="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-slate-700 font-bold hover:bg-slate-200 transition-colors">Simular CCS</button></div>)}
       {openMissions.length === 0 ? (<div className="text-center text-slate-400 p-10 bg-white border border-slate-200 rounded-2xl border-dashed"><CheckCircle className="mx-auto mb-3 text-slate-300" size={48}/><p>El mapa está despejado.</p></div>
       ) : (
@@ -179,7 +217,7 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                 <h3 className={`text-xl font-bold mb-1 leading-tight ${m.extremeUrgency ? 'text-red-600' : 'text-slate-900'}`}>{m.hospital}</h3>
                 <p className="text-xs text-slate-500 mb-4">{m.address}</p>
                 {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex items-center gap-1 mb-4 uppercase animate-pulse shadow-sm"><Siren size={12}/> Prioridad Absoluta</div>}
-                <button onClick={() => { updateMission(m.id, { status: 'active', angelName: 'Tú' }, 'Misión Tomada por un Ángel'); showToast('Misión Asignada a ti'); }} className={`w-full ${m.extremeUrgency ? 'bg-red-600 hover:bg-red-500' : CatInfo.color + ' hover:brightness-105'} text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2`}>TOMAR MISIÓN <ChevronRight size={20}/></button>
+                <button onClick={() => { updateMission(m.id, { status: 'active', angelName: angelName || 'Ángel' }, `Misión Tomada por ${angelName || 'un Ángel'}`); showToast('Misión Asignada a ti'); }} className={`w-full ${m.extremeUrgency ? 'bg-red-600 hover:bg-red-500' : CatInfo.color + ' hover:brightness-105'} text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2`}>TOMAR MISIÓN <ChevronRight size={20}/></button>
               </div>
             );
           })}
