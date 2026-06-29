@@ -1,6 +1,7 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { getGroupedMedicines, GroupedMedicines, Medicine } from '@/lib/actions/medicine-actions';
+import TemplateManager from './template-manager';
 import { PlusCircle, Search, X } from 'lucide-react';
 import { useDebounce } from 'use-debounce';
 
@@ -28,7 +29,12 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const [medicines, setMedicines] = useState<GroupedMedicines>({});
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
+
+  useEffect(() => {
+    setIsSearching(searchTerm !== debouncedSearchTerm);
+  }, [searchTerm, debouncedSearchTerm]);
 
   // Use useMemo for initial loading
   useMemo(() => {
@@ -40,18 +46,17 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const filteredMedicines = useMemo(() => {
     if (!debouncedSearchTerm) return medicines;
     const lowerCaseSearch = debouncedSearchTerm.toLowerCase();
-    const result: GroupedMedicines = {};
-    for (const category in medicines) {
-      const filtered = medicines[category].filter(
+    return Object.entries(medicines).reduce((acc, [category, meds]) => {
+      const filtered = meds.filter(
         med =>
           med.nombre_generico.toLowerCase().includes(lowerCaseSearch) ||
           (med.presentacion || '').toLowerCase().includes(lowerCaseSearch)
       );
       if (filtered.length > 0) {
-        result[category] = filtered;
+        acc[category] = filtered;
       }
-    }
-    return result;
+      return acc;
+    }, {} as GroupedMedicines);
   }, [debouncedSearchTerm, medicines]);
 
   const handleSelect = (medicine: Medicine, isSelected: boolean) => {
@@ -130,7 +135,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
       <div className="bg-white p-3 rounded-2xl border border-slate-200 max-h-60 overflow-y-auto space-y-2">
         {(debouncedSearchTerm ? visibleCategories : (activeCategory ? [activeCategory] : [])).map(category => (
             <div key={category}>
-                {debouncedSearchTerm && <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider my-2 px-2">{category}</h3>}
+                {debouncedSearchTerm && visibleCategories.length > 1 && <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider my-2 px-2">{category}</h3>}
                 {(debouncedSearchTerm ? filteredMedicines[category] : medicines[category]).map(med => {
                     const isSelected = selectedItems.some(item => item.id === med.id);
                     return (
@@ -147,11 +152,15 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
                 })}
             </div>
         ))}
-        {debouncedSearchTerm && visibleCategories.length === 0 && (
+        {isSearching && (
+            <p className="text-sm text-slate-400 text-center py-4">Buscando...</p>
+        )}
+        {!isSearching && debouncedSearchTerm && visibleCategories.length === 0 && (
             <p className="text-sm text-slate-400 text-center py-4">No se encontraron insumos.</p>
         )}
       </div>
 
+      <TemplateManager selectedItems={selectedItems} onLoadTemplate={onSelectionChange} />
     </div>
   );
 }

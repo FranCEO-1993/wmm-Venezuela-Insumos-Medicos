@@ -41,16 +41,8 @@ export const mapsDirectionsUrl = (lat: number, lng: number): string =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
 
 // --- PROVEEDOR MÁS CERCANO ---
-export interface Supplier { 
-  name: string;
-  chain?: string;
-  address?: string;
-  phone?: string; // WhatsApp / contact number for calling ahead
-  lat: number;
-  lng: number;
-  is_verified?: boolean;
-  last_verified_at?: string; // ISO 8601 date string
-}
+import type { Supplier } from './types';
+
 
 /** Returns the nearest point from a list to (lat,lng), with distance in km. */
 export function findNearest<T extends Supplier>(lat: number, lng: number, points: T[]): { point: T; distanceKm: number } | null {
@@ -73,6 +65,21 @@ export function findNearest<T extends Supplier>(lat: number, lng: number, points
   return { point: best, distanceKm: bestDist };
 }
 
+/** Returns the N nearest points from a list to (lat,lng), with distance in km. */
+export function findNearestN<T extends Supplier>(lat: number, lng: number, points: T[], n: number): { point: T; distanceKm: number }[] {
+  if (!points.length || !lat || !lng) return [];
+
+  const withDist = points
+    .filter(p => p.lat && p.lng)
+    .map(p => ({
+      point: p,
+      distanceKm: calculateDistance(lat, lng, p.lat, p.lng)
+    }));
+  
+  return withDist.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, n);
+}
+
+
 // --- COORDENADAS ALEATORIAS ---
 // Used as a fallback if GPS fails, centers on Plaza Venezuela.
 const CARACAS_CENTER = { lat: 10.4979, lng: -66.8532 };
@@ -93,5 +100,12 @@ export function getRandomCaracasCoords(): { lat: number; lng: number } {
     lat: CARACAS_CENTER.lat + y,
     lng: CARACAS_CENTER.lng + new_x,
   };
+}
+
+import { type ClassValue, clsx } from "clsx"
+import { twMerge } from "tailwind-merge"
+ 
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
 }
 

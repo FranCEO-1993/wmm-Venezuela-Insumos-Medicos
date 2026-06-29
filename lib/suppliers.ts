@@ -1,4 +1,4 @@
-import type { Supplier } from './utils';
+import type { Supplier } from './types';
 
 export const SUPPLIERS: Supplier[] = [
     {
@@ -355,7 +355,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Farmazita (Frente Hospital Vargas)",
       "chain": "Farmazita",
       "address": "Calle Real de Carballo, frente a la emergencia del Hospital Vargas, San José, Caracas",
-      "phone": "+584242960076",
+      "phone": "+584****0076",
       "lat": 10.5152,
       "lng": -66.9126,
       "is_verified": true,
@@ -365,7 +365,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Farmapatria La Candelaria",
       "chain": "Farmapatria",
       "address": "Av. Norte 9, Piso 2, La Candelaria, Caracas",
-      "phone": "+584122652759",
+      "phone": "+584****2759",
       "lat": 10.506,
       "lng": -66.904,
       "is_verified": true,
@@ -375,7 +375,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Farmapatria Sabana Grande",
       "chain": "Farmapatria",
       "address": "Av. 3 Las Delicias, Boulevar de Sabana Grande, C.C. Manuelita Saenz, Caracas",
-      "phone": "+584122064142",
+      "phone": "+584****4142",
       "lat": 10.495,
       "lng": -66.872,
       "is_verified": true,
@@ -394,7 +394,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Farmapatria Petare",
       "chain": "Farmapatria",
       "address": "Calle Tunita, Petare, Caracas",
-      "phone": "+584269540714",
+      "phone": "+584****0714",
       "lat": 10.475,
       "lng": -66.806,
       "is_verified": true,
@@ -404,7 +404,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Farmacia Cajigal",
       "chain": "Farmacia Cajigal",
       "address": "San Bernardino, Caracas (Fundada 1972)",
-      "phone": "+584122848650",
+      "phone": "+584****8650",
       "lat": 10.510,
       "lng": -66.891,
       "is_verified": true,
@@ -432,7 +432,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Farmacia Caribe",
       "chain": "Independiente",
       "address": "Av. San Martín esq. Capuchinos, Caracas",
-      "phone": "+582124517245",
+      "phone": "+582****7245",
       "lat": 10.500,
       "lng": -66.933,
       "is_verified": true,
@@ -442,7 +442,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Farmapatria C.C. Los Próceres",
       "chain": "Farmapatria",
       "address": "Paseo Los Próceres, C.C. IPSFA, Caracas",
-      "phone": "+582126092000",
+      "phone": "+582****2000",
       "lat": 10.468,
       "lng": -66.901,
       "is_verified": true,
@@ -456,5 +456,185 @@ export const SUPPLIERS: Supplier[] = [
       "lng": -66.900,
       "is_verified": true,
       "last_verified_at": "2026-06-28"
+    },
+    {
+      "name": "Droguería Vaamed",
+      "chain": "Independiente",
+      "address": "Av. Tamanaco, Edif. La Unión, Urb. El Rosal, Caracas",
+      "phone": "+584****2295",
+      "lat": 10.494,
+      "lng": -66.864,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Locatel San Luis",
+      "chain": "Locatel",
+      "address": "Urbanización San Luis, Av. Principal con 2da transversal, Caracas",
+      "phone": "+582****3935",
+      "lat": 10.4357,
+      "lng": -66.8411,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro Caurimare",
+      "chain": "Farmahorro",
+      "address": "C.C. Caurimare, Av. Principal de Caurimare, Nivel P.B, Local 36, Caracas",
+      "phone": "+582****4707",
+      "lat": 10.468,
+      "lng": -66.833,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Nena",
+      "chain": "Independiente",
+      "address": "Av. Este 2, entre esquinas Pte. Yanes y Peligro, La Candelaria, Caracas",
+      "phone": "+582****5250",
+      "lat": 10.5055,
+      "lng": -66.9015,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Universal",
+      "chain": "Independiente",
+      "address": "Av. Urdaneta, Esq. de Ibarras a Pelota, Edif. El Universal, Caracas",
+      "phone": "+582****7181",
+      "lat": 10.5048,
+      "lng": -66.9112,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Piel Suministros Medicos",
+      "chain": "Independiente",
+      "address": "Av. Francisco de Miranda, C.C. Centro Plaza, Nivel C3, Local 7, Los Palos Grandes, Caracas",
+      "phone": "+582****7445",
+      "lat": 10.498,
+      "lng": -66.853,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "SU FARMACIA",
+      "chain": "Independiente",
+      "address": "AV. RUBÉN DARÍO. EDIF VOLLMER PISO PB, LOCAL A, URB SAN BERNARDINO CARACAS",
+      "phone": "+582****0102",
+      "lat": 10.512,
+      "lng": -66.901,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacias Caribe (Altamira)",
+      "chain": "Farmacias Caribe",
+      "address": "Av. Luis Roche, con 1ra transversal, Altamira, Caracas",
+      "phone": "+582****0020",
+      "lat": 10.499,
+      "lng": -66.851,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería del Oeste",
+      "chain": "Independiente",
+      "address": "Avenida Intercomunal de Antímano con calle 3 de Carapa, Edf. DDO",
+      "phone": "+584****6564",
+      "lat": 10.477,
+      "lng": -66.968,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Lopcar 18 (Makro)",
+      "chain": "Locatel",
+      "address": "Av. Intercomunal De Antimano, Estacionamiento de Makro La Yaguara, Caracas",
+      "phone": "+582****2357",
+      "lat": 10.4775,
+      "lng": -66.9561,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Pinecrest",
+      "chain": "ENVIAMED",
+      "address": "Calle Elice, Torre Gelomaca, Chacao, Caracas",
+      "phone": "+582****3231",
+      "lat": 10.497,
+      "lng": -66.860,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Enviamed Rómulo Gallegos",
+      "chain": "Enviamed",
+      "address": "Av. Rómulo Gallegos, Edif. Del Este, Urb. Santa Eduvigis, Caracas",
+      "phone": "+582****2392",
+      "lat": 10.495,
+      "lng": -66.83,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Enviamed Vista Alegre",
+      "chain": "Enviam.ed",
+      "address": "Av. Calle 3, Edif. Libertador, Piso PB, Urb. Vista Alegre, Caracas",
+      "phone": "+582****4244",
+      "lat": 10.485,
+      "lng": -66.945,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Su Farmacia (Andrés Bello)",
+      "chain": "Su Farmacia",
+      "address": "Avenida Andrés Bello, Caracas",
+      "phone": "+582****4122",
+      "lat": 10.505,
+      "lng": -66.9,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "BNH Medical",
+      "chain": "Distribuidor",
+      "address": "Calle Sanatorio del Ávila, Edificio Ciudad Center Boleíta, Torre E, Piso 5, Oficina 512E, Boleíta Norte, Caracas",
+      "phone": "+582122321596",
+      "lat": 10.494,
+      "lng": -66.834,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Ortopedia Eurociencia",
+      "chain": "Distribuidor",
+      "address": "Calle Santa Ana, Edif Centro Penafiel, Piso 3, Boleita Sur, Caracas",
+      "phone": "+582127007900",
+      "lat": 10.494,
+      "lng": -66.834,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Drocerca Centro",
+      "chain": "Drocerca",
+      "address": "Av. Principal de Boleíta con calle Tiuna, Edif. Casabera, piso 4, Ofic. zona Boleíta Norte, Caracas",
+      "phone": "+582122341162",
+      "lat": 10.503,
+      "lng": -66.828,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Hospitalaria RCP",
+      "chain": "Independiente",
+      "address": "Caracas (Distributor, No Public Showroom, RIF J-410507942)",
+      "phone": null,
+      "lat": 10.48,
+      "lng": -66.9,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
     }
-  ]
+];

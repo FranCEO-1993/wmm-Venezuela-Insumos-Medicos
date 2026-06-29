@@ -1,11 +1,12 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed } from 'lucide-react';
 import Tooltip from '@/components/ui/Tooltip';
+import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
 import MedicinePicker, { SelectedItem } from '@/components/dashboard/doctor/medicine-picker';
 import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
-import type { CategoryId, ViewProps } from '@/lib/types';
+import type { CategoryId, ViewProps, Mission } from '@/lib/types';
 
 const RECEPTOR_PHONE_KEY = 'wmm_receptor_phone';
 
@@ -32,7 +33,7 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
 
   // Show alerts that match either the typed phone or the remembered one.
   const trackedPhone = formData.phone || savedPhone;
-  const myMissions = trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [];
+  const myMissions = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
 
   const captureLocation = () => {
     if (!('geolocation' in navigator)) return showToast('GPS no disponible en este equipo', 'error');
@@ -73,6 +74,23 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
       setStep(3); // Show success screen
       setTab('my_requests');
       setStep(1); setCat(null); setGeo(null); setSelectedItems([]);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReRequest = async (mission: Mission) => {
+    if (submitting) return;
+    setSubmitting(true);
+    const newId = 'm' + Date.now();
+    try {
+      await updateMission(newId, {
+        ...mission,
+        id: newId,
+        status: 'pending_verification',
+        logs: [], // Start with fresh logs
+      }, `Re-solicitud creada desde misión #${mission.id.slice(-4)}`);
+      showToast('Nueva alerta enviada para verificación', 'success');
     } finally {
       setSubmitting(false);
     }
@@ -156,6 +174,21 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                                         </div>
                                     </div>
                                     <div className="p-4"><p className="text-sm font-bold text-slate-900 mb-2">{m.hospital} • <span className="font-normal text-slate-500">{m.items.length} Insumos</span></p>
+                                        {isEnRoute && m.angelName && (
+                                            <div className="mt-4 pt-4 border-t border-slate-100">
+                                                <WaButton 
+                                                    phone={m.phone} 
+                                                    message={`¡Hola ${m.angelName}! Soy ${m.contactName} desde ${m.hospital}. ¿Alguna novedad sobre la ruta?`}
+                                                    label="Contactar Ángel"
+                                                    className="w-full bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm"
+                                                />
+                                            </div>
+                                        )}
+                                        {isCompleted && (
+                                            <div className="mt-4 pt-4 border-t border-slate-100">
+                                                <button onClick={() => handleReRequest(m)} className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-all">Re-solicitar Insumos</button>
+                                            </div>
+                                        )}
                                         <div className="mt-4 border-t border-slate-100 pt-4 space-y-3"><p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-2">Historial de la Misión</p>{m.logs && m.logs.map((log, i) => (<div key={i} className="flex gap-3 text-xs"><span className="text-slate-400 font-mono shrink-0">{log.time}</span><span className={`${i === m.logs.length-1 ? 'text-slate-800 font-bold' : 'text-slate-500'}`}>{log.msg}</span></div>))}</div>
                                     </div>
                                 </div>

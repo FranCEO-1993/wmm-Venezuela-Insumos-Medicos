@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard } from 'lucide-react';
 import Tooltip from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
@@ -7,20 +7,23 @@ import ImageUploader from '@/components/ui/image-uploader';
 import { claimMission } from '@/lib/services/rpc-service';
 import { CATEGORIES } from '@/lib/constants';
 import { SUPPLIERS } from '@/lib/suppliers';
-import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearest } from '@/lib/utils';
-import type { Mission, MissionStatus, ViewProps } from '@/lib/types';
+import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN } from '@/lib/utils';
+import type { Mission, MissionStatus, ViewProps, Supplier } from '@/lib/types';
+import { Combobox } from '@/components/ui/combobox';
 
 interface Coords { lat: number; lng: number; }
 const ANGEL_NAME_KEY = 'wmm_angel_name';
+const ANGEL_ZELLE_KEY = 'wmm_angel_zelle';
 
 const inputClass =
   'w-full bg-white border border-slate-300 rounded-xl p-4 mt-1 text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors';
 
 export default function AngelView({ missions, updateMission, showToast }: ViewProps) {
-  const activeMission = missions.find(m => (['active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status));
+  const activeMission = useMemo(() => missions.find(m => (['active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);
   const [costInput, setCostInput] = useState('');
   const [zelleInput, setZelleInput] = useState('');
   const [notesInput, setNotesInput] = useState('');
+  const [selectedSupplier, setSelectedSupplier] = useState('');
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
   
@@ -31,9 +34,28 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [angelName, setAngelName] = useState('');
 
+  // Triage order: extreme-urgency first, then nearest (when GPS is known).
+  const openMissions = useMemo(() => {
+    return missions
+      .filter(m => m.status === 'open')
+      .sort((a, b) => {
+        if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
+        if (a.priority !== b.priority) return a.priority === 'Urgent' ? -1 : 1;
+        if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
+          return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
+        }
+        return 0;
+      });
+  }, [missions, location]);
+
+  const sortedSuppliers = useMemo(() => [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name)), []);
+
+
   useEffect(() => {
-    const n = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_NAME_KEY) : null;
-    if (n) setAngelName(n);
+    const name = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_NAME_KEY) : null;
+    const zelle = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_ZELLE_KEY) : null;
+    if (name) setAngelName(name);
+    if (zelle) setZelleInput(zelle);
   }, []);
 
   const saveAngelName = (n: string) => {
@@ -41,23 +63,42 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
     if (typeof window !== 'undefined') localStorage.setItem(ANGEL_NAME_KEY, n);
   };
 
+  const saveZelle = (z: string) => {
+    setZelleInput(z);
+    if (typeof window !== 'undefined') localStorage.setItem(ANGEL_ZELLE_KEY, z);
+  };
+
   useEffect(() => {
     if ("geolocation" in navigator) {
       const watchId = navigator.geolocation.watchPosition(
-        (pos) => { setLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setGpsError(null); },
+        (pos) => { 
+          const newLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          setLocation(newLocation); 
+          setGpsError(null);
+        },
         () => setGpsError("GPS Desactivado"),
         { enableHighAccuracy: true }
       );
       return () => navigator.geolocation.clearWatch(watchId);
     }
-  }, []);
+  }, [activeMission]);
 
   const handleRequestFunds = async (id: string) => {
     if (loading) return;
     if (!costInput || !zelleInput) return showToast('Llena el Monto y tu Zelle', 'error');
+    if (!selectedSupplier) return showToast('Selecciona la farmacia donde estás comprando', 'error');
     setLoading(id);
     try {
-      await updateMission(id, { status: 'pending_funds', cost: costInput, angelZelle: zelleInput, angelNotes: notesInput, adminFeedback: null }, `Cotización enviada: $${costInput}`);
+      const supplier = SUPPLIERS.find(s => s.name === selectedSupplier);
+      await updateMission(id, { 
+        status: 'pending_funds', 
+        cost: costInput, 
+        angelZelle: zelleInput, 
+        angelNotes: notesInput, 
+        adminFeedback: null,
+        supplier_id: supplier?.name, // Using name as ID for simplicity
+        supplier_name: selectedSupplier,
+      }, `Cotización enviada: $${costInput} desde ${selectedSupplier}`);
       showToast('Cotización enviada a Miami');
     } finally {
       setLoading(null);
@@ -92,9 +133,6 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
 
   if (activeMission) {
     const CatInfo = CATEGORIES[activeMission.category];
-    const nearestSupplier = activeMission.lat != null && activeMission.lng != null
-      ? findNearest(activeMission.lat, activeMission.lng, SUPPLIERS)
-      : null;
     const getStepStatus = (stepName: MissionStatus) => {
         const flow: MissionStatus[] = ['active', 'pending_funds', 'funded', 'en_route'];
         const currentIndex = flow.indexOf(activeMission.status);
@@ -129,20 +167,6 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                     <div><p className="text-[10px] font-bold uppercase text-red-600 tracking-widest mb-1">Miami Rechazó el Fondo</p><p className="text-sm text-red-700">{activeMission.adminFeedback}</p></div>
                 </div>
             )}
-            {activeMission.status === 'active' && nearestSupplier && (
-            <div className="bg-teal-50 border border-teal-200 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in">
-                <span className="bg-white text-teal-600 rounded-lg p-2 ring-1 ring-teal-100 shrink-0"><Store size={20} /></span>
-                <div className="flex-1 min-w-0">
-                    <p className="text-[10px] text-teal-700 uppercase font-bold tracking-widest">Farmacia más cercana</p>
-                    <p className="text-sm font-bold text-slate-900 truncate">{nearestSupplier.point.name}</p>
-                    <p className="text-xs text-slate-500">{nearestSupplier.point.phone}</p>
-                </div>
-                <div className="flex gap-2">
-                    {nearestSupplier.point.phone && <a href={`tel:${nearestSupplier.point.phone}`} className="bg-white hover:bg-slate-50 border border-slate-200 text-blue-600 text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 transition-colors shrink-0"><Phone size={14}/> Llamar</a>}
-                    <a href={mapsDirectionsUrl(nearestSupplier.point.lat, nearestSupplier.point.lng)} target="_blank" rel="noopener noreferrer" className="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 transition-colors shrink-0"><Navigation size={14}/> Ir</a>
-                </div>
-            </div>
-            )}
             {activeMission.status === 'active' && (
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm animate-in fade-in">
                 <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -151,15 +175,26 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                 </div>
                 <div className="space-y-5">
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase">1. Monto Exacto a Pagar (USD)</label>
+                        <label className="text-xs font-bold text-slate-500 uppercase">1. Farmacia donde Compras</label>
+                        <Combobox
+                            options={sortedSuppliers.map(s => ({ value: s.name, label: s.name }))}
+                            value={selectedSupplier}
+                            onChange={setSelectedSupplier}
+                            placeholder="Selecciona una farmacia..."
+                            searchPlaceholder="Buscar farmacia..."
+                            emptyText="No se encontró la farmacia."
+                        />
+                    </div>
+                    <div>
+                        <label className="text-xs font-bold text-slate-500 uppercase">2. Monto Exacto a Pagar (USD)</label>
                         <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-300 mt-1 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-colors"><DollarSign className="text-emerald-500 ml-2" /><input type="number" value={costInput} onChange={e => setCostInput(e.target.value)} placeholder="0.00" className="w-full bg-transparent p-2 text-slate-900 font-black text-2xl outline-none placeholder:text-slate-300" /></div>
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase">2. Zelle de Recepción</label>
-                        <input type="text" value={zelleInput} onChange={e => setZelleInput(e.target.value)} placeholder="email@zelle.com o Teléfono" className={`${inputClass} text-base`} />
+                        <label className="text-xs font-bold text-slate-500 uppercase">3. Zelle de Recepción</label>
+                        <input type="text" value={zelleInput} onChange={e => saveZelle(e.target.value)} placeholder="email@zelle.com o Teléfono" className={`${inputClass} text-base`} />
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase flex items-center gap-1">3. Notas para Miami <span className="text-slate-400 font-normal normal-case">(Opcional)</span></label>
+                        <label className="text-xs font-bold text-slate-500 uppercase flex items-center gap-1">4. Notas para Miami <span className="text-slate-400 font-normal normal-case">(Opcional)</span></label>
                         <input type="text" value={notesInput} onChange={e => setNotesInput(e.target.value)} placeholder="Ej: Faltó gasas, pero compré más suero..." className={`${inputClass} text-sm`} />
                     </div>
                 </div>
@@ -222,18 +257,6 @@ Insumos:
     navigator.clipboard.writeText(details);
     showToast('Detalles de la misión copiados');
   };
-
-  // Triage order: extreme-urgency first, then nearest (when GPS is known).
-  const openMissions = missions
-    .filter(m => m.status === 'open')
-    .sort((a, b) => {
-      if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
-      if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
-        return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
-      }
-      return 0;
-    });
-
 
   const handleTakeMission = async (missionId: string) => {
     if (loading) return;

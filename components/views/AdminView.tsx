@@ -1,12 +1,17 @@
 'use client';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, FileText, Camera, ClipboardCheck } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, FileText, Camera, ClipboardCheck, ListTodo } from 'lucide-react';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps } from '@/lib/types';
+import ActionCenter from './admin/ActionCenter';
 
 export default function AdminView({ missions, updateMission, showToast }: ViewProps) {
-  const pendingVerification = missions.filter(m => m.status === 'pending_verification');
-  const pendingFunds = missions.filter(m => m.status === 'pending_funds');
-  const completed = missions.filter(m => m.status === 'completed');
+  const pendingVerification = useMemo(() => missions.filter(m => m.status === 'pending_verification'), [missions]);
+  const pendingFunds = useMemo(() => missions.filter(m => m.status === 'pending_funds'), [missions]);
+  const completed = useMemo(() => missions.filter(m => m.status === 'completed'), [missions]);
+  const [showActionCenter, setShowActionCenter] = useState(false);
+  const totalActions = pendingVerification.length + pendingFunds.length;
+
 
   const approveSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Verificada y Publicada por Admin'); showToast('Misión publicada en el mapa'); };
   const rejectSOS = (id: string) => { updateMission(id, { status: 'rejected' }, 'Rechazada por Admin'); showToast('Misión rechazada y archivada', 'error'); };
@@ -24,6 +29,15 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
 
   return (
     <div className="p-4 space-y-8 pb-20">
+      <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-slate-900">Admin Central</h1>
+          <button onClick={() => setShowActionCenter(true)} className="relative bg-teal-600 text-white font-bold text-sm px-4 py-2 rounded-xl shadow-sm flex items-center gap-2 hover:bg-teal-500 transition-colors">
+              <ListTodo size={18}/>
+              Acciones ({totalActions})
+              {totalActions > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 ring-2 ring-white text-[10px] animate-pulse">{totalActions}</span>}
+          </button>
+      </div>
+
       <div>
         <h2 className="text-sm font-bold text-amber-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ShieldAlert size={18}/> SOS por Verificar ({pendingVerification.length})</h2>
         {pendingVerification.length === 0 ? (
@@ -119,6 +133,10 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           </div>
         )}
       </div>
+
+      {showActionCenter && (
+        <ActionCenter missions={missions} updateMission={updateMission} showToast={showToast} onClose={() => setShowActionCenter(false)} />
+      )}
     </div>
   );
 }

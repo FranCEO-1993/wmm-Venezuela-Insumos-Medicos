@@ -45,6 +45,8 @@ export interface Mission {
   logs: MissionLog[];
   receipt_url?: string;
   delivery_photo_url?: string;
+  supplier_id?: string | null;
+  supplier_name?: string | null;
 }
 
 export interface CategoryConfig {
@@ -70,3 +72,15 @@ export interface ViewProps {
   updateMission: (id: string, newData: Partial<Mission>, logMsg?: string | null) => void;
   showToast: (message: string, type?: ToastType) => void;
 }
+
+export interface Supplier { 
+  name: string;
+  chain?: string;
+  address?: string;
+  phone?: string | null; // WhatsApp / contact number for calling ahead
+  lat: number;
+  lng: number;
+  is_verified?: boolean;
+  last_verified_at?: string; // ISO 8601 date string
+}
+
