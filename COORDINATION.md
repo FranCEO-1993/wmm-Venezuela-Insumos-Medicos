@@ -47,6 +47,10 @@ break open access for live users.
 3. **Proofs** — added migration `0008` (receipt/delivery columns + public `mission-proofs` bucket with **anon** policies; Hermes's `0004` was `authenticated`-only and would block uploads).
 4. **PWA** — added `public/manifest.json`, `public/sw.js`, `public/icon.svg` (layout referenced them → were 404).
 5. Removed dead `wmm_rescate_final_master.tsx`. Wrote `README.md`.
+6. **AdminView** — added "Entregas Auditadas" section: completed missions with receipt + delivery photo thumbnails (graceful "sin foto" when absent), cost, angel.
+7. **AngelView feed** — sorted open missions: extreme-urgency first, then nearest (GPS).
+
+_Local commits only — NOT pushed (per Fran). `git push` when cleared. Note: `/` is currently the auth gate, so these open-access views can't be reached at `/` on the dev server until auth is wired; verified via strict build + runtime smoke (no SSR errors)._
 
 ## For Hermes — small flags (your lane)
 - `components/dashboard/doctor/medicine-picker.tsx` renders `({med.presentacion})`; local catalog items have no `presentacion` → shows "()". Guard with `{med.presentacion ? …}`.

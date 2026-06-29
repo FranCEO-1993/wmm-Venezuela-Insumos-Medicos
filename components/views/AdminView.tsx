@@ -1,11 +1,12 @@
 'use client';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy } from 'lucide-react';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, FileText, Camera, ClipboardCheck } from 'lucide-react';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps } from '@/lib/types';
 
 export default function AdminView({ missions, updateMission, showToast }: ViewProps) {
   const pendingVerification = missions.filter(m => m.status === 'pending_verification');
   const pendingFunds = missions.filter(m => m.status === 'pending_funds');
+  const completed = missions.filter(m => m.status === 'completed');
 
   const approveSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Verificada y Publicada por Admin'); showToast('Misión publicada en el mapa'); };
   const rejectSOS = (id: string) => { updateMission(id, { status: 'rejected' }, 'Rechazada por Admin'); showToast('Misión rechazada y archivada', 'error'); };
@@ -91,6 +92,51 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           </div>
         )}
       </div>
+
+      <div className="h-px w-full bg-slate-200"></div>
+
+      <div>
+        <h2 className="text-sm font-bold text-teal-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ClipboardCheck size={18}/> Entregas Auditadas ({completed.length})</h2>
+        {completed.length === 0 ? (
+          <p className={emptyClass}>Aún no hay entregas completadas.</p>
+        ) : (
+          <div className="space-y-4">
+            {completed.map(m => (
+              <div key={m.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <div className="flex justify-between items-start mb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900">{m.hospital}</h3>
+                    <p className="text-xs text-slate-500 flex items-center gap-1"><User size={12} className="text-emerald-500"/> {m.angelName ?? 'Ángel'}</p>
+                  </div>
+                  {m.cost && <span className="text-lg font-black text-emerald-600">${m.cost}</span>}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <AuditPhoto url={m.receipt_url} label="Factura" icon={<FileText size={20} />} />
+                  <AuditPhoto url={m.delivery_photo_url} label="Entrega" icon={<Camera size={20} />} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+function AuditPhoto({ url, label, icon }: { url?: string; label: string; icon: React.ReactNode }) {
+  if (!url) {
+    return (
+      <div className="aspect-video rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center gap-1 text-slate-400">
+        {icon}
+        <span className="text-[10px] font-bold uppercase tracking-wide">{label} · sin foto</span>
+      </div>
+    );
+  }
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="group relative aspect-video rounded-xl border border-slate-200 overflow-hidden block">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={url} alt={label} className="w-full h-full object-cover" />
+      <span className="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[10px] font-bold uppercase tracking-wide py-1 text-center">{label}</span>
+    </a>
   );
 }

@@ -223,7 +223,16 @@ Insumos:
     showToast('Detalles de la misión copiados');
   };
 
-  const openMissions = missions.filter(m => m.status === 'open');
+  // Triage order: extreme-urgency first, then nearest (when GPS is known).
+  const openMissions = missions
+    .filter(m => m.status === 'open')
+    .sort((a, b) => {
+      if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
+      if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
+        return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
+      }
+      return 0;
+    });
 
 
   const handleTakeMission = async (missionId: string) => {
