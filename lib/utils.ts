@@ -1,5 +1,6 @@
 // --- FUNCIONES MATEMÁTICAS Y DE TIEMPO ---
 export function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  if (!lat1 || !lon1 || !lat2 || !lon2) return 0;
   const R = 6371;
   const dLat = (lat2 - lat1) * (Math.PI / 180);
   const dLon = (lon2 - lon1) * (Math.PI / 180);
@@ -8,16 +9,25 @@ export function calculateDistance(lat1: number, lon1: number, lat2: number, lon2
 }
 
 export function calculateETA(distanceKm: number): number {
-  return Math.max(1, Math.round((distanceKm * 1.3) / 25 * 60));
-}
-
-export function getRandomCaracasCoords(): { lat: number; lng: number } {
-  return { lat: 10.4806 + (Math.random() - 0.5) * 0.1, lng: -66.9036 + (Math.random() - 0.5) * 0.1 };
+  // More realistic ETA: 3.5 mins per KM average in Caracas traffic + 5 min base.
+  return Math.max(5, Math.round(5 + (distanceKm * 3.5)));
 }
 
 export function getTimestamp(): string {
+  // Venezuela uses 24-hour time.
   const now = new Date();
-  return `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+  const options: Intl.DateTimeFormatOptions = {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'America/Caracas',
+  };
+  try {
+    return new Intl.DateTimeFormat('es-VE', options).format(now);
+  } catch (e) {
+    // Fallback for environments without full Intl support
+    return `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+  }
 }
 
 // --- GENERADORES DE WHATSAPP (DEEP LINKS) ---
@@ -27,9 +37,6 @@ export const generateWaLink = (phone: string, text: string): string => {
 };
 
 // --- NAVEGACIÓN (DEEP LINK A MAPS) ---
-// Universal Google Maps directions link. On a phone it opens the native
-// Google/Apple Maps app with turn-by-turn; on desktop it opens the browser.
-// Zero cost, no API key, no SDK.
 export const mapsDirectionsUrl = (lat: number, lng: number): string =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
 
@@ -38,12 +45,44 @@ export interface GeoPoint { name: string; chain?: string; address?: string; lat:
 
 /** Returns the nearest point from a list to (lat,lng), with distance in km. */
 export function findNearest<T extends GeoPoint>(lat: number, lng: number, points: T[]): { point: T; distanceKm: number } | null {
-  if (!points.length) return null;
-  let best = points[0];
-  let bestDist = calculateDistance(lat, lng, best.lat, best.lng);
-  for (const p of points.slice(1)) {
-    const d = calculateDistance(lat, lng, p.lat, p.lng);
-    if (d < bestDist) { best = p; bestDist = d; }
+  if (!points.length || !lat || !lng) return null;
+  
+  let best: T | null = null;
+  let bestDist = Infinity;
+
+  for (const p of points) {
+    if (p.lat && p.lng) {
+        const d = calculateDistance(lat, lng, p.lat, p.lng);
+        if (d < bestDist) {
+            best = p;
+            bestDist = d;
+        }
+    }
   }
+
+  if (!best) return null;
   return { point: best, distanceKm: bestDist };
 }
+
+// --- COORDENADAS ALEATORIAS ---
+// Used as a fallback if GPS fails, centers on Plaza Venezuela.
+const CARACAS_CENTER = { lat: 10.4979, lng: -66.8532 };
+const RANDOM_RADIUS_DEG = 0.08; // Approx 8-9km radius
+
+export function getRandomCaracasCoords(): { lat: number; lng: number } {
+  const u = Math.random();
+  const v = Math.random();
+  const w = RANDOM_RADIUS_DEG * Math.sqrt(u);
+  const t = 2 * Math.PI * v;
+  const x = w * Math.cos(t);
+  const y = w * Math.sin(t);
+
+  // Adjust for Earth's curvature
+  const new_x = x / Math.cos(CARACAS_CENTER.lat * Math.PI / 180);
+
+  return {
+    lat: CARACAS_CENTER.lat + y,
+    lng: CARACAS_CENTER.lng + new_x,
+  };
+}
+

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed } from 'lucide-react';
 import Tooltip from '@/components/ui/Tooltip';
 import { CATEGORIES } from '@/lib/constants';
+import MedicinePicker, { SelectedItem } from '@/components/dashboard/doctor/medicine-picker';
 import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
 import type { CategoryId, ViewProps } from '@/lib/types';
 
@@ -16,9 +17,11 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
   const [tab, setTab] = useState<'new' | 'my_requests'>('new');
   const [step, setStep] = useState(1);
   const [cat, setCat] = useState<CategoryId | null>(null);
-  const [formData, setFormData] = useState({ hospital: '', address: '', contactName: '', phone: '', items: '', extremeUrgency: false });
+  const [formData, setFormData] = useState({ hospital: '', address: '', contactName: '', phone: '', extremeUrgency: false });
+  const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [savedPhone, setSavedPhone] = useState('');
 
   // Remember the receptor's phone so "Mis Alertas" survives reloads (no login).
@@ -41,9 +44,14 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!cat) return;
+    if (selectedItems.length === 0) return showToast('Debes seleccionar al menos un insumo.', 'error');
+
+    setSubmitting(true);
+
     // Prefer real GPS; fall back to an approximate Caracas point only if no GPS.
     const coords = geo ?? getRandomCaracasCoords();
     const newId = 'm' + Date.now();
@@ -51,20 +59,23 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
     if (typeof window !== 'undefined') localStorage.setItem(RECEPTOR_PHONE_KEY, formData.phone);
     setSavedPhone(formData.phone);
 
-    updateMission(newId, {
-      id: newId, category: cat, ...formData,
-      items: formData.items.split(',').map(i => i.trim()),
-      status: 'pending_verification',
-      cost: null, angelName: null, lat: coords.lat, lng: coords.lng,
-      logs: [],
-    }, 'Solicitud Creada por Receptor');
+    const itemsAsStrings = selectedItems.map(item => `${item.quantity} x ${item.name}`);
+    try {
+      await updateMission(newId, {
+        id: newId, category: cat, ...formData,
+        items: itemsAsStrings,
+        status: 'pending_verification',
+        cost: null, angelName: null, lat: coords.lat, lng: coords.lng,
+        logs: [],
+      }, 'Solicitud Creada por Receptor');
 
-    showToast('Alerta enviada a Central', 'success');
-    setStep(3);
-    setTimeout(() => {
+      showToast('Alerta enviada a Central', 'success');
+      setStep(3); // Show success screen
       setTab('my_requests');
-      setStep(1); setCat(null); setGeo(null);
-    }, 4000);
+      setStep(1); setCat(null); setGeo(null); setSelectedItems([]);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const tabClass = (active: boolean) =>
@@ -111,10 +122,7 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                         {formData.extremeUrgency && <CheckCircle size={14} className="text-white"/>}
                         </div>
                     </div>
-                    <div className="space-y-1.5">
-                        <label className={labelClass}>Insumos Exactos <Tooltip text="Sé muy específico. El Ángel buscará exactamente lo que escribas aquí." /></label>
-                        <textarea required value={formData.items} onChange={e => setFormData({...formData, items: e.target.value})} rows={2} className={inputClass} placeholder="Ej: 5 Cajas de Ibuprofeno 400mg..."></textarea>
-                    </div>
+                    <MedicinePicker selectedItems={selectedItems} onSelectionChange={setSelectedItems} />
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5"><label className={labelClass}>Centro <Tooltip text="Hospital, Clínica o Refugio oficial." /></label><input required value={formData.hospital} onChange={e => setFormData({...formData, hospital: e.target.value})} className={`${inputClass} text-sm`} placeholder="Hospital Clínico" /></div>
                         <div className="space-y-1.5"><label className={labelClass}>Zona Exacta</label><input required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: UCV, Caracas" /></div>
@@ -125,7 +133,7 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                     </button>
                     <div className="space-y-1.5"><label className={labelClass}>Tu Nombre / Cargo <Tooltip text="Quien reciba debe coincidir con este nombre." /></label><input required value={formData.contactName} onChange={e => setFormData({...formData, contactName: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: Dra. Pérez - Guardia" /></div>
                     <div className="space-y-1.5"><label className={labelClass}>WhatsApp de Contacto <Tooltip text="Admin te escribirá para verificar, y el Ángel te llamará al llegar." /></label><input required type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className={`${inputClass} text-lg font-mono`} placeholder="+58 414 1234567" /></div>
-                    <button type="submit" className={`w-full ${CATEGORIES[cat].color} text-white font-black text-lg py-4 rounded-2xl mt-4 shadow-sm hover:shadow-md hover:brightness-105 transition-all flex justify-center items-center gap-2`}>{formData.extremeUrgency && <Siren size={20} className="animate-pulse" />} SOLICITAR AYUDA</button>
+                    <button type="submit" disabled={submitting} className={`w-full ${CATEGORIES[cat].color} text-white font-black text-lg py-4 rounded-2xl mt-4 shadow-sm hover:shadow-md hover:brightness-105 transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>{formData.extremeUrgency && <Siren size={20} className="animate-pulse" />} {submitting ? 'Enviando...' : 'SOLICITAR AYUDA'}</button>
                     </form>
                 )}
                 {step === 3 && (<div className="flex flex-col items-center justify-center h-full text-center animate-in zoom-in py-20"><span className="bg-amber-50 text-amber-500 rounded-2xl p-5 ring-1 ring-amber-100 mb-6"><ShieldAlert size={48} /></span><h2 className="text-2xl font-black mb-2 text-slate-900">¡Alerta Recibida!</h2><p className="text-slate-500 mb-6">Tu SOS está en cuarentena de seguridad.</p><div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm text-slate-600 max-w-xs">Admin te escribirá al WhatsApp en breve para validar identidad. Luego, los Ángeles saldrán en ruta.</div></div>)}

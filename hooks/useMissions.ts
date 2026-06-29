@@ -40,9 +40,25 @@ export function useMissions() {
 
     const channel = supabase
       .channel('missions-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, () => {
-        load();
-      })
+      .on<Mission>(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: TABLE },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            setMissions((prev) => [payload.new, ...prev]);
+          }
+          if (payload.eventType === 'UPDATE') {
+            setMissions((prev) =>
+              prev.map((m) => (m.id === payload.new.id ? payload.new : m))
+            );
+          }
+          if (payload.eventType === 'DELETE') {
+            setMissions((prev) =>
+              prev.filter((m) => m.id !== (payload.old as Mission).id)
+            );
+          }
+        }
+      )
       .subscribe();
 
     return () => {

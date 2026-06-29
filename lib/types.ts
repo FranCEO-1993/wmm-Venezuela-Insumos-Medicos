@@ -12,6 +12,8 @@ export type MissionStatus =
 
 export type CategoryId = 'medica' | 'damnificados' | 'rescate';
 
+export type user_role = 'doctor' | 'angel';
+export type verification_status = 'pending' | 'verified' | 'rejected';
 export type Role = 'receptor' | 'angel' | 'admin' | null;
 
 export interface MissionLog {
@@ -40,6 +42,8 @@ export interface Mission {
   lng?: number;
   eta?: number;
   logs: MissionLog[];
+  receipt_url?: string;
+  delivery_photo_url?: string;
 }
 
 export interface CategoryConfig {

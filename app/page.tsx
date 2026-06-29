@@ -1,55 +1,60 @@
-'use client';
-import { useState } from 'react';
-import { LogOut, Activity } from 'lucide-react';
-import RoleSelector from '@/components/views/RoleSelector';
-import AngelView from '@/components/views/AngelView';
-import AdminView from '@/components/views/AdminView';
-import ReceptorView from '@/components/views/ReceptorView';
-import Toast from '@/components/ui/Toast';
-import { useMissions } from '@/hooks/useMissions';
-import type { Role, ToastState, ToastType } from '@/lib/types';
+import { createServerClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation';
+import NewUserForm from '@/components/auth/new-user-form';
+import AwaitingVerification from '@/components/auth/awaiting-verification';
+import MainApp from './main';
+import { cookies } from 'next/headers';
 
-export default function Home() {
-  const [role, setRole] = useState<Role>(null);
-  const [toast, setToast] = useState<ToastState | null>(null);
-  const { missions, updateMission } = useMissions();
+export default async function HomePage() {
+  const cookieStore = cookies();
+  const supabase = createServerClient(await cookieStore);
 
-  const showToast = (message: string, type: ToastType = 'success') => {
-    setToast({ message, type });
-  };
+  const { data: { session } } = await supabase.auth.getSession();
 
-  if (!role) {
+  if (!session) {
+    redirect('/login');
+  }
+
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', session.user.id)
+    .single();
+
+  if (error || !profile) {
+    // This case might happen if the profile trigger fails.
+    // For now, we'll log out the user to be safe.
+    console.error('Error fetching profile or profile not found', error);
+    await supabase.auth.signOut();
+    redirect('/login');
+  }
+
+  if (!profile.full_name || !profile.role) {
+    // New user, profile is incomplete
+    return <NewUserForm onProfileComplete={() => {
+        // After form submission, the page will be re-rendered by the client-side router.
+        // We might need a client component wrapper if we need to refresh server state.
+        // For now, we rely on client-side navigation.
+    }} />;
+  }
+
+  if (profile.verification_status === 'pending') {
+    return <AwaitingVerification />;
+  }
+
+  if (profile.verification_status === 'rejected') {
+    // You can create a specific page for this later
     return (
-      <>
-        {toast && <Toast {...toast} onClose={() => setToast(null)} />}
-        <RoleSelector setRole={setRole} />
-      </>
+        <div className="min-h-screen bg-red-50 flex items-center justify-center p-4">
+            <div className="text-center">
+                <h1 className="text-2xl font-bold text-red-700">Acceso Denegado</h1>
+                <p className="text-red-600">Tu cuenta no pudo ser verificada por un administrador.</p>
+            </div>
+        </div>
     );
   }
 
-  return (
-    <div className="min-h-screen app-canvas text-slate-900 font-sans sm:p-4 flex justify-center items-center">
-      {toast && <Toast {...toast} onClose={() => setToast(null)} />}
-      <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[850px] sm:h-[850px] shadow-xl shadow-slate-300/50 sm:rounded-3xl sm:border border-slate-200 relative flex flex-col overflow-hidden">
-        <header className="bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80 p-4 border-b border-slate-200 flex justify-between items-center z-50 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="bg-teal-50 text-teal-600 rounded-xl p-2 ring-1 ring-teal-100"><Activity size={20} /></span>
-            <div>
-              <h1 className="text-lg font-black tracking-tight text-slate-900 leading-tight">WMM <span className="text-teal-600">RESCATE</span></h1>
-              <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.15em]">Perfil: {role}</p>
-            </div>
-          </div>
-          <button onClick={() => setRole(null)} className="text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 transition-colors" aria-label="Salir">
-            <LogOut size={16} />
-          </button>
-        </header>
-
-        <div className="flex-1 overflow-y-auto scrollbar-hide bg-slate-50 relative">
-          {role === 'angel' && <AngelView missions={missions} updateMission={updateMission} showToast={showToast} />}
-          {role === 'admin' && <AdminView missions={missions} updateMission={updateMission} showToast={showToast} />}
-          {role === 'receptor' && <ReceptorView missions={missions} updateMission={updateMission} showToast={showToast} />}
-        </div>
-      </div>
-    </div>
-  );
+  // User is verified, render the main application
+  const roleForView = profile.role === 'doctor' ? 'receptor' : 'angel';
+  return <MainApp initialRole={roleForView} />;
 }
