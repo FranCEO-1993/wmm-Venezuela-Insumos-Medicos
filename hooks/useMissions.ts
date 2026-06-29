@@ -67,10 +67,17 @@ export function useMissions() {
       });
 
       // Write-through to Supabase when configured.
+      // NOTE: supabase-js query builders are lazy — they only execute when
+      // awaited / `.then()`-ed. Attaching .then() is what actually sends it.
       const supabase = getSupabaseBrowser();
       if (supabase) {
         const merged = existing ? { ...existing, ...newData, logs } : { ...(newData as Mission), id, logs };
-        void supabase.from(TABLE).upsert(merged);
+        supabase
+          .from(TABLE)
+          .upsert(merged, { onConflict: 'id' })
+          .then(({ error }) => {
+            if (error) console.error('[useMissions] upsert failed:', error.message);
+          });
       }
     },
     [],
