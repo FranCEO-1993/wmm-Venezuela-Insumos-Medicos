@@ -427,5 +427,34 @@ export const SUPPLIERS: Supplier[] = [
       "lng": -66.938,
       "is_verified": true,
       "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmacia Caribe",
+      "chain": "Independiente",
+      "address": "Av. San Martín esq. Capuchinos, Caracas",
+      "phone": "+582124517245",
+      "lat": 10.500,
+      "lng": -66.933,
+      "is_verified": true,
+      "last_verified_at": "2026-06-28"
+    },
+    {
+      "name": "Farmapatria C.C. Los Próceres",
+      "chain": "Farmapatria",
+      "address": "Paseo Los Próceres, C.C. IPSFA, Caracas",
+      "phone": "+582126092000",
+      "lat": 10.468,
+      "lng": -66.901,
+      "is_verified": true,
+      "last_verified_at": "2026-06-28"
+    },
+    {
+      "name": "Farmapatria San Bernardino",
+      "chain": "Farmapatria",
+      "address": "Av. Los Próceres, San Bernardino, Caracas",
+      "lat": 10.511,
+      "lng": -66.900,
+      "is_verified": true,
+      "last_verified_at": "2026-06-28"
     }
   ]
