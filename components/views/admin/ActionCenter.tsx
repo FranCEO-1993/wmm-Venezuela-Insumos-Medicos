@@ -1,4 +1,4 @@
-'use client';
+import { useMemo } from 'react';
 import { ShieldAlert, DollarSign, CheckCircle, XCircle, User, Copy, ClipboardCheck } from 'lucide-react';
 import type { Mission, ViewProps } from '@/lib/types';
 
@@ -10,8 +10,15 @@ type ActionCenterProps = {
 };
 
 export default function ActionCenter({ missions, updateMission, showToast, onClose }: ActionCenterProps) {
-  const pendingVerification = missions.filter(m => m.status === 'pending_verification');
-  const pendingFunds = missions.filter(m => m.status === 'pending_funds');
+  const pendingVerification = useMemo(() =>
+    missions.filter(m => m.status === 'pending_verification'),
+    [missions]
+  );
+
+  const pendingFunds = useMemo(() =>
+    missions.filter(m => m.status === 'pending_funds'),
+    [missions]
+  );
 
   const approveSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Verificada y Publicada por Admin'); showToast('Misión publicada'); };
   const rejectSOS = (id: string) => { updateMission(id, { status: 'rejected' }, 'Rechazada por Admin'); showToast('Misión rechazada', 'error'); };
@@ -104,20 +111,24 @@ export default function ActionCenter({ missions, updateMission, showToast, onClo
 }
 
 function SupplierIntel({ missions }: { missions: ViewProps['missions'] }) {
-  const supplierMissions = missions.filter(m => m.supplier_name);
+  const sortedSuppliers = useMemo(() => {
+    const supplierMissions = missions.filter(m => m.supplier_name);
 
-  if (supplierMissions.length === 0) return null;
+    if (supplierMissions.length === 0) return [];
 
-  const missionsBySupplier = supplierMissions.reduce((acc, m) => {
-    if (!m.supplier_name) return acc;
-    if (!acc[m.supplier_name]) {
-      acc[m.supplier_name] = [];
-    }
-    acc[m.supplier_name].push(m);
-    return acc;
-  }, {} as Record<string, ViewProps['missions']>);
+    const missionsBySupplier = supplierMissions.reduce((acc, m) => {
+      if (!m.supplier_name) return acc;
+      if (!acc[m.supplier_name]) {
+        acc[m.supplier_name] = [];
+      }
+      acc[m.supplier_name].push(m);
+      return acc;
+    }, {} as Record<string, ViewProps['missions']>);
 
-  const sortedSuppliers = Object.entries(missionsBySupplier).sort(([, a], [, b]) => b.length - a.length);
+    return Object.entries(missionsBySupplier).sort(([, a], [, b]) => b.length - a.length);
+  }, [missions]);
+
+  if (sortedSuppliers.length === 0) return null;
 
   return (
     <div>
