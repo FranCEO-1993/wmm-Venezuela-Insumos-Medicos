@@ -28,23 +28,23 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans sm:p-4 flex justify-center items-center">
+    <div className="min-h-screen app-canvas text-slate-900 font-sans sm:p-4 flex justify-center items-center">
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
-      <div className="w-full max-w-md bg-slate-900 min-h-screen sm:min-h-[850px] sm:h-[850px] shadow-2xl sm:rounded-3xl sm:border border-slate-800 relative flex flex-col overflow-hidden">
-        <header className="bg-slate-950 p-4 border-b border-slate-800 flex justify-between items-center z-50 shrink-0">
-          <div className="flex items-center gap-2">
-            <Activity className="text-red-500" size={24} />
+      <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[850px] sm:h-[850px] shadow-xl shadow-slate-300/50 sm:rounded-3xl sm:border border-slate-200 relative flex flex-col overflow-hidden">
+        <header className="bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80 p-4 border-b border-slate-200 flex justify-between items-center z-50 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <span className="bg-teal-50 text-teal-600 rounded-xl p-2 ring-1 ring-teal-100"><Activity size={20} /></span>
             <div>
-              <h1 className="text-xl font-black tracking-tight text-white leading-tight">WMM <span className="text-red-500">RESCATE</span></h1>
-              <p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">Perfil: {role}</p>
+              <h1 className="text-lg font-black tracking-tight text-slate-900 leading-tight">WMM <span className="text-teal-600">RESCATE</span></h1>
+              <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.15em]">Perfil: {role}</p>
             </div>
           </div>
-          <button onClick={() => setRole(null)} className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-slate-800 transition-colors">
+          <button onClick={() => setRole(null)} className="text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 transition-colors" aria-label="Salir">
             <LogOut size={16} />
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto scrollbar-hide bg-slate-900 relative">
+        <div className="flex-1 overflow-y-auto scrollbar-hide bg-slate-50 relative">
           {role === 'angel' && <AngelView missions={missions} updateMission={updateMission} showToast={showToast} />}
           {role === 'admin' && <AdminView missions={missions} updateMission={updateMission} showToast={showToast} />}
           {role === 'receptor' && <ReceptorView missions={missions} updateMission={updateMission} showToast={showToast} />}

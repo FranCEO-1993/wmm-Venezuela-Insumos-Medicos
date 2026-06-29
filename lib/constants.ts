@@ -1,10 +1,12 @@
 import { HeartPulse, Tent, Wrench } from 'lucide-react';
 import type { CategoryConfig, CategoryId, Mission } from './types';
 
+// Light "clinical" palette. color = solid fill, textColor = on-light text,
+// bgLight = tinted surface, border = soft tint border.
 export const CATEGORIES: Record<CategoryId, CategoryConfig> = {
-  medica: { id: 'medica', label: 'Médica / Hospitales', icon: HeartPulse, color: 'bg-red-500', textColor: 'text-red-400', bgLight: 'bg-red-950/40', border: 'border-red-500/30' },
-  damnificados: { id: 'damnificados', label: 'Refugios / Damnificados', icon: Tent, color: 'bg-blue-500', textColor: 'text-blue-400', bgLight: 'bg-blue-950/40', border: 'border-blue-500/30' },
-  rescate: { id: 'rescate', label: 'Rescate / Operativa', icon: Wrench, color: 'bg-amber-500', textColor: 'text-amber-400', bgLight: 'bg-amber-950/40', border: 'border-amber-500/30' },
+  medica: { id: 'medica', label: 'Médica / Hospitales', icon: HeartPulse, color: 'bg-red-500', textColor: 'text-red-600', bgLight: 'bg-red-50', border: 'border-red-200' },
+  damnificados: { id: 'damnificados', label: 'Refugios / Damnificados', icon: Tent, color: 'bg-blue-500', textColor: 'text-blue-600', bgLight: 'bg-blue-50', border: 'border-blue-200' },
+  rescate: { id: 'rescate', label: 'Rescate / Operativa', icon: Wrench, color: 'bg-amber-500', textColor: 'text-amber-600', bgLight: 'bg-amber-50', border: 'border-amber-200' },
 };
 
 // Seed data used in in-memory demo mode (when Supabase env vars are unset).
