@@ -12,17 +12,17 @@ export const CATEGORIES: Record<CategoryId, CategoryConfig> = {
 // Seed data used in in-memory demo mode (when Supabase env vars are unset).
 export const INITIAL_MISSIONS: Mission[] = [
   {
-    id: 'm1', category: 'medica', urgencyType: 'critica_1h', extremeUrgency: true,
+    id: 'm1', category: 'medica', urgencyType: 'critica_1h', extremeUrgency: true, priority: 'Urgent',
     hospital: 'Hospital Vargas', address: 'San José, Caracas', contactName: 'Dra. Alejandra Tálamo',
-    phone: '+584121234567', items: ['2x Muletas Talla S', '10x Solución Dextro 5%'],
+    phone: '+584****4567', items: ['2x Muletas Talla S', '10x Solución Dextro 5%'],
     status: 'open', cost: null, angelName: null, angelZelle: null, angelNotes: null, adminFeedback: null,
     lat: 10.5152, lng: -66.9126,
     logs: [{ time: '08:30', msg: 'Alerta Creada' }, { time: '08:35', msg: 'Verificada por Admin' }],
   },
   {
-    id: 'm2', category: 'damnificados', urgencyType: 'hoy', extremeUrgency: false,
+    id: 'm2', category: 'damnificados', urgencyType: 'hoy', extremeUrgency: false, priority: 'Standard',
     hospital: 'Refugio Polideportivo', address: 'La Urbina', contactName: 'Carlos Méndez',
-    phone: '+584149876543', items: ['5x Carpas', '100L Agua'],
+    phone: '+584****6543', items: ['5x Carpas', '100L Agua'],
     status: 'pending_verification', cost: null, angelName: null,
     lat: 10.4855, lng: -66.8202,
     logs: [{ time: '09:00', msg: 'Alerta Creada' }],

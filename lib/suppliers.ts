@@ -1,6 +1,6 @@
-import type { GeoPoint } from './utils';
+import type { Supplier } from './utils';
 
-export const SUPPLIERS: GeoPoint[] = [
+export const SUPPLIERS: Supplier[] = [
     {
       "name": "Farmatodo La Castellana",
       "chain": "Farmatodo",
@@ -259,5 +259,173 @@ export const SUPPLIERS: GeoPoint[] = [
       "address": "Calle Zea, al frente de la emergencia del Hospital de Coche, Caracas",
       "lat": 10.460,
       "lng": -66.926
+    },
+    {
+      "name": "Farmacia SAAS Mesvol",
+      "chain": "SAAS",
+      "address": "Av. Baralt con Av. Oeste 8, diagonal a la Plaza Miranda, Caracas",
+      "lat": 10.505,
+      "lng": -66.918
+    },
+    {
+      "name": "Farmacia SAAS Chennai Care",
+      "chain": "SAAS",
+      "address": "Avenida principal Lomas de Chuao, Quinta Los Leones, Caracas",
+      "lat": 10.471,
+      "lng": -66.858
+    },
+    {
+      "name": "Farmahorro Montalbán",
+      "chain": "Farmahorro",
+      "address": "C.C. Uslar, Montalbán, Caracas",
+      "lat": 10.478,
+      "lng": -66.965
+    },
+    {
+      "name": "Farmahorro Universidad",
+      "chain": "Farmahorro",
+      "address": "Av. Universidad, entre esquina de Monroy y Misericordia, Libertador, Caracas",
+      "lat": 10.503,
+      "lng": -66.913
+    },
+    {
+      "name": "Farmahorro Fuerzas Armadas",
+      "chain": "Farmahorro",
+      "address": "Av. Fuerzas Armadas entre Av. San Enrique y Santa Rosa, Caracas",
+      "lat": 10.511,
+      "lng": -66.911
+    },
+    {
+      "name": "FarmaGo Santa Rosa",
+      "chain": "FarmaGo",
+      "address": "Calle A, Santa Rosa de Lima, Caracas",
+      "lat": 10.4724,
+      "lng": -66.8521
+    },
+    {
+      "name": "FarmaGo El Rosal",
+      "chain": "FarmaGo",
+      "address": "Av. Tamanaco, El Rosal, Caracas",
+      "lat": 10.4947,
+      "lng": -66.8642
+    },
+    {
+      "name": "Redvital Urban Market La California",
+      "chain": "Redvital",
+      "address": "Av. Francisco de Miranda, La California, Caracas",
+      "lat": 10.4908,
+      "lng": -66.8245
+    },
+    {
+      "name": "Redvital Urban Market Casa Bera",
+      "chain": "Redvital",
+      "address": "CC Casa Bera, Av. Urdaneta, La Candelaria, Caracas",
+      "lat": 10.5065,
+      "lng": -66.9064
+    },
+    {
+      "name": "FarmaBien Propatria",
+      "chain": "FarmaBien",
+      "address": "Calle 1, 1era y 3era Avenida, Urb. Propatria, Caracas",
+      "lat": 10.5106,
+      "lng": -66.9503
+    },
+    {
+      "name": "Farmacia San Pablo",
+      "chain": "Farmacia San Pablo",
+      "address": "Av. Presidente Medina, Las Acacias, Caracas",
+      "lat": 10.4878,
+      "lng": -66.9082
+    },
+    {
+      "name": "Fundafarmacia Plaza Caracas",
+      "chain": "Fundafarmacia",
+      "address": "Centro Simón Bolivar, El Silencio, Caracas",
+      "lat": 10.5011,
+      "lng": -66.9157
+    },
+    {
+      "name": "Farmavital Monaco",
+      "chain": "Farmavital",
+      "address": "Colinas de Bello Monte, Caracas",
+      "lat": 10.4801,
+      "lng": -66.8795
+    },
+    {
+      "name": "Farmazita (Frente Hospital Vargas)",
+      "chain": "Farmazita",
+      "address": "Calle Real de Carballo, frente a la emergencia del Hospital Vargas, San José, Caracas",
+      "phone": "+584242960076",
+      "lat": 10.5152,
+      "lng": -66.9126,
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmapatria La Candelaria",
+      "chain": "Farmapatria",
+      "address": "Av. Norte 9, Piso 2, La Candelaria, Caracas",
+      "phone": "+584122652759",
+      "lat": 10.506,
+      "lng": -66.904,
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmapatria Sabana Grande",
+      "chain": "Farmapatria",
+      "address": "Av. 3 Las Delicias, Boulevar de Sabana Grande, C.C. Manuelita Saenz, Caracas",
+      "phone": "+584122064142",
+      "lat": 10.495,
+      "lng": -66.872,
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmapatria Los Ruices",
+      "chain": "Farmapatria",
+      "address": "Calle la Venezolana, Los Ruices, Caracas",
+      "lat": 10.494,
+      "lng": -66.834,
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmapatria Petare",
+      "chain": "Farmapatria",
+      "address": "Calle Tunita, Petare, Caracas",
+      "phone": "+584269540714",
+      "lat": 10.475,
+      "lng": -66.806,
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmacia Cajigal",
+      "chain": "Farmacia Cajigal",
+      "address": "San Bernardino, Caracas (Fundada 1972)",
+      "phone": "+584122848650",
+      "lat": 10.510,
+      "lng": -66.891,
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmahora24 Catia",
+      "chain": "Farmahora24",
+      "address": "Av. Fuerzas Armadas, Catia, Caracas",
+      "lat": 10.516,
+      "lng": -66.945,
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmahora24 El Paraíso",
+      "chain": "Farmahora24",
+      "address": "Av. Páez, El Paraíso, Caracas",
+      "lat": 10.493,
+      "lng": -66.938,
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
     }
   ]

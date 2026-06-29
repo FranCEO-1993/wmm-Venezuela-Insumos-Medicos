@@ -41,10 +41,19 @@ export const mapsDirectionsUrl = (lat: number, lng: number): string =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
 
 // --- PROVEEDOR MÁS CERCANO ---
-export interface GeoPoint { name: string; chain?: string; address?: string; lat: number; lng: number; }
+export interface Supplier { 
+  name: string;
+  chain?: string;
+  address?: string;
+  phone?: string; // WhatsApp / contact number for calling ahead
+  lat: number;
+  lng: number;
+  is_verified?: boolean;
+  last_verified_at?: string; // ISO 8601 date string
+}
 
 /** Returns the nearest point from a list to (lat,lng), with distance in km. */
-export function findNearest<T extends GeoPoint>(lat: number, lng: number, points: T[]): { point: T; distanceKm: number } | null {
+export function findNearest<T extends Supplier>(lat: number, lng: number, points: T[]): { point: T; distanceKm: number } | null {
   if (!points.length || !lat || !lng) return null;
   
   let best: T | null = null;

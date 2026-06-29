@@ -135,9 +135,12 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                 <div className="flex-1 min-w-0">
                     <p className="text-[10px] text-teal-700 uppercase font-bold tracking-widest">Farmacia más cercana</p>
                     <p className="text-sm font-bold text-slate-900 truncate">{nearestSupplier.point.name}</p>
-                    <p className="text-xs text-slate-500">{nearestSupplier.distanceKm.toFixed(1)} km del destino</p>
+                    <p className="text-xs text-slate-500">{nearestSupplier.point.phone}</p>
                 </div>
-                <a href={mapsDirectionsUrl(nearestSupplier.point.lat, nearestSupplier.point.lng)} target="_blank" rel="noopener noreferrer" className="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 transition-colors shrink-0"><Navigation size={14}/> Ir</a>
+                <div className="flex gap-2">
+                    {nearestSupplier.point.phone && <a href={`tel:${nearestSupplier.point.phone}`} className="bg-white hover:bg-slate-50 border border-slate-200 text-blue-600 text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 transition-colors shrink-0"><Phone size={14}/> Llamar</a>}
+                    <a href={mapsDirectionsUrl(nearestSupplier.point.lat, nearestSupplier.point.lng)} target="_blank" rel="noopener noreferrer" className="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 transition-colors shrink-0"><Navigation size={14}/> Ir</a>
+                </div>
             </div>
             )}
             {activeMission.status === 'active' && (

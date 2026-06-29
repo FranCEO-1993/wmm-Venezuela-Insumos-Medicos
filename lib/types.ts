@@ -33,6 +33,7 @@ export interface Mission {
   phone: string;
   items: string[];
   status: MissionStatus;
+  priority: 'Standard' | 'Urgent';
   cost?: string | null;
   angelName?: string | null;
   angelZelle?: string | null;
