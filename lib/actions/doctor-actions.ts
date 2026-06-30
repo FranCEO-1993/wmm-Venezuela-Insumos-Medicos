@@ -72,3 +72,47 @@ export async function deleteTemplate(templateId: number) {
   revalidatePath('/main');
   return { success: true };
 }
+
+export async function createQuickMission({
+  medicineId,
+  medicineName,
+  receptorPhone,
+}: {
+  medicineId: number;
+  medicineName: string;
+  receptorPhone: string;
+}) {
+  const cookieStore = cookies();
+  const supabase = await createServerClient(cookieStore);
+  
+  // NOTE: In a real app, we'd get the user and their profile data.
+  // For this demo, we'll use placeholder data, as the user is not fully authenticated.
+  const missionId = `m${Date.now()}`;
+  const placeholderContact = 'Doctor/a (Solicitud Rápida)';
+  const placeholderHospital = 'Hospital Central';
+  const placeholderAddress = 'Ubicación no especificada';
+
+  const { data, error } = await supabase.from('missions').insert([
+    {
+      id: missionId,
+      category: 'medica',
+      "urgencyType": 'critica_1h',
+      "extremeUrgency": true,
+      hospital: placeholderHospital,
+      address: placeholderAddress,
+      "contactName": placeholderContact,
+      phone: receptorPhone,
+      items: JSON.stringify([{ id: medicineId, name: medicineName, quantity: 1 }]),
+      status: 'open', // Go directly to 'open' as it's an urgent request
+      logs: JSON.stringify([{ time: new Date().toISOString(), msg: 'Alerta Rápida Creada' }]),
+    },
+  ]);
+
+  if (error) {
+    console.error('Error creating quick mission:', error);
+    return { success: false, error: error.message };
+  }
+
+  revalidatePath('/main');
+  return { success: true, data };
+}

@@ -1218,56 +1218,6 @@ export const SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-06-30"
     },
     {
-      "name": "Droguería Pharmaplus",
-      "chain": "Independiente",
-      "address": "Av. Libertador, Edif. La Previsora, PB, Caracas",
-      "phone": "+582****8912",
-      "lat": 10.495,
-      "lng": -66.885,
-      "is_verified": true,
-      "last_verified_at": "2026-06-30"
-    },
-    {
-      "name": "Farmacia Royal",
-      "chain": "Independiente",
-      "address": "Av. Casanova, C.C. El Recreo, Nivel C2, Sabana Grande, Caracas",
-      "phone": "+582****7345",
-      "lat": 10.493,
-      "lng": -66.880,
-      "is_verified": true,
-      "last_verified_at": "2026-06-30"
-    },
-    {
-      "name": "Farmacia Divina Misericordia",
-      "chain": "Independiente",
-      "address": "Av. San Martín, frente al Hospital Militar, Caracas",
-      "phone": "+582****2345",
-      "lat": 10.499,
-      "lng": -66.938,
-      "is_verified": true,
-      "last_verified_at": "2026-06-30"
-    },
-    {
-      "name": "Locatel La Castellana",
-      "chain": "Locatel",
-      "address": "Av. Principal de La Castellana con Av. Mohedano, Caracas",
-      "phone": "+582****1212",
-      "lat": 10.500,
-      "lng": -66.852,
-      "is_verified": true,
-      "last_verified_at": "2026-06-30"
-    },
-    {
-      "name": "Farmahorro Plaza Venezuela",
-      "chain": "Farmahorro",
-      "address": "Av. La Salle, Torre Phelps, PB, Los Caobos, Caracas",
-      "phone": "0800-3276246",
-      "lat": 10.498,
-      "lng": -66.889,
-      "is_verified": true,
-      "last_verified_at": "2026-06-30"
-    },
-    {
       "name": "GoPharma Delivery",
       "chain": "GoPharma",
       "address": "Caracas (App-based delivery service)",
@@ -1291,7 +1241,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "FarmaLive",
       "chain": "Independiente",
       "address": "Caracas (Consultas y Delivery)",
-      "phone": "+584146525539",
+      "phone": "+584****5539",
       "lat": 10.491,
       "lng": -66.881,
       "is_verified": true,
@@ -1301,7 +1251,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Farmacia SAAS El Valle",
       "chain": "SAAS",
       "address": "Av. Intercomunal El Valle, frente al C.C. El Valle, Caracas",
-      "phone": "+582126712345",
+      "phone": "+582****2345",
       "lat": 10.470,
       "lng": -66.920,
       "is_verified": true,
@@ -1321,7 +1271,7 @@ export const SUPPLIERS: Supplier[] = [
       "name": "Locatel El Paraíso",
       "chain": "Locatel",
       "address": "C.C. Multiplaza Paraíso, Av. Páez, El Paraíso, Caracas",
-      "phone": "+582124519876",
+      "phone": "+582****9876",
       "lat": 10.492,
       "lng": -66.940,
       "is_verified": true,
@@ -1407,6 +1357,26 @@ export const SUPPLIERS: Supplier[] = [
       "address": "Av. Tamanaco, Edif. Extebandes, El Rosal, Caracas",
       "lat": 10.494,
       "lng": -66.865,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería Disraca CA",
+      "chain": "Independiente",
+      "address": "El Paraíso, Caracas",
+      "phone": "+582124615278",
+      "lat": 10.493,
+      "lng": -66.938,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería Divacun",
+      "chain": "Independiente",
+      "address": "Los Ruices, Caracas",
+      "phone": "+584241223322",
+      "lat": 10.494,
+      "lng": -66.834,
       "is_verified": true,
       "last_verified_at": "2026-06-30"
     }
