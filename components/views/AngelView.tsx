@@ -1,13 +1,13 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard, Activity, PartyPopper } from 'lucide-react';
+import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard, Activity, PartyPopper, MessageSquareText } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import ImageUploader from '@/components/ui/image-uploader';
 import { claimMission } from '@/lib/services/rpc-service';
 import { CATEGORIES } from '@/lib/constants';
 import { SUPPLIERS, SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
-import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN } from '@/lib/utils';
+import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN, generateWaLink } from '@/lib/utils';
 import type { Mission, MissionStatus, ViewProps, Supplier } from '@/lib/types';
 import { Combobox } from '@/components/ui/combobox';
 import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
@@ -203,7 +203,11 @@ export default function AngelView({ missions, updateMission, showToast, loading 
                     <ul className="text-sm text-slate-700 space-y-2">{activeMission.items.map((it, i) => (<li key={i} className="flex gap-2"><input type="checkbox" className="mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-500"/><span>{it}</span></li>))}</ul>
                 </div>
                 <div className="space-y-5">
-                    <SupplierNearby location={location} onSelect={setSelectedSupplier} />
+                    <SupplierNearby
+                      location={location}
+                      onSelect={setSelectedSupplier}
+                      destinationCoords={activeMission.lat != null && activeMission.lng != null ? { lat: activeMission.lat, lng: activeMission.lng } : null}
+                    />
                     <div>
                         <label className="text-xs font-bold text-slate-500 uppercase">1. Farmacia donde Compras <Tooltip text="Elige la farmacia donde harás la compra. Si no aparece, escribe 'Otra' y menciónala en las notas." style="help"/></label>
                         <Combobox
@@ -214,6 +218,19 @@ export default function AngelView({ missions, updateMission, showToast, loading 
                             searchPlaceholder="Buscar farmacia..."
                             emptyText="No se encontró la farmacia."
                         />
+                        {selectedSupplier && (() => {
+                          const supplier = SUPPLIERS.find(s => s.name === selectedSupplier);
+                          return supplier?.phone && (
+                            <a
+                              href={generateWaLink(supplier.phone, `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${activeMission.items.map(it => `- ${it}`).join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-2 inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold px-3 py-2 rounded-lg hover:bg-emerald-100 transition-colors"
+                            >
+                              <MessageSquareText size={12} /> Enviar lista por WhatsApp
+                            </a>
+                          );
+                        })()}
                     </div>
                     <div>
                         <label className="text-xs font-bold text-slate-500 uppercase">2. Monto Exacto a Pagar (USD) <Tooltip text="El monto exacto en dólares que te cobran en la farmacia. Redondea al entero más cercano." style="help"/></label>

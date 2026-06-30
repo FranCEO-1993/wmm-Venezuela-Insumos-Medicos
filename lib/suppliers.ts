@@ -903,6 +903,109 @@ export const SUPPLIERS: Supplier[] = [
       "lng": -66.835,
       "is_verified": true,
       "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Locatel Santa Mónica",
+      "chain": "Locatel",
+      "address": "Calle Arturo Michelena con Av. Francisco Lazo Martí, Santa Mónica, Caracas",
+      "phone": "+584142182936",
+      "lat": 10.485,
+      "lng": -66.882,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmahorro Santa Mónica",
+      "chain": "Farmahorro",
+      "address": "Av. Francisco Lazo Martí, Santa Mónica, Caracas",
+      "lat": 10.484,
+      "lng": -66.883,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Bello Monte (Marfil)",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de Bello Monte esq. Calle Don Bosco, Colinas de Bello Monte, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.481,
+      "lng": -66.876,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia SAAS Centro Lido",
+      "chain": "SAAS",
+      "address": "Av. Francisco de Miranda, Centro Lido, Nivel P.B, El Rosal, Caracas",
+      "lat": 10.493,
+      "lng": -66.862,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Urdaneta",
+      "chain": "Farmatodo",
+      "address": "Av. Urdaneta, Esq. Veroes, Caracas (24 horas)",
+      "lat": 10.504,
+      "lng": -66.911,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmahorro La Trinidad",
+      "chain": "Farmahorro",
+      "address": "Av. San Sebastián, C.C. La Trinidad, Nivel PB, La Trinidad, Caracas",
+      "lat": 10.429,
+      "lng": -66.867,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia SAAS Los Palos Grandes",
+      "chain": "SAAS",
+      "address": "Av. Francisco de Miranda, Los Palos Grandes, Caracas",
+      "lat": 10.497,
+      "lng": -66.850,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Mediexpress (Hospital Vargas)",
+      "chain": "Independiente",
+      "address": "Calle Real de Carballo, frente a la emergencia del Hospital Vargas, San José, Caracas",
+      "phone": "+584****0076",
+      "lat": 10.515,
+      "lng": -66.913,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería ArmSalud",
+      "chain": "Distribuidor",
+      "address": "Caracas (Mayorista de insumos y materiales médicos)",
+      "phone": "+584242470404",
+      "lat": 10.490,
+      "lng": -66.895,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmapatria Candelaria",
+      "chain": "Farmapatria",
+      "address": "Av. Urdaneta, Esq. Las Carmelitas, La Candelaria, Caracas",
+      "lat": 10.505,
+      "lng": -66.907,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia SAAS (Sabana Grande)",
+      "chain": "SAAS",
+      "address": "Av. Las Delicias, Sabana Grande, Caracas",
+      "lat": 10.495,
+      "lng": -66.874,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
     }
 ];
 

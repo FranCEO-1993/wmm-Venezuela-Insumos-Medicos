@@ -1,10 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Phone, Navigation, MessageSquareText, MapPin, ChevronRight, Store } from 'lucide-react';
+import { Phone, Navigation, MessageSquareText, MapPin, ChevronRight, Store, Crosshair } from 'lucide-react';
 import { SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
-import { calculateDistance, mapsDirectionsUrl } from '@/lib/utils';
-import { generateWaLink } from '@/lib/utils';
+import { calculateDistance, mapsDirectionsUrl, generateWaLink } from '@/lib/utils';
 import type { Supplier } from '@/lib/types';
 
 interface Coords { lat: number; lng: number; }
@@ -12,32 +11,53 @@ interface Coords { lat: number; lng: number; }
 interface SupplierNearbyProps {
   location: Coords | null;
   onSelect: (supplierName: string) => void;
+  destinationCoords?: Coords | null;
 }
 
-export default function SupplierNearby({ location, onSelect }: SupplierNearbyProps) {
+type SortMode = 'proximity' | 'destination';
+
+export default function SupplierNearby({ location, onSelect, destinationCoords }: SupplierNearbyProps) {
   const [showAll, setShowAll] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>('proximity');
+  const modeLabel = sortMode === 'destination' ? 'Cerca del hospital' : 'Cerca de ti';
 
   const sortedByDistance = useMemo(() => {
-    if (!location) return [];
+    const ref = sortMode === 'destination' && destinationCoords ? destinationCoords : location;
+    if (!ref) return [];
     return [...SORTED_SUPPLIERS_ALPHA]
       .map(s => ({
         ...s,
-        distanceKm: calculateDistance(location.lat, location.lng, s.lat, s.lng),
+        distanceKm: calculateDistance(ref.lat, ref.lng, s.lat, s.lng),
       }))
       .filter(s => s.distanceKm > 0)
       .sort((a, b) => a.distanceKm - b.distanceKm);
-  }, [location]);
+  }, [location, destinationCoords, sortMode]);
 
   const displaySuppliers = showAll ? sortedByDistance : sortedByDistance.slice(0, 5);
 
-  if (!location || sortedByDistance.length === 0) return null;
+  const canSortByDestination = Boolean(destinationCoords);
+  const hasReference = sortMode === 'destination' ? Boolean(destinationCoords) : Boolean(location);
+  if (!hasReference || sortedByDistance.length === 0) return null;
 
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest flex items-center gap-1">
-          <MapPin size={12} className="text-teal-500" /> Cerca de tu ubicación
+          <MapPin size={12} className="text-teal-500" /> {modeLabel}
         </p>
+        {canSortByDestination && (
+          <button
+            onClick={() => setSortMode(sortMode === 'proximity' ? 'destination' : 'proximity')}
+            className={`text-[10px] font-bold px-2 py-1 rounded-lg transition-colors flex items-center gap-1 ${
+              sortMode === 'destination'
+                ? 'bg-teal-100 text-teal-700'
+                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+            }`}
+          >
+            <Crosshair size={12} />
+            {sortMode === 'destination' ? 'Cerca del hospital' : 'Cerca del destino'}
+          </button>
+        )}
       </div>
       <div className="space-y-2">
         {displaySuppliers.map((s, i) => (
