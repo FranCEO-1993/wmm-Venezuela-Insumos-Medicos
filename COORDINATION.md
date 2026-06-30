@@ -7,6 +7,29 @@ Living status doc. **Read before editing.** Update it after every work session.
 app/DB.** Not "described in a chat summary." Verify with `git log --oneline`,
 file existence, `npm run build`, and `curl` against the Supabase REST API.
 
+## 2026-06-30 — Approved improvement plan (proof-first) + Claude session
+
+Plan: `~/.claude/plans/re-analyze-what-hermes-distributed-robin.md`. Fran's decisions:
+**(a) open access + lightweight identity (NOT a hard OTP wall)**, (b) scope = proof/flow + safe cleanup.
+
+Claude shipped this session (local commits, NOT pushed/deployed):
+- Audit trail upgrade (W2): `MissionLog` now carries optional `ts` (ISO)/`actor`/`role`
+  (back-compat); `getISOTimestamp`/`formatLogTime` in utils; `useMissions` stamps ISO on logs.
+- New `components/MissionTimeline.tsx` — read-only proof artifact (requester, ángel,
+  supplier, cost→Zelle, receipt/delivery photos, timestamped chain). Wired into the
+  **Admin audit** card (replaced the photo-only card).
+
+**BLOCKED ON VERIFICATION + needs a decision (W0):** `app/page.tsx` (Hermes's auth gate)
+redirects `/` → `/login`, so the open-access views (Receptor/Ángel/Admin via `app/main.tsx`)
+can't be reached to verify. Per Fran's decision (a), `/` should render the open-access entry
+again and park OTP behind a flag (`NEXT_PUBLIC_REQUIRE_AUTH`, default off); keep `/admin`
+as the only gated surface. **This is Hermes's file** — Claude will NOT edit it without a
+one-line ack. Fran to route: Claude edits directly, or Hermes applies.
+
+**Still pending (need Fran / DB):** apply migrations 0005–0010 + a forthcoming proofs/identity
+migration to the live DB (token/dashboard). Until then, writes that include new columns
+(receipt_url, supplier_*, priority, etc.) fail against the live DB and proof data won't persist.
+
 ## Current status (2026-06-29)
 
 **Live prod** (https://wmm-venezuela-rescate.vercel.app) runs the **open-access**
