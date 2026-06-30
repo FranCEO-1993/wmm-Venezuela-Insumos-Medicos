@@ -1,10 +1,11 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, FileText, Camera, ClipboardCheck, ListTodo, Search } from 'lucide-react';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search } from 'lucide-react';
 import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps, Mission } from '@/lib/types';
 import ActionCenter from './admin/ActionCenter';
+import MissionTimeline from '@/components/MissionTimeline';
 
 export default function AdminView({ missions, updateMission, showToast }: ViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -184,17 +185,8 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           <div className="space-y-4">
             {completed.map(m => (
               <div key={m.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900">{m.hospital}</h3>
-                    <p className="text-xs text-slate-500 flex items-center gap-1"><User size={12} className="text-emerald-500"/> {m.angelName ?? 'Ángel'}</p>
-                  </div>
-                  {m.cost && <span className="text-lg font-black text-emerald-600">${m.cost}</span>}
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <AuditPhoto url={m.receipt_url} label="Factura" icon={<FileText size={20} />} />
-                  <AuditPhoto url={m.delivery_photo_url} label="Entrega" icon={<Camera size={20} />} />
-                </div>
+                <h3 className="font-bold text-slate-900 mb-3">{m.hospital}</h3>
+                <MissionTimeline mission={m} />
               </div>
             ))}
           </div>
@@ -205,23 +197,5 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
         <ActionCenter missions={missions} updateMission={updateMission} showToast={showToast} onClose={() => setShowActionCenter(false)} />
       )}
     </div>
-  );
-}
-
-function AuditPhoto({ url, label, icon }: { url?: string; label: string; icon: React.ReactNode }) {
-  if (!url) {
-    return (
-      <div className="aspect-video rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center gap-1 text-slate-400">
-        {icon}
-        <span className="text-[10px] font-bold uppercase tracking-wide">{label} · sin foto</span>
-      </div>
-    );
-  }
-  return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="group relative aspect-video rounded-xl border border-slate-200 overflow-hidden block">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt={label} className="w-full h-full object-cover" />
-      <span className="absolute bottom-0 inset-x-0 bg-black/55 text-white text-[10px] font-bold uppercase tracking-wide py-1 text-center">{label}</span>
-    </a>
   );
 }
