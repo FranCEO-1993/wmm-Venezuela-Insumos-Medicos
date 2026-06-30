@@ -14,6 +14,7 @@ import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
 
 interface Coords { lat: number; lng: number; }
 const ANGEL_NAME_KEY = 'wmm_angel_name';
+const ANGEL_PHONE_KEY = 'wmm_angel_phone';
 const ANGEL_ZELLE_KEY = 'wmm_angel_zelle';
 
 const inputClass =
@@ -50,6 +51,7 @@ export default function AngelView({ missions, updateMission, showToast, loading 
   const [rawLocation, setRawLocation] = useState<Coords | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [angelName, setAngelName] = useState('');
+  const [angelPhone, setAngelPhone] = useState('');
 
   // Debounce GPS updates to 2 seconds to prevent excessive re-renders
   const location = useDebouncedValue(rawLocation, 2000);
@@ -58,13 +60,20 @@ export default function AngelView({ missions, updateMission, showToast, loading 
   useEffect(() => {
     const name = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_NAME_KEY) : null;
     const zelle = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_ZELLE_KEY) : null;
+    const phone = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_PHONE_KEY) : null;
     if (name) setAngelName(name);
     if (zelle) setZelleInput(zelle);
+    if (phone) setAngelPhone(phone);
   }, []);
 
   const saveAngelName = (n: string) => {
     setAngelName(n);
     if (typeof window !== 'undefined') localStorage.setItem(ANGEL_NAME_KEY, n);
+  };
+
+  const saveAngelPhone = (p: string) => {
+    setAngelPhone(p);
+    if (typeof window !== 'undefined') localStorage.setItem(ANGEL_PHONE_KEY, p);
   };
 
   const saveZelle = (z: string) => {
@@ -353,7 +362,7 @@ Insumos:
     try {
       const success = await claimMission(missionId, name);
       if (success) {
-        updateMission(missionId, { status: 'active', angelName: name }, `Misión Tomada por ${name}`);
+        updateMission(missionId, { status: 'active', angelName: name, angel_phone: angelPhone || null }, `Misión Tomada por ${name}`);
         showToast('Misión Asignada a ti');
       } else {
         showToast('Misión ya fue tomada por otro Ángel', 'error');
@@ -405,9 +414,15 @@ Insumos:
 
       <div className="flex-1 overflow-y-auto p-4 pb-10">
         {/* NAME INPUT - always visible */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm mb-4">
-          <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest flex items-center">Tu nombre (Ángel) <Tooltip text="Así te identificarán los doctores y Admin. No necesitas registrarte, solo tu nombre." style="help"/></label>
-          <input value={angelName} onChange={e => saveAngelName(e.target.value)} placeholder="Ej: Pedro G." className="w-full bg-transparent text-slate-900 font-bold outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
+        <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm mb-4 divide-y divide-slate-100">
+          <div className="pb-2">
+            <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest flex items-center">Tu nombre (Ángel) <Tooltip text="Así te identificarán los doctores y Admin. No necesitas registrarte, solo tu nombre." style="help"/></label>
+            <input value={angelName} onChange={e => saveAngelName(e.target.value)} placeholder="Ej: Pedro G." className="w-full bg-transparent text-slate-900 font-bold outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
+          </div>
+          <div className="pt-2">
+            <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest flex items-center">Tu WhatsApp <Tooltip text="El doctor podrá llamarte cuando vayas en camino. Recomendado." style="help"/></label>
+            <input value={angelPhone} onChange={e => saveAngelPhone(e.target.value)} type="tel" placeholder="+58 414 1234567" className="w-full bg-transparent text-slate-900 font-bold font-mono outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
+          </div>
         </div>
         {!location && gpsError && (<div className="bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-500 flex justify-between items-center shadow-sm mb-4"><p className="flex items-center gap-2"><Map className="text-blue-500" size={16}/> {gpsError}</p><button onClick={() => setRawLocation({lat: 10.48, lng: -66.90})} className="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-slate-700 font-bold hover:bg-slate-200 transition-colors">Simular CCS</button></div>)}
 

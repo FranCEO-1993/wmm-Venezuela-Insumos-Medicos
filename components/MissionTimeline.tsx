@@ -18,7 +18,7 @@ export default function MissionTimeline({ mission }: { mission: Mission }) {
 
   const facts: { icon: React.ReactNode; label: string; value: string }[] = [];
   if (mission.contactName) facts.push({ icon: <User size={14} className="text-blue-500" />, label: 'Solicita', value: `${mission.contactName}${mission.phone ? ` · ${mission.phone}` : ''}` });
-  if (mission.angelName) facts.push({ icon: <HeartHandshake size={14} className="text-amber-500" />, label: 'Ángel', value: mission.angelName });
+  if (mission.angelName) facts.push({ icon: <HeartHandshake size={14} className="text-amber-500" />, label: 'Ángel', value: `${mission.angelName}${mission.angel_phone ? ` · ${mission.angel_phone}` : ''}` });
   if (mission.supplier_name) facts.push({ icon: <Store size={14} className="text-teal-500" />, label: 'Comprado en', value: mission.supplier_name });
   if (mission.cost) facts.push({ icon: <DollarSign size={14} className="text-emerald-500" />, label: 'Costo', value: `$${mission.cost}${mission.angelZelle ? ` → ${mission.angelZelle}` : ''}` });
 

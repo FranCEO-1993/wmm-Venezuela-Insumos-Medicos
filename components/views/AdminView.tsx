@@ -39,7 +39,15 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
   const approveSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Verificada y Publicada por Admin'); showToast('Misión publicada en el mapa'); };
   const rejectSOS = (id: string) => { updateMission(id, { status: 'rejected' }, 'Rechazada por Admin'); showToast('Misión rechazada y archivada', 'error'); };
 
-  const approveFunds = (id: string) => { updateMission(id, { status: 'funded', adminFeedback: null }, 'Zelle Enviado'); showToast('Zelle confirmado al Ángel'); };
+  const approveFunds = (id: string) => {
+    const m = missions.find(x => x.id === id);
+    updateMission(
+      id,
+      { status: 'funded', adminFeedback: null, funds_sent_at: new Date().toISOString() },
+      `Zelle enviado: $${m?.cost ?? '?'} → ${m?.angelZelle ?? 'Ángel'}`,
+    );
+    showToast('Zelle confirmado al Ángel');
+  };
   const rejectFunds = (id: string) => { updateMission(id, { status: 'active', adminFeedback: 'Monto irregular o falta info.' }, 'Fondos Rechazados (Corrección Necesaria)'); showToast('Rechazo enviado al Ángel', 'error'); };
 
   const copyToClipboard = (text: string) => {
