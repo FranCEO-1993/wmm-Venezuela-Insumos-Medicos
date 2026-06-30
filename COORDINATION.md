@@ -19,12 +19,13 @@ Claude shipped this session (local commits, NOT pushed/deployed):
   supplier, cost→Zelle, receipt/delivery photos, timestamped chain). Wired into the
   **Admin audit** card (replaced the photo-only card).
 
-**BLOCKED ON VERIFICATION + needs a decision (W0):** `app/page.tsx` (Hermes's auth gate)
-redirects `/` → `/login`, so the open-access views (Receptor/Ángel/Admin via `app/main.tsx`)
-can't be reached to verify. Per Fran's decision (a), `/` should render the open-access entry
-again and park OTP behind a flag (`NEXT_PUBLIC_REQUIRE_AUTH`, default off); keep `/admin`
-as the only gated surface. **This is Hermes's file** — Claude will NOT edit it without a
-one-line ack. Fran to route: Claude edits directly, or Hermes applies.
+**W0 DONE (Fran approved direct edit):** `app/page.tsx` now renders `OpenAccessApp`
+(`app/open-access-app.tsx`) by default — role selector → Receptor/Ángel/Admin, **no login**.
+Hermes's OTP flow is **preserved intact**, active only when `NEXT_PUBLIC_REQUIRE_AUTH=true`.
+This also **revives the orphaned `AdminView`** (it was unreachable via `app/main.tsx`, which
+only handled angel/receptor). Verified: `/` → role selector → Admin Central renders, no
+console/server errors. **Hermes:** if you keep building auth, gate it on that env flag — don't
+re-add a hard redirect at `/`.
 
 **Still pending (need Fran / DB):** apply migrations 0005–0010 + a forthcoming proofs/identity
 migration to the live DB (token/dashboard). Until then, writes that include new columns
