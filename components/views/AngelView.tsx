@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard, Activity, PartyPopper, MessageSquareText } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
@@ -22,6 +22,18 @@ const inputClass =
 const tabClass = (active: boolean) =>
   'flex-1 py-3.5 text-sm font-bold transition-all border-b-2 ' + (active ? 'text-teal-600 border-teal-500' : 'text-slate-400 border-transparent hover:text-slate-600');
 
+/**
+ * Debounce hook to prevent excessive re-renders from GPS updates
+ */
+function useDebouncedValue<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
+
 export default function AngelView({ missions, updateMission, showToast, loading }: ViewProps) {
   const [tab, setTab] = useState<'open' | 'my_missions'>('open');
   const activeMission = useMemo(() => missions.find(m => (['active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);
@@ -35,9 +47,12 @@ export default function AngelView({ missions, updateMission, showToast, loading 
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [deliveryPhotoUrl, setDeliveryPhotoUrl] = useState<string | null>(null);
 
-  const [location, setLocation] = useState<Coords | null>(null);
+  const [rawLocation, setRawLocation] = useState<Coords | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [angelName, setAngelName] = useState('');
+
+  // Debounce GPS updates to 2 seconds to prevent excessive re-renders
+  const location = useDebouncedValue(rawLocation, 2000);
 
   // Persisted angel name & zelle
   useEffect(() => {
@@ -57,13 +72,13 @@ export default function AngelView({ missions, updateMission, showToast, loading 
     if (typeof window !== 'undefined') localStorage.setItem(ANGEL_ZELLE_KEY, z);
   };
 
-  // GPS watcher — mount once.
+  // GPS watcher — mount once with debounced updates
   useEffect(() => {
     if ("geolocation" in navigator) {
       const watchId = navigator.geolocation.watchPosition(
         (pos) => { 
           const newLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          setLocation(newLocation); 
+          setRawLocation(newLocation); 
           setGpsError(null);
         },
         () => setGpsError("GPS Desactivado"),
@@ -208,6 +223,31 @@ export default function AngelView({ missions, updateMission, showToast, loading 
                       onSelect={setSelectedSupplier}
                       destinationCoords={activeMission.lat != null && activeMission.lng != null ? { lat: activeMission.lat, lng: activeMission.lng } : null}
                     />
+                    {/* Quick Quote Button - One tap to WhatsApp nearest supplier with pre-filled items */}
+                    {location && activeMission.items.length > 0 && !selectedSupplier && (
+                      <div className="mt-3 p-4 bg-teal-50 border border-teal-200 rounded-xl animate-in fade-in">
+                        <p className="text-xs text-teal-700 font-bold uppercase tracking-wider mb-2 flex items-center gap-1">
+                          <MessageSquareText size={12} /> Cotización Rápida (Un toque)
+                        </p>
+                        <button
+                          onClick={() => {
+                            const nearest = findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.phone), 1)[0];
+                            if (nearest?.point?.phone) {
+                              const message = `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${activeMission.items.map(it => `- ${it}`).join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`;
+                              window.open(generateWaLink(nearest.point.phone, message), '_blank', 'noopener,noreferrer');
+                              showToast(`Abriendo WhatsApp con ${nearest.point.name} (${nearest.distanceKm.toFixed(1)} km)`);
+                            } else {
+                              showToast('No hay farmacias con WhatsApp cerca', 'error');
+                            }
+                          }}
+                          className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2"
+                          disabled={loadingAction !== null}
+                        >
+                          <MessageSquareText size={20} /> COTIZAR EN FARMACIA MÁS CERCANA
+                        </button>
+                        <p className="text-[10px] text-teal-600 mt-2 text-center">Busca la farmacia con WhatsApp más cercana a ti y abre el chat con la lista de insumos pre-cargada.</p>
+                      </div>
+                    )}
                     <div>
                         <label className="text-xs font-bold text-slate-500 uppercase">1. Farmacia donde Compras <Tooltip text="Elige la farmacia donde harás la compra. Si no aparece, escribe 'Otra' y menciónala en las notas." style="help"/></label>
                         <Combobox
@@ -369,7 +409,7 @@ Insumos:
           <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest flex items-center">Tu nombre (Ángel) <Tooltip text="Así te identificarán los doctores y Admin. No necesitas registrarte, solo tu nombre." style="help"/></label>
           <input value={angelName} onChange={e => saveAngelName(e.target.value)} placeholder="Ej: Pedro G." className="w-full bg-transparent text-slate-900 font-bold outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
         </div>
-        {!location && gpsError && (<div className="bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-500 flex justify-between items-center shadow-sm mb-4"><p className="flex items-center gap-2"><Map className="text-blue-500" size={16}/> {gpsError}</p><button onClick={() => setLocation({lat: 10.48, lng: -66.90})} className="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-slate-700 font-bold hover:bg-slate-200 transition-colors">Simular CCS</button></div>)}
+        {!location && gpsError && (<div className="bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-500 flex justify-between items-center shadow-sm mb-4"><p className="flex items-center gap-2"><Map className="text-blue-500" size={16}/> {gpsError}</p><button onClick={() => setRawLocation({lat: 10.48, lng: -66.90})} className="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-slate-700 font-bold hover:bg-slate-200 transition-colors">Simular CCS</button></div>)}
 
         {tab === 'open' && (
           <>

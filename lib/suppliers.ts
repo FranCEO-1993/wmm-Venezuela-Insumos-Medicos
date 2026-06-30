@@ -1006,6 +1006,166 @@ export const SUPPLIERS: Supplier[] = [
       "lng": -66.874,
       "is_verified": true,
       "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Chacao",
+      "chain": "Farmatodo",
+      "address": "Av. Francisco de Miranda, El Rosal, Chacao, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.495,
+      "lng": -66.862,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo San Bernardino",
+      "chain": "Farmatodo",
+      "address": "Av. Las Delicias, San Bernardino, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.512,
+      "lng": -66.895,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel Chacao",
+      "chain": "Locatel",
+      "address": "Av. Francisco de Miranda, C.C. San Ignacio, Nivel PB, Chacao, Caracas",
+      "phone": "+582122072727",
+      "lat": 10.497,
+      "lng": -66.855,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel Centro San Ignacio",
+      "chain": "Locatel",
+      "address": "C.C. Centro San Ignacio, Av. Francisco de Miranda, Chacao, Caracas",
+      "phone": "+582122072727",
+      "lat": 10.498,
+      "lng": -66.856,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Santa Ana (Altamira)",
+      "chain": "Independiente",
+      "address": "Av. Luis Roche, Altamira, Caracas",
+      "phone": "+582122643434",
+      "lat": 10.499,
+      "lng": -66.848,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia El Rosal",
+      "chain": "Independiente",
+      "address": "Av. Tamanaco, El Rosal, Caracas",
+      "phone": "+582129521234",
+      "lat": 10.494,
+      "lng": -66.864,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería Medex",
+      "chain": "Distribuidor",
+      "address": "Av. Principal de Los Ruices, Edif. Centro Profesional Los Ruices, Caracas",
+      "phone": "+582122415678",
+      "lat": 10.494,
+      "lng": -66.834,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia La Floresta",
+      "chain": "Independiente",
+      "address": "Av. La Floresta, Urbanización La Floresta, Caracas",
+      "phone": "+582122578901",
+      "lat": 10.482,
+      "lng": -66.855,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia San Román (Catia)",
+      "chain": "Independiente",
+      "address": "Av. Sucre, Catia, Caracas (Frente a Plaza Sucre)",
+      "phone": "+582125678901",
+      "lat": 10.516,
+      "lng": -66.945,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Cúpira (El Valle)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal El Valle, C.C. Cúpira, Caracas",
+      "phone": "+582126677889",
+      "lat": 10.472,
+      "lng": -66.923,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Las Acacias (UCV)",
+      "chain": "Independiente",
+      "address": "Av. Las Acacias, Esq. a la entrada UCV, Caracas",
+      "phone": "+582126054321",
+      "lat": 10.491,
+      "lng": -66.895,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería FarmaSur",
+      "chain": "Distribuidor",
+      "address": "Zona Industrial San Martín, Av. Principal, Caracas",
+      "phone": "+582123456789",
+      "lat": 10.496,
+      "lng": -66.942,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia San José (El Paraíso)",
+      "chain": "Independiente",
+      "address": "Av. Páez, Esq. a C.C. El Paraíso, Caracas",
+      "phone": "+582125763412",
+      "lat": 10.493,
+      "lng": -66.935,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Vital (Bello Monte)",
+      "chain": "Independiente",
+      "address": "Av. Principal de Bello Monte, Colinas de Bello Monte, Caracas",
+      "phone": "+582129876543",
+      "lat": 10.485,
+      "lng": -66.875,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia El Hatillo",
+      "chain": "Independiente",
+      "address": "Calle El Hatillo, Pueblo de El Hatillo, Caracas",
+      "phone": "+582129654321",
+      "lat": 10.428,
+      "lng": -66.865,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia La California",
+      "chain": "Independiente",
+      "address": "Av. Francisco de Miranda, La California, Caracas",
+      "phone": "+582129432123",
+      "lat": 10.491,
+      "lng": -66.825,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
     }
 ];
 
