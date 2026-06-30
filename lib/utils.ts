@@ -30,6 +30,27 @@ export function getTimestamp(): string {
   }
 }
 
+/** Full ISO 8601 timestamp — sortable across days, the basis for the audit trail. */
+export function getISOTimestamp(): string {
+  return new Date().toISOString();
+}
+
+/** Render an ISO (or legacy "HH:MM") timestamp as Venezuela-local "DD/MM HH:MM". */
+export function formatLogTime(value: string): string {
+  // Legacy logs stored just "HH:MM" — show as-is.
+  if (!value.includes('T') && !value.includes('-')) return value;
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return value;
+  try {
+    return new Intl.DateTimeFormat('es-VE', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+      hour12: false, timeZone: 'America/Caracas',
+    }).format(d);
+  } catch {
+    return value;
+  }
+}
+
 // --- GENERADORES DE WHATSAPP (DEEP LINKS) ---
 export const generateWaLink = (phone: string, text: string): string => {
   const cleanPhone = phone.replace(/\D/g, '');

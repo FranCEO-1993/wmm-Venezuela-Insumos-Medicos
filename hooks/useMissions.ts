@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSupabaseBrowser, isSupabaseConfigured } from '@/lib/supabase';
 import { INITIAL_MISSIONS } from '@/lib/constants';
-import { getTimestamp } from '@/lib/utils';
+import { getTimestamp, getISOTimestamp } from '@/lib/utils';
 import type { Mission } from '@/lib/types';
 
 const TABLE = 'missions';
@@ -72,7 +72,7 @@ export function useMissions() {
       const current = missionsRef.current;
       const existing = current.find((m) => m.id === id);
       const baseLogs = existing?.logs ?? newData.logs ?? [];
-      const logs = logMsg ? [...baseLogs, { time: getTimestamp(), msg: logMsg }] : baseLogs;
+      const logs = logMsg ? [...baseLogs, { time: getTimestamp(), ts: getISOTimestamp(), msg: logMsg }] : baseLogs;
 
       // Optimistic local update (upsert).
       setMissions((prev) => {

@@ -18,8 +18,11 @@ export type verification_status = 'pending' | 'verified' | 'rejected';
 export type Role = 'receptor' | 'angel' | 'admin' | null;
 
 export interface MissionLog {
-  time: string;
+  time: string;            // legacy "HH:MM" (kept for back-compat / display fallback)
   msg: string;
+  ts?: string;             // ISO 8601 — sortable across days (audit trail)
+  actor?: string;          // who performed the action (name/phone/"Central")
+  role?: 'receptor' | 'angel' | 'admin';
 }
 
 export interface Mission {
