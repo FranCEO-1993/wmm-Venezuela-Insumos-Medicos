@@ -1,93 +1,93 @@
 export const CATEGORY_ITEMS = [
     {
       "id": "med_trauma",
-      "name": "Medical - Trauma",
+      "name": "Médico - Trauma",
       "items": [
-        "First aid kit",
-        "Bandages",
-        "Antiseptic wipes",
-        "Gauze",
-        "Adhesive tape",
-        "Trauma dressings",
-        "Tourniquets",
-        "Splints"
+        "Botiquín de primeros auxilios",
+        "Vendas",
+        "Toallitas antisépticas",
+        "Gasas",
+        "Cinta adhesiva",
+        "Vendas para trauma",
+        "Torniquetes",
+        "Férulas"
       ]
     },
     {
       "id": "med_general",
-      "name": "Medical - General",
+      "name": "Médico - General",
       "items": [
-        "Pain relievers (Ibuprofen, Acetaminophen)",
-        "Antihistamines",
-        "Personal medications",
-        "Syringes",
-        "Gloves",
-        "Glasses/contact lenses"
+        "Analgésicos (Ibuprofeno, Acetaminofén)",
+        "Antihistamínicos",
+        "Medicamentos personales",
+        "Jeringas",
+        "Guantes",
+        "Lentes/contactos"
       ]
     },
     {
       "id": "food_water",
-      "name": "Food/Water",
+      "name": "Alimentos/Agua",
       "items": [
-        "Bottled water",
-        "Water purification tablets",
-        "Non-perishable food (canned goods, energy bars)",
-        "Baby formula",
-        "Baby food",
-        "Manual can opener"
+        "Agua embotellada",
+        "Pastillas purificadoras de agua",
+        "Alimentos no perecederos (enlatados, barras energéticas)",
+        "Fórmula infantil",
+        "Comida para bebés",
+        "Abrelatas manual"
       ]
     },
     {
       "id": "shelter_warmth",
-      "name": "Shelter & Warmth",
+      "name": "Refugio y Abrigo",
       "items": [
-        "Emergency blankets",
-        "Tents or tarps",
-        "Sleeping bags",
-        "Warm clothing",
-        "Sturdy shoes"
+        "Mantas térmicas",
+        "Carpas o lonas",
+        "Sacos de dormir",
+        "Ropa de abrigo",
+        "Zapatos resistentes"
       ]
     },
     {
       "id": "power_light",
-      "name": "Power & Light",
+      "name": "Energía e Iluminación",
       "items": [
-        "Flashlights or headlamps",
-        "Extra batteries",
-        "Power banks",
-        "Solar-powered charger"
+        "Linternas o lámparas frontales",
+        "Baterías extra",
+        "Baterías portátiles (power banks)",
+        "Cargador solar"
       ]
     },
     {
       "id": "tools_safety",
-      "name": "Tools & Safety",
+      "name": "Herramientas y Seguridad",
       "items": [
-        "Work gloves",
-        "Dust masks",
-        "Wrench or pliers",
-        "Crowbar",
-        "Multi-tool",
-        "Duct tape"
+        "Guantes de trabajo",
+        "Mascarillas antipolvo",
+        "Llave inglesa o alicate",
+        "Palanca",
+        "Multiherramienta",
+        "Cinta adhesiva industrial"
       ]
     },
     {
       "id": "communication",
-      "name": "Communication",
+      "name": "Comunicación",
       "items": [
-        "Whistle",
-        "Battery-powered or hand-crank radio"
+        "Silbato",
+        "Radio a pilas o de manivela"
       ]
     },
     {
       "id": "sanitation_hygiene",
-      "name": "Sanitation & Hygiene",
+      "name": "Saneamiento e Higiene",
       "items": [
-        "Moist towelettes",
-        "Garbage bags and plastic ties",
-        "Soap",
-        "Hand sanitizer",
-        "Feminine supplies",
-        "Diapers"
+        "Toallitas húmedas",
+        "Bolsas de basura y bridas",
+        "Jabón",
+        "Desinfectante de manos",
+        "Toallas sanitarias",
+        "Pañales"
       ]
     }
   ]

@@ -204,12 +204,13 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                             const isPending = m.status === 'pending_verification';
                             const isRejected = m.status === 'rejected';
                             const isEnRoute = m.status === 'en_route';
-                            const isCompleted = m.status === 'completed';
+                            const isCompleted = m.status === 'completed' || m.status === 'delivery_confirmed';
+                            const isConfirmed = m.status === 'delivery_confirmed';
                             return (
                                 <div key={m.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                                    <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : isEnRoute ? 'bg-blue-50' : isCompleted ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
+                                    <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
                                         <div className="flex justify-between items-start">
-                                            <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : 'Buscando Ángel...'}</h3></div>
+                                            <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
                                             {isEnRoute && m.eta && (<div className="bg-blue-600 text-white px-3 py-1 rounded-lg text-center"><p className="text-xs font-bold uppercase">Llega en</p><p className="text-xl font-black">{m.eta}m</p></div>)}
                                         </div>
                                     </div>
@@ -226,7 +227,16 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                                         )}
                                         {isCompleted && (
                                             <div className="mt-4 pt-4 border-t border-slate-100">
-                                                <button onClick={() => handleReRequest(m)} className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-all">Re-solicitar Insumos</button>
+                                                {isConfirmed ? (
+                                                    <p className="text-center text-xs text-blue-600 font-bold">Recepción confirmada el {new Date().toLocaleDateString('es-VE')}</p>
+                                                ) : (
+                                                    <>
+                                                        <button onClick={() => handleReRequest(m)} className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-all">Re-solicitar Insumos</button>
+                                                        <div className="mt-3">
+                                                            <button onClick={() => updateMission(m.id, { status: 'delivery_confirmed' }, 'Receptor confirmó la entrega')} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl transition-all">✓ Confirmar Recepción</button>
+                                                        </div>
+                                                    </>
+                                                )}
                                             </div>
                                         )}
                                         <div className="mt-4 border-t border-slate-100 pt-4 space-y-3"><p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-2">Historial de la Misión</p>{m.logs && m.logs.map((log, i) => (<div key={i} className="flex gap-3 text-xs"><span className="text-slate-400 font-mono shrink-0">{log.time}</span><span className={`${i === m.logs.length-1 ? 'text-slate-800 font-bold' : 'text-slate-500'}`}>{log.msg}</span></div>))}</div>

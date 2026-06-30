@@ -579,7 +579,7 @@ export const SUPPLIERS: Supplier[] = [
     },
     {
       "name": "Enviamed Vista Alegre",
-      "chain": "Enviam.ed",
+      "chain": "Enviamed",
       "address": "Av. Calle 3, Edif. Libertador, Piso PB, Urb. Vista Alegre, Caracas",
       "phone": "+582****4244",
       "lat": 10.485,
@@ -634,6 +634,16 @@ export const SUPPLIERS: Supplier[] = [
       "phone": null,
       "lat": 10.48,
       "lng": -66.9,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "MRS Medical Group",
+      "chain": "Distribuidor",
+      "address": "Av. Francisco de Miranda, Edif. Centro Seguros Sud-America, Piso 1, Ofic. 1A, Urb. El Rosal, Caracas",
+      "phone": "+584142691461",
+      "lat": 10.496,
+      "lng": -66.86,
       "is_verified": true,
       "last_verified_at": "2026-06-29"
     },

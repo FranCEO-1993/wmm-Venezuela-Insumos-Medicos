@@ -8,6 +8,7 @@ export type MissionStatus =
   | 'funded'
   | 'en_route'
   | 'completed'
+  | 'delivery_confirmed'
   | 'rejected';
 
 export type CategoryId = 'medica' | 'damnificados' | 'rescate';

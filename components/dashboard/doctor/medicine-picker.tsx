@@ -36,8 +36,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
     setIsSearching(searchTerm !== debouncedSearchTerm);
   }, [searchTerm, debouncedSearchTerm]);
 
-  // Use useMemo for initial loading
-  useMemo(() => {
+  useEffect(() => {
     getMedicines().then(setMedicines);
   }, []);
 
