@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard } from 'lucide-react';
-import Tooltip from '@/components/ui/Tooltip';
+import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import ImageUploader from '@/components/ui/image-uploader';
 import { claimMission } from '@/lib/services/rpc-service';
@@ -10,6 +10,7 @@ import { SUPPLIERS, SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
 import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN } from '@/lib/utils';
 import type { Mission, MissionStatus, ViewProps, Supplier } from '@/lib/types';
 import { Combobox } from '@/components/ui/combobox';
+import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
 
 interface Coords { lat: number; lng: number; }
 const ANGEL_NAME_KEY = 'wmm_angel_name';
@@ -76,6 +77,8 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
     if (typeof window !== 'undefined') localStorage.setItem(ANGEL_ZELLE_KEY, z);
   };
 
+  // GPS watcher — mount once on component mount, not per activeMission render.
+  // Avoids clearing / re-registering the OS-level GPS watcher on every mission update.
   useEffect(() => {
     if ("geolocation" in navigator) {
       const watchId = navigator.geolocation.watchPosition(
@@ -89,7 +92,7 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
       );
       return () => navigator.geolocation.clearWatch(watchId);
     }
-  }, [activeMission]);
+  }, []);
 
   const handleRequestFunds = async (id: string) => {
     if (loading) return;
@@ -117,8 +120,12 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
     if (loading) return;
     if (!receiptUrl || !deliveryPhotoUrl) return showToast('Debes subir la factura y la foto de entrega.', 'error');
     setLoading(id);
-    await updateMission(id, { status: 'completed', receipt_url: receiptUrl, delivery_photo_url: deliveryPhotoUrl }, 'Misión Completada y Auditada');
-    // No need to setLoading(null) here as the component will unmount
+    try {
+      await updateMission(id, { status: 'completed', receipt_url: receiptUrl, delivery_photo_url: deliveryPhotoUrl }, 'Misión Completada y Auditada');
+    } catch {
+      showToast('Error al completar la misión. Intenta de nuevo.', 'error');
+      setLoading(null);
+    }
   };
 
   const abortMission = (id: string) => {
@@ -159,6 +166,11 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
             <div className={`flex-1 h-1 mx-2 rounded transition-colors ${['funded', 'en_route'].includes(activeMission.status) ? 'bg-emerald-500' : 'bg-slate-200'}`}></div>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs transition-colors ${getStepStatus('en_route')}`}>3</div>
         </div>
+        <div className="px-4 -mt-1 mb-2 flex justify-between text-[9px] text-slate-400 uppercase tracking-wider">
+            <span>Compra <Tooltip text="Ve a la farmacia, comprueba los precios y pasa la cotización a Admin." style="help"/></span>
+            <span>Fondos <Tooltip text="Admin revisa tu cotización y envía el Zelle para que pagues." style="help"/></span>
+            <span>Ruta <Tooltip text="Confirma el pago, recibe el Zelle e inicia el viaje al hospital." style="help"/></span>
+        </div>
         <div className={`${activeMission.extremeUrgency ? 'bg-red-50 border-red-300 ring-1 ring-red-500/15' : CatInfo.bgLight + ' ' + CatInfo.border} border rounded-2xl p-5 text-center shrink-0`}>
           <h2 className={`text-xl font-black ${activeMission.extremeUrgency ? 'text-red-700' : 'text-slate-900'}`}>{activeMission.hospital}</h2>
           <p className="text-xs text-slate-500 mt-1 flex items-center justify-center gap-1"><MapPin size={12}/> {activeMission.address}</p>
@@ -182,8 +194,9 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                     <ul className="text-sm text-slate-700 space-y-2">{activeMission.items.map((it, i) => (<li key={i} className="flex gap-2"><input type="checkbox" className="mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-500"/><span>{it}</span></li>))}</ul>
                 </div>
                 <div className="space-y-5">
+                    <SupplierNearby location={location} onSelect={setSelectedSupplier} />
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase">1. Farmacia donde Compras</label>
+                        <label className="text-xs font-bold text-slate-500 uppercase">1. Farmacia donde Compras <Tooltip text="Elige la farmacia donde harás la compra. Si no aparece, escribe 'Otra' y menciónala en las notas." style="help"/></label>
                         <Combobox
                             options={sortedSuppliers.map(s => ({ value: s.name, label: s.name }))}
                             value={selectedSupplier}
@@ -194,15 +207,17 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase">2. Monto Exacto a Pagar (USD)</label>
+                        <label className="text-xs font-bold text-slate-500 uppercase">2. Monto Exacto a Pagar (USD) <Tooltip text="El monto exacto en dólares que te cobran en la farmacia. Redondea al entero más cercano." style="help"/></label>
                         <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-300 mt-1 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-colors"><DollarSign className="text-emerald-500 ml-2" /><input type="number" value={costInput} onChange={e => setCostInput(e.target.value)} placeholder="0.00" className="w-full bg-transparent p-2 text-slate-900 font-black text-2xl outline-none placeholder:text-slate-300" /></div>
+                        <InlineHelp>Admin verificará este monto. Debe coincidir con la factura.</InlineHelp>
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase">3. Zelle de Recepción</label>
+                        <label className="text-xs font-bold text-slate-500 uppercase flex items-center gap-1">3. Zelle de Recepción <Tooltip text="El email o número de teléfono asociado a tu cuenta Zelle en USA. Allí recibirás los fondos." style="help"/></label>
                         <input type="text" value={zelleInput} onChange={e => saveZelle(e.target.value)} placeholder="email@zelle.com o Teléfono" className={`${inputClass} text-base`} />
+                        <InlineHelp>Se guarda automáticamente para futuras misiones.</InlineHelp>
                     </div>
                     <div>
-                        <label className="text-xs font-bold text-slate-500 uppercase flex items-center gap-1">4. Notas para Miami <span className="text-slate-400 font-normal normal-case">(Opcional)</span></label>
+                        <label className="text-xs font-bold text-slate-500 uppercase flex items-center gap-1">4. Notas para Miami <span className="text-slate-400 font-normal normal-case">(Opcional)</span> <Tooltip text="Ej: 'Faltó gasas, compré suero en su lugar' o 'Farmatodo no tenía, fui a Locatel'." style="help"/></label>
                         <input type="text" value={notesInput} onChange={e => setNotesInput(e.target.value)} placeholder="Ej: Faltó gasas, pero compré más suero..." className={`${inputClass} text-sm`} />
                     </div>
                 </div>

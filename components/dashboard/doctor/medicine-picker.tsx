@@ -145,7 +145,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
                                 onChange={(e) => handleSelect(med, e.target.checked)}
                                 className="rounded border-slate-400 text-teal-600 focus:ring-teal-500"
                             />
-                            <span className="flex-1 text-sm text-slate-700">{med.nombre_generico} <span className="text-slate-400">({med.presentacion})</span></span>
+                            <span className="flex-1 text-sm text-slate-700">{med.nombre_generico}{med.presentacion ? <span className="text-slate-400"> ({med.presentacion})</span> : ''}</span>
                         </label>
                     );
                 })}

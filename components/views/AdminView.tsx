@@ -1,11 +1,32 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, FileText, Camera, ClipboardCheck, ListTodo } from 'lucide-react';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, FileText, Camera, ClipboardCheck, ListTodo, Search } from 'lucide-react';
 import WaButton from '@/components/ui/WaButton';
-import type { ViewProps } from '@/lib/types';
+import type { ViewProps, Mission } from '@/lib/types';
 import ActionCenter from './admin/ActionCenter';
 
 export default function AdminView({ missions, updateMission, showToast }: ViewProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('todos');
+
+  const filteredMissions = useMemo(() => {
+    let list = missions;
+    if (statusFilter !== 'todos') {
+      list = list.filter(m => m.status === statusFilter);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(m =>
+        m.hospital.toLowerCase().includes(q) ||
+        m.contactName.toLowerCase().includes(q) ||
+        m.phone.includes(q) ||
+        (m.angelName || '').toLowerCase().includes(q) ||
+        m.items.some(item => item.toLowerCase().includes(q))
+      );
+    }
+    return list;
+  }, [missions, searchQuery, statusFilter]);
+
   const pendingVerification = useMemo(() => missions.filter(m => m.status === 'pending_verification'), [missions]);
   const pendingFunds = useMemo(() => missions.filter(m => m.status === 'pending_funds'), [missions]);
   const completed = useMemo(() => missions.filter(m => m.status === 'completed'), [missions]);
@@ -37,6 +58,50 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
               {totalActions > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 ring-2 ring-white text-[10px] animate-pulse">{totalActions}</span>}
           </button>
       </div>
+
+      {/* Search & Filter Bar */}
+      <div className="flex gap-2 items-center">
+        <div className="relative flex-1">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Buscar hospital, contacto, insumos..."
+            className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={e => setStatusFilter(e.target.value)}
+          className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+        >
+          <option value="todos">Todos</option>
+          <option value="pending_verification">SOS</option>
+          <option value="open">Abierta</option>
+          <option value="active">Activa</option>
+          <option value="pending_funds">Pendiente Zelle</option>
+          <option value="funded">Zelle Enviado</option>
+          <option value="en_route">En Ruta</option>
+          <option value="completed">Completada</option>
+          <option value="delivery_confirmed">Confirmada</option>
+          <option value="rejected">Rechazada</option>
+        </select>
+      </div>
+
+      {searchQuery || statusFilter !== 'todos' ? (
+        <p className="text-xs text-slate-500 flex items-center gap-1 flex-wrap">
+          Filtrado: {filteredMissions.length} de {missions.length} misiones
+          {(searchQuery || statusFilter !== 'todos') && (
+            <button
+              onClick={() => { setSearchQuery(''); setStatusFilter('todos'); }}
+              className="text-teal-600 font-bold hover:underline ml-1"
+            >
+              Limpiar filtros
+            </button>
+          )}
+        </p>
+      ) : null}
 
       <div>
         <h2 className="text-sm font-bold text-amber-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ShieldAlert size={18}/> SOS por Verificar ({pendingVerification.length})</h2>

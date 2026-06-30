@@ -656,6 +656,90 @@ export const SUPPLIERS: Supplier[] = [
       "lng": -66.903,
       "is_verified": true,
       "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Corporación BioMed",
+      "chain": "Distribuidor",
+      "address": "Caracas, Venezuela (distribuidor equipos médicos, ventas por WhatsApp +584241360195)",
+      "phone": "+584241360195",
+      "lat": 10.480,
+      "lng": -66.890,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Compomédica (Oficina Central)",
+      "chain": "Compomédica",
+      "address": "Av. Urdaneta, Edif. Dilcan, Piso 4, Ofic. B, La Candelaria, Caracas (WhatsApp +582129412565)",
+      "phone": "+582129412565",
+      "lat": 10.505,
+      "lng": -66.903,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Sufomeca",
+      "chain": "Distribuidor",
+      "address": "Caracas, Venezuela (40+ años distribuyendo equipos de radiología y cardiología)",
+      "phone": "+582127811563",
+      "lat": 10.485,
+      "lng": -66.870,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS El Paraíso",
+      "chain": "SAAS",
+      "address": "Av. Páez, El Paraíso, Caracas (cerca del Hospital de El Paraíso)",
+      "lat": 10.493,
+      "lng": -66.935,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS Los Chaguaramos",
+      "chain": "SAAS",
+      "address": "Av. Neverí, Los Chaguaramos, Caracas (cerca UCV)",
+      "lat": 10.488,
+      "lng": -66.892,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS La Urbina",
+      "chain": "SAAS",
+      "address": "Av. Rómulo Gallegos, La Urbina, Caracas",
+      "lat": 10.493,
+      "lng": -66.815,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Locatel Caurimare",
+      "chain": "Locatel",
+      "address": "C.C. Caurimare, Av. Principal de Caurimare, Caracas",
+      "lat": 10.468,
+      "lng": -66.833,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro Los Dos Caminos",
+      "chain": "Farmahorro",
+      "address": "Av. Francisco de Miranda, Los Dos Caminos, Caracas",
+      "lat": 10.494,
+      "lng": -66.828,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro La Yaguara",
+      "chain": "Farmahorro",
+      "address": "Av. Intercomunal de Antímano, La Yaguara, Caracas",
+      "lat": 10.478,
+      "lng": -66.958,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
     }
 ];
 
