@@ -636,5 +636,17 @@ export const SUPPLIERS: Supplier[] = [
       "lng": -66.9,
       "is_verified": true,
       "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Insumos LGLB",
+      "chain": "Independiente",
+      "address": "Av. Las Acacias, Local M-49, Caracas (near Metro Ciudad Universitaria)",
+      "phone": "+584166849701",
+      "lat": 10.491,
+      "lng": -66.903,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
     }
 ];
+
+export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));

@@ -6,7 +6,7 @@ import WaButton from '@/components/ui/WaButton';
 import ImageUploader from '@/components/ui/image-uploader';
 import { claimMission } from '@/lib/services/rpc-service';
 import { CATEGORIES } from '@/lib/constants';
-import { SUPPLIERS } from '@/lib/suppliers';
+import { SUPPLIERS, SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
 import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN } from '@/lib/utils';
 import type { Mission, MissionStatus, ViewProps, Supplier } from '@/lib/types';
 import { Combobox } from '@/components/ui/combobox';
@@ -48,7 +48,15 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
       });
   }, [missions, location]);
 
-  const sortedSuppliers = useMemo(() => [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name)), []);
+  // Suppliers sorted by proximity when GPS is available, otherwise alphabetically
+  const sortedSuppliers = useMemo(() => {
+    if (location) {
+      return [...SUPPLIERS].sort((a, b) => {
+        return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
+      });
+    }
+    return SORTED_SUPPLIERS_ALPHA;
+  }, [location]);
 
 
   useEffect(() => {

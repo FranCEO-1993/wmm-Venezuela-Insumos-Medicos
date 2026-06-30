@@ -8,6 +8,19 @@ import MedicinePicker, { SelectedItem } from '@/components/dashboard/doctor/medi
 import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
 import type { CategoryId, ViewProps, Mission } from '@/lib/types';
 
+/** Parse mission item strings like "2 x Gasas estériles" into SelectedItem[]. Uses atomic counter IDs. */
+function parseItemsFromMission(items: string[]): SelectedItem[] {
+  let counter = 0;
+  return items.map((item) => {
+    counter++;
+    const match = item.match(/^(\d+)\s*x\s*(.+)$/);
+    if (match) {
+      return { id: -counter, name: match[2].trim(), quantity: parseInt(match[1], 10) };
+    }
+    return { id: -counter, name: item.trim(), quantity: 1 };
+  });
+}
+
 const RECEPTOR_PHONE_KEY = 'wmm_receptor_phone';
 
 const inputClass =
@@ -34,6 +47,28 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
   // Show alerts that match either the typed phone or the remembered one.
   const trackedPhone = formData.phone || savedPhone;
   const myMissions = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
+
+  // Latest mission for quick-fill.
+  const lastMission = useMemo<Mission | null>(() => {
+    if (myMissions.length === 0) return null;
+    return myMissions.reduce((latest, m) => (m.id > latest.id ? m : latest));
+  }, [myMissions]);
+
+  const handleQuickFill = () => {
+    if (!lastMission) return;
+    setCat(lastMission.category as CategoryId);
+    const parsed = parseItemsFromMission(lastMission.items);
+    setSelectedItems(parsed);
+    setFormData({
+      hospital: lastMission.hospital,
+      address: lastMission.address,
+      contactName: lastMission.contactName,
+      phone: lastMission.phone,
+      extremeUrgency: lastMission.extremeUrgency,
+    });
+    setStep(2);
+    showToast('Formulario rellenado desde tu última solicitud');
+  };
 
   const captureLocation = () => {
     if (!('geolocation' in navigator)) return showToast('GPS no disponible en este equipo', 'error');
@@ -128,7 +163,12 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                     <form onSubmit={handleSubmit} className="space-y-5 animate-in slide-in-from-right pb-10">
                     <div className="flex items-center gap-3 mb-2">
                         <button type="button" onClick={() => setStep(1)} className="bg-slate-100 p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors"><ChevronRight size={20} className="rotate-180"/></button>
-                        <h2 className={`text-lg font-bold ${CATEGORIES[cat].textColor}`}>{CATEGORIES[cat].label}</h2>
+                        <h2 className="text-lg font-bold flex-1"><span className={CATEGORIES[cat].textColor}>{CATEGORIES[cat].label}</span></h2>
+                        {lastMission && (
+                          <button type="button" onClick={handleQuickFill} className="text-[10px] bg-teal-50 border border-teal-200 text-teal-700 font-bold px-3 py-1.5 rounded-lg hover:bg-teal-100 transition-colors whitespace-nowrap">
+                            Rellenar última
+                          </button>
+                        )}
                     </div>
                     <div className={`p-4 rounded-xl border cursor-pointer transition-all ${formData.extremeUrgency ? 'bg-red-50 border-red-300 ring-2 ring-red-500/15' : 'bg-white border-slate-200 hover:border-slate-300'} flex items-center gap-4`} onClick={() => setFormData({...formData, extremeUrgency: !formData.extremeUrgency})}>
                         <Siren size={24} className={formData.extremeUrgency ? 'text-red-500 animate-pulse' : 'text-slate-400'} />
