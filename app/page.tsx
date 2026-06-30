@@ -1,9 +1,17 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import MainApp from './main';
+import OpenAccessApp from './open-access-app';
 import { cookies } from 'next/headers';
 
 export default async function HomePage() {
+  // Open access by default (per Fran): no login wall — pick a role and go.
+  // The phone-OTP auth flow below is preserved but only active when explicitly
+  // enabled via NEXT_PUBLIC_REQUIRE_AUTH=true.
+  if (process.env.NEXT_PUBLIC_REQUIRE_AUTH !== 'true') {
+    return <OpenAccessApp />;
+  }
+
   const cookieStore = cookies();
   const supabase = createServerClient(await cookieStore);
 
