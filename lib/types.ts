@@ -51,6 +51,10 @@ export interface Mission {
   delivery_photo_url?: string;
   supplier_id?: string | null;
   supplier_name?: string | null;
+  angel_phone?: string | null;            // who delivered (contact)
+  funds_sent_at?: string | null;          // ISO — when admin dispatched Zelle
+  zelle_proof_url?: string | null;        // optional Zelle screenshot
+  delivery_confirmed_at?: string | null;  // ISO — when receptor confirmed receipt
 }
 
 export interface CategoryConfig {

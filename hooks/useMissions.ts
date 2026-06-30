@@ -18,6 +18,11 @@ export function useMissions() {
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const missionsRef = useRef<Mission[]>(missions);
   missionsRef.current = missions;
+  // Columns that actually exist in the live `missions` table, learned from the
+  // shape of a fetched row. Lets writes degrade gracefully when a migration
+  // hasn't been applied yet (unknown columns are dropped instead of failing the
+  // whole upsert). Null = unknown → send everything (original behavior).
+  const liveColumnsRef = useRef<Set<string> | null>(null);
 
   // Initial load + realtime subscription (Supabase mode only).
   useEffect(() => {
@@ -32,6 +37,7 @@ export function useMissions() {
         .select('*')
         .order('created_at', { ascending: false });
       if (!cancelled && !error && data) {
+        if (data.length > 0) liveColumnsRef.current = new Set(Object.keys(data[0]));
         setMissions(data as Mission[]);
       }
       if (!cancelled) setLoading(false);
@@ -88,9 +94,15 @@ export function useMissions() {
       const supabase = getSupabaseBrowser();
       if (supabase) {
         const merged = existing ? { ...existing, ...newData, logs } : { ...(newData as Mission), id, logs };
+        // Drop any field whose column isn't in the live table yet, so a pending
+        // migration can never make the whole write fail. `id` is always kept.
+        const cols = liveColumnsRef.current;
+        const payload = cols
+          ? Object.fromEntries(Object.entries(merged).filter(([k]) => k === 'id' || cols.has(k)))
+          : merged;
         supabase
           .from(TABLE)
-          .upsert(merged, { onConflict: 'id' })
+          .upsert(payload, { onConflict: 'id' })
           .then(({ error }) => {
             if (error) console.error('[useMissions] upsert failed:', error.message);
           });
