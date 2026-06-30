@@ -15,7 +15,7 @@ interface MainAppProps {
 
 export default function MainApp({ initialRole }: MainAppProps) {
   const [toast, setToast] = useState<ToastState | null>(null);
-  const { missions, updateMission } = useMissions();
+  const { missions, updateMission, loading } = useMissions();
   const router = useRouter();
 
   const showToast = (message: string, type: ToastType = 'success') => {
@@ -46,8 +46,8 @@ export default function MainApp({ initialRole }: MainAppProps) {
         </header>
 
         <div className="flex-1 overflow-y-auto scrollbar-hide bg-slate-50 relative">
-          {initialRole === 'angel' && <AngelView missions={missions} updateMission={updateMission} showToast={showToast} />}
-          {initialRole === 'receptor' && <ReceptorView missions={missions} updateMission={updateMission} showToast={showToast} />}
+          {initialRole === 'angel' && <AngelView missions={missions} updateMission={updateMission} showToast={showToast} loading={loading} />}
+          {initialRole === 'receptor' && <ReceptorView missions={missions} updateMission={updateMission} showToast={showToast} loading={loading} />}
         </div>
       </div>
     </div>

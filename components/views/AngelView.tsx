@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard } from 'lucide-react';
+import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard, Activity, PartyPopper } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import ImageUploader from '@/components/ui/image-uploader';
@@ -19,14 +19,18 @@ const ANGEL_ZELLE_KEY = 'wmm_angel_zelle';
 const inputClass =
   'w-full bg-white border border-slate-300 rounded-xl p-4 mt-1 text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors';
 
-export default function AngelView({ missions, updateMission, showToast }: ViewProps) {
+const tabClass = (active: boolean) =>
+  'flex-1 py-3.5 text-sm font-bold transition-all border-b-2 ' + (active ? 'text-teal-600 border-teal-500' : 'text-slate-400 border-transparent hover:text-slate-600');
+
+export default function AngelView({ missions, updateMission, showToast, loading }: ViewProps) {
+  const [tab, setTab] = useState<'open' | 'my_missions'>('open');
   const activeMission = useMemo(() => missions.find(m => (['active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);
   const [costInput, setCostInput] = useState('');
   const [zelleInput, setZelleInput] = useState('');
   const [notesInput, setNotesInput] = useState('');
   const [selectedSupplier, setSelectedSupplier] = useState('');
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
-  const [loading, setLoading] = useState<string | null>(null);
+  const [loadingAction, setLoadingAction] = useState<string | null>(null);
   
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [deliveryPhotoUrl, setDeliveryPhotoUrl] = useState<string | null>(null);
@@ -35,31 +39,7 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [angelName, setAngelName] = useState('');
 
-  // Triage order: extreme-urgency first, then nearest (when GPS is known).
-  const openMissions = useMemo(() => {
-    return missions
-      .filter(m => m.status === 'open')
-      .sort((a, b) => {
-        if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
-        if (a.priority !== b.priority) return a.priority === 'Urgent' ? -1 : 1;
-        if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
-          return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
-        }
-        return 0;
-      });
-  }, [missions, location]);
-
-  // Suppliers sorted by proximity when GPS is available, otherwise alphabetically
-  const sortedSuppliers = useMemo(() => {
-    if (location) {
-      return [...SUPPLIERS].sort((a, b) => {
-        return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
-      });
-    }
-    return SORTED_SUPPLIERS_ALPHA;
-  }, [location]);
-
-
+  // Persisted angel name & zelle
   useEffect(() => {
     const name = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_NAME_KEY) : null;
     const zelle = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_ZELLE_KEY) : null;
@@ -77,8 +57,7 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
     if (typeof window !== 'undefined') localStorage.setItem(ANGEL_ZELLE_KEY, z);
   };
 
-  // GPS watcher — mount once on component mount, not per activeMission render.
-  // Avoids clearing / re-registering the OS-level GPS watcher on every mission update.
+  // GPS watcher — mount once.
   useEffect(() => {
     if ("geolocation" in navigator) {
       const watchId = navigator.geolocation.watchPosition(
@@ -94,11 +73,39 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
     }
   }, []);
 
+  const angelMissions = useMemo(() => 
+    missions.filter(m => m.angelName === angelName && m.angelName),
+  [missions, angelName]);
+
+  // Triage order for open missions
+  const openMissions = useMemo(() => {
+    return missions
+      .filter(m => m.status === 'open')
+      .sort((a, b) => {
+        if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
+        if (a.priority !== b.priority) return a.priority === 'Urgent' ? -1 : 1;
+        if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
+          return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
+        }
+        return 0;
+      });
+  }, [missions, location]);
+
+  // Suppliers sorted by proximity
+  const sortedSuppliers = useMemo(() => {
+    if (location) {
+      return [...SUPPLIERS].sort((a, b) => {
+        return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
+      });
+    }
+    return SORTED_SUPPLIERS_ALPHA;
+  }, [location]);
+
   const handleRequestFunds = async (id: string) => {
-    if (loading) return;
+    if (loadingAction) return;
     if (!costInput || !zelleInput) return showToast('Llena el Monto y tu Zelle', 'error');
     if (!selectedSupplier) return showToast('Selecciona la farmacia donde estás comprando', 'error');
-    setLoading(id);
+    setLoadingAction(id);
     try {
       const supplier = SUPPLIERS.find(s => s.name === selectedSupplier);
       await updateMission(id, { 
@@ -107,24 +114,24 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
         angelZelle: zelleInput, 
         angelNotes: notesInput, 
         adminFeedback: null,
-        supplier_id: supplier?.name, // Using name as ID for simplicity
+        supplier_id: supplier?.name,
         supplier_name: selectedSupplier,
       }, `Cotización enviada: $${costInput} desde ${selectedSupplier}`);
       showToast('Cotización enviada a Miami');
     } finally {
-      setLoading(null);
+      setLoadingAction(null);
     }
   };
 
   const handleCompleteMission = async (id: string) => {
-    if (loading) return;
+    if (loadingAction) return;
     if (!receiptUrl || !deliveryPhotoUrl) return showToast('Debes subir la factura y la foto de entrega.', 'error');
-    setLoading(id);
+    setLoadingAction(id);
     try {
       await updateMission(id, { status: 'completed', receipt_url: receiptUrl, delivery_photo_url: deliveryPhotoUrl }, 'Misión Completada y Auditada');
     } catch {
       showToast('Error al completar la misión. Intenta de nuevo.', 'error');
-      setLoading(null);
+      setLoadingAction(null);
     }
   };
 
@@ -135,17 +142,18 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
   };
 
   const startRoute = async (id: string) => {
-      if (loading) return;
-      setLoading(id);
+      if (loadingAction) return;
+      setLoadingAction(id);
       const eta = location && activeMission?.lat && activeMission?.lng ? calculateETA(calculateDistance(location.lat, location.lng, activeMission.lat, activeMission.lng)) : 25;
       try {
         await updateMission(id, { status: 'en_route', eta }, `En Ruta al destino (ETA: ${eta}m)`);
         showToast('Navegación iniciada');
       } finally {
-        setLoading(null);
+        setLoadingAction(null);
       }
   };
 
+  // If an active mission exists, show the mission workflow (original code preserved)
   if (activeMission) {
     const CatInfo = CATEGORIES[activeMission.category];
     const getStepStatus = (stepName: MissionStatus) => {
@@ -159,6 +167,7 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
 
     return (
       <div className="p-4 space-y-4 pb-20 animate-in slide-in-from-bottom flex flex-col h-full">
+        {/* Original mission workflow unchanged */}
         <div className="flex justify-between items-center px-4 mb-2">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs transition-colors ${getStepStatus('active')}`}>1</div>
             <div className={`flex-1 h-1 mx-2 rounded transition-colors ${['pending_funds', 'funded', 'en_route'].includes(activeMission.status) ? 'bg-emerald-500' : 'bg-slate-200'}`}></div>
@@ -221,12 +230,12 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                         <input type="text" value={notesInput} onChange={e => setNotesInput(e.target.value)} placeholder="Ej: Faltó gasas, pero compré más suero..." className={`${inputClass} text-sm`} />
                     </div>
                 </div>
-                <button onClick={() => handleRequestFunds(activeMission.id)} disabled={!costInput || !zelleInput || loading === activeMission.id} className="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg py-4 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed mt-6 shadow-sm transition-all flex justify-center items-center gap-2"><Send size={20}/> {loading === activeMission.id ? 'Enviando...' : 'ENVIAR COTIZACIÓN A MIAMI'}</button>
+                <button onClick={() => handleRequestFunds(activeMission.id)} disabled={!costInput || !zelleInput || loadingAction === activeMission.id} className="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg py-4 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed mt-6 shadow-sm transition-all flex justify-center items-center gap-2"><Send size={20}/> {loadingAction === activeMission.id ? 'Enviando...' : 'ENVIAR COTIZACIÓN A MIAMI'}</button>
                 {showAbortConfirm ? (<div className="mt-6 bg-red-50 border border-red-300 p-4 rounded-xl text-center"><p className="text-sm font-bold text-red-600 mb-3">¿Seguro que deseas abortar esta misión?</p><div className="flex gap-2"><button onClick={() => setShowAbortConfirm(false)} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-lg text-sm font-bold transition-colors">No, seguiré</button><button onClick={() => abortMission(activeMission.id)} className="flex-1 bg-red-600 hover:bg-red-500 text-white py-3 rounded-lg font-bold text-sm shadow-sm transition-colors">Sí, Soltar</button></div></div>) : (<button onClick={() => setShowAbortConfirm(true)} className="w-full text-slate-400 hover:text-red-500 font-bold py-4 mt-2 text-sm transition-colors">Soltar Misión (Abortar)</button>)}
             </div>
             )}
             {activeMission.status === 'pending_funds' && (<div className="bg-amber-50 p-10 rounded-2xl text-center border border-amber-200 animate-in zoom-in-95"><Clock className="mx-auto text-amber-500 mb-6 animate-spin-slow" size={56} /><h3 className="text-3xl font-black text-amber-600 mb-3">Esperando Zelle</h3><p className="text-slate-600 text-lg">Miami está enviando <strong className="text-slate-900">${activeMission.cost}</strong> a <strong className="text-slate-900">{activeMission.angelZelle}</strong>.<br/><br/>No te muevas de la caja.</p></div>)}
-            {activeMission.status === 'funded' && (<div className="bg-white p-6 rounded-2xl border border-blue-200 text-center shadow-sm animate-in zoom-in-95"><div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-lg shadow-emerald-500/30"><CheckCircle size={40} className="text-white"/></div><h3 className="text-3xl font-black text-slate-900 mb-2">¡Zelle Confirmado!</h3><p className="text-slate-500 mb-8 text-lg">El fondo ha sido liberado por Admin. Realiza el pago en la tienda, pide tu factura y arranca.</p><button onClick={() => startRoute(activeMission.id)} disabled={loading === activeMission.id} className="w-full bg-blue-600 hover:bg-blue-500 text-white font-black text-xl py-5 rounded-2xl shadow-sm transition-all flex justify-center items-center gap-3 disabled:opacity-50"><Truck size={28} /> {loading === activeMission.id ? 'Iniciando...' : 'INICIAR RUTA (GPS)'}</button></div>)}
+            {activeMission.status === 'funded' && (<div className="bg-white p-6 rounded-2xl border border-blue-200 text-center shadow-sm animate-in zoom-in-95"><div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-lg shadow-emerald-500/30"><CheckCircle size={40} className="text-white"/></div><h3 className="text-3xl font-black text-slate-900 mb-2">¡Zelle Confirmado!</h3><p className="text-slate-500 mb-8 text-lg">El fondo ha sido liberado por Admin. Realiza el pago en la tienda, pide tu factura y arranca.</p><button onClick={() => startRoute(activeMission.id)} disabled={loadingAction === activeMission.id} className="w-full bg-blue-600 hover:bg-blue-500 text-white font-black text-xl py-5 rounded-2xl shadow-sm transition-all flex justify-center items-center gap-3 disabled:opacity-50"><Truck size={28} /> {loadingAction === activeMission.id ? 'Iniciando...' : 'INICIAR RUTA (GPS)'}</button></div>)}
             {activeMission.status === 'en_route' && (
             <div className="space-y-4 animate-in fade-in zoom-in duration-500">
                 <div className="bg-slate-100 h-56 rounded-2xl border border-blue-200 relative overflow-hidden flex flex-col justify-between p-4">
@@ -259,7 +268,7 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
                         <ImageUploader missionId={activeMission.id} proofType="receipt" label="Foto Factura" onUploadSuccess={(url) => setReceiptUrl(url)} />
                         <ImageUploader missionId={activeMission.id} proofType="delivery" label="Foto Entrega" onUploadSuccess={(url) => setDeliveryPhotoUrl(url)} />
                     </div>
-                    <button onClick={() => handleCompleteMission(activeMission.id)} disabled={!receiptUrl || !deliveryPhotoUrl || loading === activeMission.id} className={`w-full font-black text-lg py-4 rounded-xl flex justify-center items-center gap-2 transition-all ${receiptUrl && deliveryPhotoUrl ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}><UploadCloud size={24} /> {loading === activeMission.id ? 'Finalizando...' : 'FINALIZAR MISIÓN'}</button>
+                    <button onClick={() => handleCompleteMission(activeMission.id)} disabled={!receiptUrl || !deliveryPhotoUrl || loadingAction === activeMission.id} className={`w-full font-black text-lg py-4 rounded-xl flex justify-center items-center gap-2 transition-all ${receiptUrl && deliveryPhotoUrl ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}><UploadCloud size={24} /> {loadingAction === activeMission.id ? 'Finalizando...' : 'FINALIZAR MISIÓN'}</button>
                 </div>
             </div>
             )}
@@ -267,7 +276,6 @@ export default function AngelView({ missions, updateMission, showToast }: ViewPr
       </div>
     );
   }
-
 
   const handleCopyDetails = (mission: Mission) => {
     const details = `**MISIÓN WMM RESCATE**
@@ -282,8 +290,8 @@ Insumos:
   };
 
   const handleTakeMission = async (missionId: string) => {
-    if (loading) return;
-    setLoading(missionId);
+    if (loadingAction) return;
+    setLoadingAction(missionId);
     const name = angelName || 'Ángel Anónimo';
     try {
       const success = await claimMission(missionId, name);
@@ -292,53 +300,171 @@ Insumos:
         showToast('Misión Asignada a ti');
       } else {
         showToast('Misión ya fue tomada por otro Ángel', 'error');
-        // The useMissions hook will automatically remove the mission from the list 
-        // as its status is no longer 'open'.
       }
     } catch (error) {
       console.error("Error taking mission:", error);
       showToast('Error al tomar la misión. Revisa la consola.', 'error');
     }
-    setLoading(null);
+    setLoadingAction(null);
   };
 
-  return (
-    <div className="p-4 space-y-4 pb-20">
-      <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
-        <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest flex items-center">Tu nombre (Ángel) <Tooltip text="Así te identificarán los doctores y Admin. No necesitas registrarte, solo tu nombre." style="help"/></label>
-        <input value={angelName} onChange={e => saveAngelName(e.target.value)} placeholder="Ej: Pedro G." className="w-full bg-transparent text-slate-900 font-bold outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
+  const handleConfirmDelivery = (mission: Mission) => {
+    updateMission(mission.id, { status: 'delivery_confirmed' }, 'Receptor confirmó la entrega');
+    showToast('¡Entrega confirmada! Misión completada 🎉');
+  };
+
+  // Loading skeleton for initial data load
+  if (loading) {
+    return (
+      <div className="p-4 space-y-4 animate-pulse">
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <div className="h-4 bg-slate-100 rounded w-1/3 mb-2"></div>
+          <div className="h-6 bg-slate-100 rounded w-1/2"></div>
+        </div>
+        {[1,2,3].map(i => (
+          <div key={i} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+            <div className="h-4 bg-slate-100 rounded w-1/4"></div>
+            <div className="h-6 bg-slate-100 rounded w-2/3"></div>
+            <div className="h-3 bg-slate-100 rounded w-1/2"></div>
+          </div>
+        ))}
+        <p className="text-center text-xs text-slate-400">Cargando misiones...</p>
       </div>
-      {!location && gpsError && (<div className="bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-500 flex justify-between items-center shadow-sm"><p className="flex items-center gap-2"><Map className="text-blue-500" size={16}/> {gpsError}</p><button onClick={() => setLocation({lat: 10.48, lng: -66.90})} className="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-slate-700 font-bold hover:bg-slate-200 transition-colors">Simular CCS</button></div>)}
-      {openMissions.length === 0 ? (
-        <div className="text-center p-10 bg-white border border-slate-200 rounded-2xl border-dashed space-y-2">
-          <CheckCircle className="mx-auto text-slate-300" size={48}/>
-          <p className="text-slate-500 font-bold text-lg">No hay misiones activas</p>
-          <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">Cuando un doctor solicite insumos, aparecerán aquí ordenadas por urgencia y distancia. <Tooltip text="Mantén tu GPS activo para ver las más cercanas primero." style="help"/></p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex border-b border-slate-200 bg-white shrink-0">
+        <button onClick={() => setTab('open')} className={tabClass(tab === 'open')}>
+          Abiertas
+          {openMissions.length > 0 && <span className="bg-teal-100 text-teal-600 text-xs px-2 py-0.5 rounded-full ml-1.5">{openMissions.length}</span>}
+        </button>
+        <button onClick={() => setTab('my_missions')} className={tabClass(tab === 'my_missions')}>
+          Mis Misiones
+          <span className="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full ml-1.5">{angelMissions.length}</span>
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 pb-10">
+        {/* NAME INPUT - always visible */}
+        <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm mb-4">
+          <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest flex items-center">Tu nombre (Ángel) <Tooltip text="Así te identificarán los doctores y Admin. No necesitas registrarte, solo tu nombre." style="help"/></label>
+          <input value={angelName} onChange={e => saveAngelName(e.target.value)} placeholder="Ej: Pedro G." className="w-full bg-transparent text-slate-900 font-bold outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
         </div>
-      ) : (
-        <div className="space-y-4">
-          {openMissions.map(m => {
-            const CatInfo = CATEGORIES[m.category];
-            let distDisplay: string | null = null;
-            if (location && m.lat != null && m.lng != null) distDisplay = `${calculateDistance(location.lat, location.lng, m.lat, m.lng).toFixed(1)} km`;
-            return (
-              <div key={m.id} className={`${m.extremeUrgency ? 'bg-red-50 border-red-300 ring-1 ring-red-500/15' : 'bg-white border-slate-200'} rounded-2xl p-5 border shadow-sm relative transition-all hover:shadow-md`}>
-                <div className="flex justify-between items-start mb-3">
-                  <span className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center ${CatInfo.bgLight} ${CatInfo.textColor}`}><CatInfo.icon size={14} /> {CatInfo.label.split('/')[0]}</span>
-                  {distDisplay && <span className="text-[10px] bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg flex items-center gap-1 font-mono font-bold"><MapPin size={12}/> {distDisplay}</span>}
-                </div>
-                <h3 className={`text-xl font-bold mb-1 leading-tight ${m.extremeUrgency ? 'text-red-600' : 'text-slate-900'}`}>{m.hospital}</h3>
-                <p className="text-xs text-slate-500 mb-4">{m.address}</p>
-                {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex items-center gap-1 mb-4 uppercase animate-pulse shadow-sm"><Siren size={12}/> Prioridad Absoluta</div>}
-                <div className="flex gap-2">
-                  <button onClick={() => handleTakeMission(m.id)} disabled={loading === m.id} className={`flex-1 ${m.extremeUrgency ? 'bg-red-600 hover:bg-red-500' : CatInfo.color + ' hover:brightness-105'} text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>{loading === m.id ? 'Cargando...' : 'TOMAR MISIÓN'} <ChevronRight size={20}/></button>
-                  <button onClick={() => handleCopyDetails(m)} className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-4 rounded-xl shadow-sm transition-colors flex justify-center items-center"><Clipboard size={20}/></button>
-                </div>
+        {!location && gpsError && (<div className="bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-500 flex justify-between items-center shadow-sm mb-4"><p className="flex items-center gap-2"><Map className="text-blue-500" size={16}/> {gpsError}</p><button onClick={() => setLocation({lat: 10.48, lng: -66.90})} className="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-slate-700 font-bold hover:bg-slate-200 transition-colors">Simular CCS</button></div>)}
+
+        {tab === 'open' && (
+          <>
+            {openMissions.length === 0 ? (
+              <div className="text-center p-10 bg-white border border-slate-200 rounded-2xl border-dashed space-y-2">
+                <CheckCircle className="mx-auto text-slate-300" size={48}/>
+                <p className="text-slate-500 font-bold text-lg">No hay misiones activas</p>
+                <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">Cuando un doctor solicite insumos, aparecerán aquí ordenadas por urgencia y distancia. <Tooltip text="Mantén tu GPS activo para ver las más cercanas primero." style="help"/></p>
               </div>
-            );
-          })}
-        </div>
-      )}
+            ) : (
+              <div className="space-y-4">
+                {openMissions.map(m => {
+                  const CatInfo = CATEGORIES[m.category];
+                  let distDisplay: string | null = null;
+                  if (location && m.lat != null && m.lng != null) distDisplay = `${calculateDistance(location.lat, location.lng, m.lat, m.lng).toFixed(1)} km`;
+                  return (
+                    <div key={m.id} className={`${m.extremeUrgency ? 'bg-red-50 border-red-300 ring-1 ring-red-500/15' : 'bg-white border-slate-200'} rounded-2xl p-5 border shadow-sm relative transition-all hover:shadow-md`}>
+                      <div className="flex justify-between items-start mb-3">
+                        <span className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center ${CatInfo.bgLight} ${CatInfo.textColor}`}><CatInfo.icon size={14} /> {CatInfo.label.split('/')[0]}</span>
+                        {distDisplay && <span className="text-[10px] bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg flex items-center gap-1 font-mono font-bold"><MapPin size={12}/> {distDisplay}</span>}
+                      </div>
+                      <h3 className={`text-xl font-bold mb-1 leading-tight ${m.extremeUrgency ? 'text-red-600' : 'text-slate-900'}`}>{m.hospital}</h3>
+                      <p className="text-xs text-slate-500 mb-4">{m.address}</p>
+                      {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex items-center gap-1 mb-4 uppercase animate-pulse shadow-sm"><Siren size={12}/> Prioridad Absoluta</div>}
+                      <div className="flex gap-2">
+                        <button onClick={() => handleTakeMission(m.id)} disabled={loadingAction === m.id} className={`flex-1 ${m.extremeUrgency ? 'bg-red-600 hover:bg-red-500' : CatInfo.color + ' hover:brightness-105'} text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>{loadingAction === m.id ? 'Cargando...' : 'TOMAR MISIÓN'} <ChevronRight size={20}/></button>
+                        <button onClick={() => handleCopyDetails(m)} className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-4 rounded-xl shadow-sm transition-colors flex justify-center items-center"><Clipboard size={20}/></button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
+
+        {tab === 'my_missions' && (
+          <div className="space-y-4">
+            {angelMissions.length === 0 ? (
+              <div className="text-center p-10 bg-white border border-slate-200 rounded-2xl border-dashed space-y-2">
+                <Activity className="mx-auto text-slate-300" size={32}/>
+                <p className="text-slate-500 font-bold">Sin misiones asignadas</p>
+                <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">Las misiones que tomes aparecerán aquí para que les des seguimiento.</p>
+              </div>
+            ) : (
+              angelMissions.map(m => {
+                const CatInfo = CATEGORIES[m.category];
+                const isPendingFunds = m.status === 'pending_funds';
+                const isFunded = m.status === 'funded';
+                const isEnRoute = m.status === 'en_route';
+                const isCompleted = m.status === 'completed' || m.status === 'delivery_confirmed';
+                const isActive = m.status === 'active';
+                const isConfirmed = m.status === 'delivery_confirmed';
+
+                return (
+                  <div key={m.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                    <div className={`p-4 border-b border-slate-100 ${isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isPendingFunds ? 'bg-amber-50' : isFunded ? 'bg-sky-50' : isActive ? 'bg-teal-50' : 'bg-slate-50'}`}>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado</p>
+                          <h3 className={`font-black text-lg ${isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isPendingFunds ? 'text-amber-600' : isFunded ? 'text-sky-600' : isActive ? 'text-teal-600' : 'text-slate-700'}`}>
+                            {isActive ? 'En Compra' : isPendingFunds ? 'Esperando Zelle' : isFunded ? 'Zelle Recibido' : isEnRoute ? 'En Camino' : isCompleted ? 'Entregada' : isConfirmed ? '✓ Confirmada' : m.status}
+                          </h3>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${CatInfo.bgLight} ${CatInfo.textColor}`}>{CatInfo.label.split('/')[0]}</span>
+                          {m.cost && <span className="text-base font-black text-emerald-600">${m.cost}</span>}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <p className="text-sm font-bold text-slate-900 mb-2">{m.hospital} • <span className="font-normal text-slate-500">{m.address}</span></p>
+                      <p className="text-xs text-slate-500 mb-3">{m.items.join(', ')}</p>
+
+                      {/* Celebration for delivery_confirmed */}
+                      {isConfirmed && (
+                        <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-4 text-center mb-3 animate-in zoom-in">
+                          <PartyPopper size={28} className="mx-auto text-emerald-500 mb-2" />
+                          <p className="text-sm font-bold text-emerald-700">¡Misión Completada!</p>
+                          <p className="text-xs text-emerald-600">El receptor confirmó la recepción. Gracias por tu servicio. 🙌</p>
+                        </div>
+                      )}
+
+                      {isCompleted && !isConfirmed && (
+                        <div className="mb-3 pt-3 border-t border-slate-100">
+                          <p className="text-xs text-slate-400 mb-2">¿El receptor ya recibió todo?</p>
+                          <button
+                            onClick={() => handleConfirmDelivery(m)}
+                            className="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-2.5 rounded-xl transition-all text-sm flex items-center justify-center gap-1.5"
+                          >
+                            <CheckCircle size={16}/> Confirmar Recepción
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="border-t border-slate-100 pt-3 space-y-2">
+                        <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Historial</p>
+                        {m.logs && m.logs.slice(-3).map((log, i) => (
+                          <div key={i} className="flex gap-3 text-xs">
+                            <span className="text-slate-400 font-mono shrink-0">{log.time}</span>
+                            <span className={i === Math.min(m.logs.length - 1, 2) ? 'text-slate-800 font-bold' : 'text-slate-500'}>{log.msg}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

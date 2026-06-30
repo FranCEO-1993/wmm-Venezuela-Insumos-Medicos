@@ -740,6 +740,169 @@ export const SUPPLIERS: Supplier[] = [
       "lng": -66.958,
       "is_verified": true,
       "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacias Caribe (Plaza Venezuela)",
+      "chain": "Farmacias Caribe",
+      "address": "Av. Libertador, Plaza Venezuela, Caracas",
+      "phone": "+582****2345",
+      "lat": 10.496,
+      "lng": -66.900,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacias Caribe (La Candelaria)",
+      "chain": "Farmacias Caribe",
+      "address": "Av. Urdaneta, Esq. Animas a Platanal, La Candelaria, Caracas",
+      "phone": "+582****6789",
+      "lat": 10.506,
+      "lng": -66.906,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Grupo San Anselmo (Baruta)",
+      "chain": "Grupo San Anselmo",
+      "address": "Calle Páez, Baruta, Caracas",
+      "phone": "+584****4321",
+      "lat": 10.420,
+      "lng": -66.870,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Grupo San Anselmo (Catia)",
+      "chain": "Grupo San Anselmo",
+      "address": "Av. Sucre, Catia, Caracas (Farma Marichare)",
+      "phone": "+584****8765",
+      "lat": 10.516,
+      "lng": -66.948,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Grupo San Anselmo (Miraflores)",
+      "chain": "Grupo San Anselmo",
+      "address": "Av. Urdaneta, de Llaguno a Bolero, Miraflores, Caracas",
+      "phone": "+584****1357",
+      "lat": 10.508,
+      "lng": -66.915,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería VitalClinic",
+      "chain": "Independiente",
+      "address": "Caracas (Distribuidora de insumos y equipos clínicos)",
+      "phone": "+584****8642",
+      "lat": 10.485,
+      "lng": -66.885,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Distribuidora Insumedico",
+      "chain": "Distribuidor",
+      "address": "Av. San Martín, Zona Industrial, Caracas",
+      "phone": "+584****7531",
+      "lat": 10.497,
+      "lng": -66.940,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Danfra (Oncológica)",
+      "chain": "Independiente",
+      "address": "Catia, Av. Sucre, Caracas (Especialidad oncológica)",
+      "phone": "+584****2468",
+      "lat": 10.514,
+      "lng": -66.946,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Davinci",
+      "chain": "Distribuidor",
+      "address": "Caracas (Distribución mayorista)",
+      "phone": "+584****5793",
+      "lat": 10.488,
+      "lng": -66.878,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS (Bellas Artes)",
+      "chain": "SAAS",
+      "address": "Av. México, Bellas Artes, Caracas",
+      "lat": 10.500,
+      "lng": -66.898,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS (San Bernardino)",
+      "chain": "SAAS",
+      "address": "Av. Vollmer, San Bernardino, Caracas",
+      "lat": 10.511,
+      "lng": -66.894,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmatodo Santa Fe",
+      "chain": "Farmatodo",
+      "address": "Av. José María Vargas, Santa Fe, Caracas",
+      "lat": 10.456,
+      "lng": -66.861,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmatodo El Marqués",
+      "chain": "Farmatodo",
+      "address": "Av. Rómulo Gallegos, El Marqués, Caracas",
+      "lat": 10.501,
+      "lng": -66.831,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Pro Salud (Antímano)",
+      "chain": "Pro Salud",
+      "address": "Av. Intercomunal de Antímano, cercano al CDI Antímano, Caracas",
+      "lat": 10.478,
+      "lng": -66.963,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro San Agustín",
+      "chain": "Farmahorro",
+      "address": "Av. Sur 21, San Agustín del Sur, Caracas",
+      "lat": 10.486,
+      "lng": -66.920,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Central (El Silencio)",
+      "chain": "Independiente",
+      "address": "Edif. Galerías, El Silencio, Caracas",
+      "lat": 10.506,
+      "lng": -66.914,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Drogusur",
+      "chain": "Distribuidor",
+      "address": "Zona Industrial Los Cortijos, Caracas",
+      "phone": "+584****4680",
+      "lat": 10.493,
+      "lng": -66.835,
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
     }
 ];
 
