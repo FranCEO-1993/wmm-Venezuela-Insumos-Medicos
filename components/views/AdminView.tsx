@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, FileText, Camera, ClipboardCheck, ListTodo, Search } from 'lucide-react';
+import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps, Mission } from '@/lib/types';
 import ActionCenter from './admin/ActionCenter';
@@ -54,7 +55,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           <h1 className="text-2xl font-bold text-slate-900">Admin Central</h1>
           <button onClick={() => setShowActionCenter(true)} className="relative bg-teal-600 text-white font-bold text-sm px-4 py-2 rounded-xl shadow-sm flex items-center gap-2 hover:bg-teal-500 transition-colors">
               <ListTodo size={18}/>
-              Acciones ({totalActions})
+              Acciones ({totalActions}) <Tooltip text="Centro de control rápido para atender SOS y Zelles pendientes." style="info"/>
               {totalActions > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 ring-2 ring-white text-[10px] animate-pulse">{totalActions}</span>}
           </button>
       </div>
@@ -106,7 +107,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
       <div>
         <h2 className="text-sm font-bold text-amber-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ShieldAlert size={18}/> SOS por Verificar ({pendingVerification.length})</h2>
         {pendingVerification.length === 0 ? (
-          <p className={emptyClass}>Bandeja de SOS limpia.</p>
+          <p className={emptyClass}>Bandeja de SOS limpia. <span className="block font-normal text-slate-400 mt-1">Las nuevas solicitudes de doctores aparecerán aquí para que las valides.</span></p>
         ) : (
           <div className="space-y-4">
             {pendingVerification.map(m => (
@@ -125,9 +126,10 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
                         label="Validar vía WhatsApp"
                         className="w-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 py-3 rounded-xl text-sm"
                     />
+                    <InlineHelp>Llama o escribe al solicitante para verificar su identidad antes de aprobar.</InlineHelp>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => approveSOS(m.id)} className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl text-sm flex justify-center items-center gap-2 shadow-sm transition-colors"><CheckCircle size={18} /> APROBAR SOS</button>
+                  <button onClick={() => approveSOS(m.id)} className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl text-sm flex justify-center items-center gap-2 shadow-sm transition-colors"><CheckCircle size={18} /> APROBAR SOS <Tooltip text="Publica la misión en el mapa para que los Ángeles la vean y la tomen." style="info"/></button>
                   <button onClick={() => rejectSOS(m.id)} className={rejectBtn} title="Rechazar SOS"><XCircle size={20} /></button>
                 </div>
               </div>
@@ -141,7 +143,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
       <div>
         <h2 className="text-sm font-bold text-emerald-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><DollarSign size={18}/> Zelles por Despachar ({pendingFunds.length})</h2>
         {pendingFunds.length === 0 ? (
-          <p className={emptyClass}>No hay cotizaciones pendientes.</p>
+          <p className={emptyClass}>No hay cotizaciones pendientes. <span className="block font-normal text-slate-400 mt-1">Cuando un Ángel envíe un costo desde una farmacia, lo verás aquí.</span></p>
         ) : (
           <div className="space-y-4">
             {pendingFunds.map(m => (
@@ -163,7 +165,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
                   {m.angelNotes && (<div className="mt-4 border-t border-slate-200 pt-3"><p className="text-[10px] text-amber-600 uppercase font-bold mb-1 flex items-center gap-1"><MessageSquare size={12}/> Notas del Ángel</p><p className="text-sm text-slate-700 italic bg-amber-50 p-2 rounded border border-amber-200">&ldquo;{m.angelNotes}&rdquo;</p></div>)}
                 </div>
                 <div className="flex gap-2">
-                    <button onClick={() => approveFunds(m.id)} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-xl flex justify-center items-center gap-2 shadow-sm transition-all"><CheckSquare size={20} /> CONFIRMAR ZELLE</button>
+                    <button onClick={() => approveFunds(m.id)} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-xl flex justify-center items-center gap-2 shadow-sm transition-all"><CheckSquare size={20} /> CONFIRMAR ZELLE <Tooltip text="Marca el Zelle como enviado. El Ángel recibirá la notificación y podrá pagar en la tienda." style="info"/></button>
                     <button onClick={() => rejectFunds(m.id)} className={rejectBtn} title="Rechazar Monto"><XCircle size={20} /></button>
                 </div>
               </div>
@@ -177,7 +179,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
       <div>
         <h2 className="text-sm font-bold text-teal-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ClipboardCheck size={18}/> Entregas Auditadas ({completed.length})</h2>
         {completed.length === 0 ? (
-          <p className={emptyClass}>Aún no hay entregas completadas.</p>
+          <p className={emptyClass}>Aún no hay entregas completadas. <span className="block font-normal text-slate-400 mt-1">Las misiones completadas con fotos de factura y entrega aparecerán aquí para su auditoría.</span></p>
         ) : (
           <div className="space-y-4">
             {completed.map(m => (

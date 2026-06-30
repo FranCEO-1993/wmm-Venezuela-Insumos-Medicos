@@ -305,11 +305,16 @@ Insumos:
   return (
     <div className="p-4 space-y-4 pb-20">
       <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
-        <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Tu nombre (Ángel)</label>
+        <label className="text-[10px] text-slate-400 uppercase font-bold tracking-widest flex items-center">Tu nombre (Ángel) <Tooltip text="Así te identificarán los doctores y Admin. No necesitas registrarte, solo tu nombre." style="help"/></label>
         <input value={angelName} onChange={e => saveAngelName(e.target.value)} placeholder="Ej: Pedro G." className="w-full bg-transparent text-slate-900 font-bold outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
       </div>
       {!location && gpsError && (<div className="bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-500 flex justify-between items-center shadow-sm"><p className="flex items-center gap-2"><Map className="text-blue-500" size={16}/> {gpsError}</p><button onClick={() => setLocation({lat: 10.48, lng: -66.90})} className="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-slate-700 font-bold hover:bg-slate-200 transition-colors">Simular CCS</button></div>)}
-      {openMissions.length === 0 ? (<div className="text-center text-slate-400 p-10 bg-white border border-slate-200 rounded-2xl border-dashed"><CheckCircle className="mx-auto mb-3 text-slate-300" size={48}/><p>El mapa está despejado.</p></div>
+      {openMissions.length === 0 ? (
+        <div className="text-center p-10 bg-white border border-slate-200 rounded-2xl border-dashed space-y-2">
+          <CheckCircle className="mx-auto text-slate-300" size={48}/>
+          <p className="text-slate-500 font-bold text-lg">No hay misiones activas</p>
+          <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">Cuando un doctor solicite insumos, aparecerán aquí ordenadas por urgencia y distancia. <Tooltip text="Mantén tu GPS activo para ver las más cercanas primero." style="help"/></p>
+        </div>
       ) : (
         <div className="space-y-4">
           {openMissions.map(m => {

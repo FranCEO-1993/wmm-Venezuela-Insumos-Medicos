@@ -1,7 +1,5 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import NewUserForm from '@/components/auth/new-user-form';
-import AwaitingVerification from '@/components/auth/awaiting-verification';
 import MainApp from './main';
 import { cookies } from 'next/headers';
 
@@ -15,46 +13,56 @@ export default async function HomePage() {
     redirect('/login');
   }
 
-  const { data: profile, error } = await supabase
+  // Get the user's profile to determine their role
+  const { data: profile } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', session.user.id)
     .single();
 
-  if (error || !profile) {
-    // This case might happen if the profile trigger fails.
-    // For now, we'll log out the user to be safe.
-    console.error('Error fetching profile or profile not found', error);
-    await supabase.auth.signOut();
-    redirect('/login');
+  // NEW FLOW matching the devs' vision:
+  // - Receptor (doctor): NO profile needed, goes straight to SOS view.
+  //   Phone OTP is their identity. Zero friction.
+  // - Angel: needs a name for trust (saved locally), admin verification for Zelle.
+  // - Admin: always verified.
+  
+  if (!profile || !profile.full_name || !profile.role) {
+    // No profile yet — treat as Receptor by default (the "casi que sin login" flow).
+    // Receptors request help with just their phone number.
+    return <MainApp initialRole="receptor" />;
   }
 
-  if (!profile.full_name || !profile.role) {
-    // New user, profile is incomplete
-    return <NewUserForm onProfileComplete={() => {
-        // After form submission, the page will be re-rendered by the client-side router.
-        // We might need a client component wrapper if we need to refresh server state.
-        // For now, we rely on client-side navigation.
-    }} />;
-  }
-
-  if (profile.verification_status === 'pending') {
-    return <AwaitingVerification />;
-  }
-
-  if (profile.verification_status === 'rejected') {
-    // You can create a specific page for this later
+  // If they chose Angel role, they need admin verification (trust for Zelle)
+  if (profile.role !== 'receptor' && profile.verification_status === 'pending') {
     return (
-        <div className="min-h-screen bg-red-50 flex items-center justify-center p-4">
-            <div className="text-center">
-                <h1 className="text-2xl font-bold text-red-700">Acceso Denegado</h1>
-                <p className="text-red-600">Tu cuenta no pudo ser verificada por un administrador.</p>
-            </div>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="text-center max-w-sm bg-white p-8 rounded-3xl shadow-lg border border-slate-200">
+          <h1 className="text-2xl font-black text-slate-900 mb-2">Verificación Pendiente</h1>
+          <p className="text-slate-500 text-sm leading-relaxed">
+            Tu cuenta de Ángel está siendo revisada por un administrador. 
+            Te notificaremos cuando esté aprobada para que puedas comenzar a ayudar.
+          </p>
         </div>
+      </div>
     );
   }
 
-  // User is verified, render the main application
-  const roleForView = profile.role === 'doctor' ? 'receptor' : 'angel';
+  if (profile.role !== 'receptor' && profile.verification_status === 'rejected') {
+    return (
+      <div className="min-h-screen bg-red-50 flex items-center justify-center p-4">
+        <div className="text-center max-w-sm bg-white p-8 rounded-3xl shadow-lg border border-red-200">
+          <h1 className="text-2xl font-bold text-red-700 mb-2">Acceso Denegado</h1>
+          <p className="text-red-600 text-sm">
+            Tu solicitud para ser Ángel no fue aprobada. Contacta al administrador.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // User has a role and is verified (or is a receptor who needs no verification)
+  const roleForView = profile.role === 'doctor' ? 'receptor' : 
+                       profile.role === 'receptor' ? 'receptor' : 
+                       profile.role === 'angel' ? 'angel' : 'angel';
   return <MainApp initialRole={roleForView} />;
 }

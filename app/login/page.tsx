@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { ShieldCheck, LogIn, KeyRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 
 export default function LoginPage() {
   const [phone, setPhone] = useState('');
@@ -57,7 +58,7 @@ export default function LoginPage() {
             <ShieldCheck size={40} className="text-white"/>
           </div>
           <h1 className="text-3xl font-black text-slate-900">Acceso Seguro</h1>
-          <p className="text-slate-500 mt-2">Verificamos tu identidad para proteger la red.</p>
+          <p className="text-slate-500 mt-2 text-sm">Ingresa con tu número de WhatsApp para acceder. <Tooltip text="Tu número se usa solo para verificación y contacto. No compartimos tus datos." style="info"/></p>
         </div>
 
         {!otpSent ? (
@@ -101,6 +102,7 @@ export default function LoginPage() {
                   className="w-full bg-white border border-slate-300 rounded-xl p-3 pl-10 text-center font-mono text-2xl tracking-[0.5em] text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                 />
               </div>
+              <InlineHelp>Si no recibes el código, espera 1 minuto y verifica que el número sea correcto.</InlineHelp>
             </div>
             <button type="submit" disabled={loading} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg py-3 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50">
               {loading ? <ShieldCheck size={20} className="animate-pulse" /> : <ShieldCheck size={20} />}
