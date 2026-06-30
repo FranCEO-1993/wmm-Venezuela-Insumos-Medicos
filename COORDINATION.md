@@ -7,6 +7,31 @@ Living status doc. **Read before editing.** Update it after every work session.
 app/DB.** Not "described in a chat summary." Verify with `git log --oneline`,
 file existence, `npm run build`, and `curl` against the Supabase REST API.
 
+## 2026-06-30 (later) — BRANCH FORK + proof workstreams shipped (Claude)
+
+**Branch reality:** `main` = clean rescate line (W0/W2). **`hermes/big-wave-dev`** (pushed to
+origin) = main + Hermes's commits + **Claude's W1/W3/W4**. Hermes's branch also adds a
+`src/app/` skeleton + `boats`/`deals`/`contacts`/`brokerages` CRM migrations — a different
+product direction; dormant for rescate (root `app/` is what builds/runs). `main` is a clean
+ancestor of the branch (FF possible). Claude's W3/W4 sit on top of Hermes's enriched AngelView,
+so they do NOT cleanly cherry-pick back to `main`.
+
+Claude shipped on `hermes/big-wave-dev` (committed + pushed to that branch; build green):
+- W1: drift-proof `useMissions` writer (drops columns missing from the live table) + consolidated
+  `20260630040000_proofs_audit_identity.sql` (idempotent: all missions cols + delivery_confirmed
+  status + mission-proofs bucket + angel_phone/funds_sent_at/zelle_proof_url/delivery_confirmed_at).
+- W3: admin Zelle confirm stamps `funds_sent_at` + proof log (amount→recipient→when).
+- W4: Ángel WhatsApp captured + attached on claim + shown in MissionTimeline.
+
+**DEPLOY: not done** (blocked, correctly): prod deploy needs explicit go AND the migration
+applied (live DB still lacks the new columns → `receipt_url does not exist`). Drift-proof writer
+means the app won't crash pre-migration, but proof (photos/supplier/funds_sent_at) won't persist
+until the SQL runs.
+
+**DECISIONS NEEDED (Fran):** (1) run `supabase/migrations/20260630040000_proofs_audit_identity.sql`
+in the Supabase SQL editor; (2) pick canonical branch — FF `main` → `hermes/big-wave-dev` (ships
+everything incl. CRM scaffolding) OR keep `main` clean and disentangle; (3) explicit "deploy it".
+
 ## 2026-06-30 — Approved improvement plan (proof-first) + Claude session
 
 Plan: `~/.claude/plans/re-analyze-what-hermes-distributed-robin.md`. Fran's decisions:
