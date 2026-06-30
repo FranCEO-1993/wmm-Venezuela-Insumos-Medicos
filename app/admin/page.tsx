@@ -14,6 +14,8 @@ const isAdmin = (userEmail: string | undefined) => {
     return userEmail && ADMIN_EMAILS.includes(userEmail);
 }
 
+import DashboardSummary from '@/components/views/admin/DashboardSummary';
+
 export default async function AdminPage() {
     const cookieStore = cookies();
     const supabase = createServerClient(await cookieStore);
@@ -38,7 +40,10 @@ export default async function AdminPage() {
         <div className="min-h-screen bg-slate-100 p-8">
             <div className="max-w-4xl mx-auto">
                 <h1 className="text-4xl font-black text-slate-800 mb-2">Panel de Admin</h1>
-                <p className="text-slate-500 mb-8">Verificación de nuevos usuarios</p>
+                <p className="text-slate-500 mb-8">Verificación de nuevos usuarios y estado del sistema.</p>
+                
+                <DashboardSummary />
+
 
                 <div className="bg-white rounded-2xl shadow-md border border-slate-200">
                     <div className="p-6 border-b border-slate-200">
