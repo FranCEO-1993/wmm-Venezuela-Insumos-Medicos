@@ -1,6 +1,5 @@
 'use server';
 
-import { supabase } from '@/lib/supabase/client';
 import { CATEGORY_ITEMS } from '@/lib/categories';
 
 export interface Medicine {
@@ -34,7 +33,13 @@ function localCatalog(): GroupedMedicines {
  * catalog so the doctor's picker always works (offline-friendly too).
  */
 export async function getGroupedMedicines(): Promise<GroupedMedicines> {
+  // No Supabase env → skip the DB entirely (and avoid evaluating the eager
+  // client, which throws when unconfigured). The local catalog is the fallback.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return localCatalog();
+  }
   try {
+    const { supabase } = await import('@/lib/supabase/client');
     const { data, error } = await supabase
       .from('medicamentos')
       .select('*')

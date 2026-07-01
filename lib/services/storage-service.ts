@@ -1,4 +1,3 @@
-import { supabase } from '../supabase/client';
 import imageCompression from 'browser-image-compression';
 
 const MISSION_PROOFS_BUCKET = 'mission-proofs';
@@ -22,6 +21,10 @@ export async function uploadMissionProof(
   };
 
   try {
+    // Lazy import: keep the eager `supabase` client (which throws at module load
+    // when env is unset) out of the import graph so the Ángel feed renders in the
+    // no-env demo. The client is only needed at actual upload time.
+    const { supabase } = await import('../supabase/client');
     const compressedFile = await imageCompression(file, compressionOptions);
     const fileName = `${missionId}-${proofType}-${Date.now()}.${compressedFile.name.split('.').pop()}`;
     const filePath = `${missionId}/${fileName}`;

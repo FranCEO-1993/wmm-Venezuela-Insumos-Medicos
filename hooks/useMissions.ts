@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSupabaseBrowser, isSupabaseConfigured } from '@/lib/supabase';
-import { INITIAL_MISSIONS } from '@/lib/constants';
+import { NEEDS_MISSIONS } from '@/lib/needs';
 import { getTimestamp } from '@/lib/utils';
 import type { Mission } from '@/lib/types';
 
@@ -10,11 +10,17 @@ const TABLE = 'missions';
 /**
  * Single source of truth for missions.
  * - If Supabase is configured: loads + subscribes to realtime changes and
- *   writes updates through to Postgres.
- * - Otherwise: runs fully in-memory, seeded with INITIAL_MISSIONS (demo mode).
+ *   writes updates through to Postgres (the feed seed is replaced on load).
+ * - Otherwise: runs fully in-memory, seeded from the Tierra Firme needs feed
+ *   (lib/needs.ts → NEEDS_MISSIONS) so the Ángel sees real, verified demand.
+ *
+ * ponytail: NEEDS_MISSIONS is a read-only snapshot seed. In Supabase mode the DB
+ * is source of truth and overwrites it on load — persisting a feed need into the
+ * DB (so it survives + is claimable across devices) is a follow-up (insert-on-
+ * first-claim), out of scope for read-only hydration.
  */
 export function useMissions() {
-  const [missions, setMissions] = useState<Mission[]>(INITIAL_MISSIONS);
+  const [missions, setMissions] = useState<Mission[]>(NEEDS_MISSIONS);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const missionsRef = useRef<Mission[]>(missions);
   missionsRef.current = missions;
