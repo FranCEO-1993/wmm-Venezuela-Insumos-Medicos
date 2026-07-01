@@ -1,4 +1,4 @@
-'use client';
+import React from 'react';
 import { User, HeartHandshake, Store, DollarSign, FileText, Camera } from 'lucide-react';
 import { formatLogTime } from '@/lib/utils';
 import type { Mission } from '@/lib/types';
@@ -9,7 +9,7 @@ import type { Mission } from '@/lib/types';
  * receipt/delivery photos. Reused in the Receptor "Mis Alertas" tracker and the
  * Admin audit view. Renders only the data that exists (degrades gracefully).
  */
-export default function MissionTimeline({ mission }: { mission: Mission }) {
+function MissionTimeline({ mission }: { mission: Mission }) {
   const logs = [...(mission.logs ?? [])].sort((a, b) => {
     const ta = a.ts ?? a.time ?? '';
     const tb = b.ts ?? b.time ?? '';
@@ -72,3 +72,6 @@ export default function MissionTimeline({ mission }: { mission: Mission }) {
     </div>
   );
 }
+
+export default React.memo(MissionTimeline);
+

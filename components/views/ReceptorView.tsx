@@ -209,15 +209,37 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                             const isEnRoute = m.status === 'en_route';
                             const isCompleted = m.status === 'completed' || m.status === 'delivery_confirmed';
                             const isConfirmed = m.status === 'delivery_confirmed';
+                            const isAngelAssigned = m.status === 'angel_assigned';
+                            const needsAcknowledgment = isAngelAssigned && !m.angel_acknowledged_at;
                             return (
                                 <div key={m.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                                    <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
+                                    <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : needsAcknowledgment ? 'bg-teal-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
                                         <div className="flex justify-between items-start">
-                                            <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
+                                            <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
                                             {isEnRoute && m.eta && (<div className="bg-blue-600 text-white px-3 py-1 rounded-lg text-center"><p className="text-xs font-bold uppercase">Llega en</p><p className="text-xl font-black">{m.eta}m</p></div>)}
                                         </div>
                                     </div>
                                     <div className="p-4"><p className="text-sm font-bold text-slate-900 mb-2">{m.hospital} • <span className="font-normal text-slate-500">{m.items.length} Insumos</span></p>
+                                        {needsAcknowledgment && m.angelName && (
+                                            <div className="mt-4 pt-4 border-t border-slate-100 bg-teal-50 p-4 rounded-xl border border-teal-200">
+                                                <p className="text-sm font-bold text-teal-900 mb-2 flex items-center gap-2">
+                                                    <CheckCircle size={18} className="text-teal-600" />
+                                                    {m.angelName} fue asignado a tu misión
+                                                </p>
+                                                <p className="text-xs text-teal-700 mb-4">
+                                                    Por favor, confirma que viste esta asignación para que {m.angelName} pueda comenzar la compra.
+                                                </p>
+                                                <button 
+                                                    onClick={() => updateMission(m.id, { 
+                                                        status: 'active',
+                                                        angel_acknowledged_at: new Date().toISOString() 
+                                                    }, `Doctor confirmó asignación de ${m.angelName}`)}
+                                                    className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
+                                                >
+                                                    <CheckCircle size={20} /> CONFIRMAR Y ACTIVAR MISIÓN
+                                                </button>
+                                            </div>
+                                        )}
                                         {isEnRoute && m.angelName && (
                                             <div className="mt-4 pt-4 border-t border-slate-100">
                                                 <WaButton 

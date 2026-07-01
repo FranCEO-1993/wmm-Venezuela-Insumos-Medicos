@@ -37,7 +37,11 @@ function useDebouncedValue<T>(value: T, delay: number): T {
 
 export default function AngelView({ missions, updateMission, showToast, loading }: ViewProps) {
   const [tab, setTab] = useState<'open' | 'my_missions'>('open');
-  const activeMission = useMemo(() => missions.find(m => (['active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);
+  // Angel can only have ONE active mission at a time (prevents overcommitment)
+  const activeMission = useMemo(() => missions.find(m => (['angel_assigned', 'active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);
+  
+  // Check if the doctor has acknowledged the angel assignment
+  const isAcknowledged = activeMission?.angel_acknowledged_at != null;
   const [costInput, setCostInput] = useState('');
   const [zelleInput, setZelleInput] = useState('');
   const [notesInput, setNotesInput] = useState('');
@@ -90,10 +94,18 @@ export default function AngelView({ missions, updateMission, showToast, loading 
           setRawLocation(newLocation); 
           setGpsError(null);
         },
-        () => setGpsError("GPS Desactivado"),
-        { enableHighAccuracy: true }
+        (err) => {
+          // More specific GPS error messages
+          if (err.code === 1) setGpsError("GPS: Permiso denegado");
+          else if (err.code === 2) setGpsError("GPS: Posición no disponible");
+          else if (err.code === 3) setGpsError("GPS: Timeout");
+          else setGpsError("GPS Desactivado");
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
       );
       return () => navigator.geolocation.clearWatch(watchId);
+    } else {
+      setGpsError("GPS no soportado en este dispositivo");
     }
   }, []);
 
@@ -115,12 +127,14 @@ export default function AngelView({ missions, updateMission, showToast, loading 
       });
   }, [missions, location]);
 
-  // Suppliers sorted by proximity
+  // Suppliers sorted by proximity (optimized: cache distance calculations)
   const sortedSuppliers = useMemo(() => {
     if (location) {
-      return [...SUPPLIERS].sort((a, b) => {
-        return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
-      });
+      const withDistances = SUPPLIERS.map(s => ({
+        ...s,
+        distance: calculateDistance(location.lat, location.lng, s.lat, s.lng)
+      }));
+      return withDistances.sort((a, b) => a.distance - b.distance);
     }
     return SORTED_SUPPLIERS_ALPHA;
   }, [location]);
@@ -220,7 +234,27 @@ export default function AngelView({ missions, updateMission, showToast, loading 
                     <div><p className="text-[10px] font-bold uppercase text-red-600 tracking-widest mb-1">Miami Rechazó el Fondo</p><p className="text-sm text-red-700">{activeMission.adminFeedback}</p></div>
                 </div>
             )}
-            {activeMission.status === 'active' && (
+            {activeMission.status === 'angel_assigned' && !isAcknowledged && (
+                <div className="bg-amber-50 p-8 rounded-2xl text-center border border-amber-200 animate-in zoom-in-95">
+                    <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Clock className="text-amber-600 animate-pulse" size={32} />
+                    </div>
+                    <h3 className="text-xl font-black text-amber-700 mb-2">Esperando confirmación del Doctor</h3>
+                    <p className="text-sm text-amber-600 leading-relaxed">
+                        El doctor debe confirmar que vio tu asignación antes de que puedas continuar. 
+                        Esto asegura que ambos estén coordinados.
+                    </p>
+                    <div className="mt-6 pt-6 border-t border-amber-200">
+                        <WaButton 
+                            phone={activeMission.phone} 
+                            message={`¡Hola ${activeMission.contactName}! Soy ${angelName}, el Ángel asignado a tu misión en ${activeMission.hospital}. ¿Ya viste la notificación? Necesito tu confirmación para comenzar la compra.`}
+                            label="Contactar al Doctor"
+                            className="bg-amber-600 hover:bg-amber-500 text-white rounded-xl"
+                        />
+                    </div>
+                </div>
+            )}
+            {(activeMission.status === 'active' || (activeMission.status === 'angel_assigned' && isAcknowledged)) && (
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm animate-in fade-in">
                 <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <p className="text-[10px] text-slate-400 uppercase font-bold mb-2 tracking-widest flex items-center gap-1">Insumos Requeridos <Tooltip text="Trata de conseguir todo, pero si falta algo, anótalo en 'Notas Extras' abajo."/></p>
@@ -362,8 +396,8 @@ Insumos:
     try {
       const success = await claimMission(missionId, name);
       if (success) {
-        updateMission(missionId, { status: 'active', angelName: name, angel_phone: angelPhone || null }, `Misión Tomada por ${name}`);
-        showToast('Misión Asignada a ti');
+        updateMission(missionId, { status: 'angel_assigned', angelName: name, angel_phone: angelPhone || null, angel_assigned_at: new Date().toISOString() }, `Misión Tomada por ${name}`);
+        showToast('Misión Asignada a ti. Espera el acuse de recibo del Doctor.');
       } else {
         showToast('Misión ya fue tomada por otro Ángel', 'error');
       }
@@ -424,7 +458,28 @@ Insumos:
             <input value={angelPhone} onChange={e => saveAngelPhone(e.target.value)} type="tel" placeholder="+58 414 1234567" className="w-full bg-transparent text-slate-900 font-bold font-mono outline-none mt-0.5 placeholder:text-slate-300 placeholder:font-normal" />
           </div>
         </div>
-        {!location && gpsError && (<div className="bg-white border border-slate-200 p-3 rounded-xl text-xs text-slate-500 flex justify-between items-center shadow-sm mb-4"><p className="flex items-center gap-2"><Map className="text-blue-500" size={16}/> {gpsError}</p><button onClick={() => setRawLocation({lat: 10.48, lng: -66.90})} className="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg text-slate-700 font-bold hover:bg-slate-200 transition-colors">Simular CCS</button></div>)}
+        {!location && gpsError && (
+          <div className="bg-amber-50 border border-amber-300 p-3 rounded-xl text-xs shadow-sm mb-4">
+            <div className="flex items-start gap-2 mb-2">
+              <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={16}/>
+              <div className="flex-1">
+                <p className="font-bold text-amber-900 mb-1">{gpsError}</p>
+                <p className="text-amber-700">
+                  Tu ubicación ayuda a mostrar las farmacias más cercanas. Puedes activar el GPS en la configuración de tu navegador.
+                </p>
+              </div>
+            </div>
+            <button onClick={() => setRawLocation({lat: 10.48, lng: -66.90})} className="w-full bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg font-bold transition-colors">
+              Usar ubicación de Caracas (Simulación)
+            </button>
+          </div>
+        )}
+        {location && (
+          <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs text-emerald-700 flex items-center gap-2 shadow-sm mb-4">
+            <MapPin className="text-emerald-600 shrink-0" size={16}/>
+            <p className="font-semibold">GPS Activo — Mostrando farmacias cercanas</p>
+          </div>
+        )}
 
         {tab === 'open' && (
           <>

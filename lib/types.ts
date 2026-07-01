@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 export type MissionStatus =
   | 'pending_verification'
   | 'open'
+  | 'angel_assigned'
   | 'active'
   | 'pending_funds'
   | 'funded'
@@ -55,6 +56,8 @@ export interface Mission {
   funds_sent_at?: string | null;          // ISO — when admin dispatched Zelle
   zelle_proof_url?: string | null;        // optional Zelle screenshot
   delivery_confirmed_at?: string | null;  // ISO — when receptor confirmed receipt
+  angel_assigned_at?: string | null;      // ISO — when angel claimed mission
+  angel_acknowledged_at?: string | null;  // ISO — when doctor acknowledged angel
 }
 
 export interface CategoryConfig {

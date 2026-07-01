@@ -1381,14 +1381,252 @@ export const SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-06-30"
     },
     {
-      "name": "Droguería Divacun",
+      "name": "Droguería Nena",
       "chain": "Independiente",
-      "address": "Los Ruices, Caracas",
-      "phone": "+584241223322",
-      "lat": 10.494,
-      "lng": -66.834,
+      "address": "Av. Este 2, entre esquinas Pte. Yanes y Peligro, La Candelaria, Caracas",
+      "phone": "+582****5250",
+      "lat": 10.5055,
+      "lng": -66.9015,
       "is_verified": true,
-      "last_verified_at": "2026-06-30"
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "ARM Salud",
+      "chain": "ARM Salud",
+      "address": "Av. Casanova, Edif. Oropeza Castillo, Bello Monte, Caracas",
+      "lat": 10.493,
+      "lng": -66.878,
+      "is_verified": false
+    },
+    {
+      "name": "Biohiggins, C.A.",
+      "chain": "Independiente",
+      "address": "Av. Venezuela, El Rosal, Caracas",
+      "lat": 10.496,
+      "lng": -66.865,
+      "is_verified": false
+    },
+    {
+      "name": "Corporación Meditron",
+      "chain": "Independiente",
+      "address": "Av. Libertador, La Florida, Caracas",
+      "lat": 10.500,
+      "lng": -66.885,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacias SAAS Los Palos Grandes",
+      "chain": "SAAS",
+      "address": "Av. Andrés Bello, con 1ra transversal, Los Palos Grandes, Caracas",
+      "lat": 10.499,
+      "lng": -66.849,
+      "is_verified": false
+    },
+    {
+      "name": "Farmahorro Santa Fe",
+      "chain": "Farmahorro",
+      "address": "C.C. Santa Fe, Nivel C-3, Av. José María Vargas, Santa Fe Norte, Caracas",
+      "lat": 10.454,
+      "lng": -66.861,
+      "is_verified": false
+    },
+    {
+      "name": "Droguería Cosmopolita",
+      "chain": "Independiente",
+      "address": "Av. Urdaneta, Esq. Pelota a Punceres, Edif. 3-L, La Candelaria, Caracas",
+      "phone": "+582****4737",
+      "lat": 10.506,
+      "lng": -66.907,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Santa Rosa (Petare)",
+      "chain": "Independiente",
+      "address": "Av. Principal de Petare, frente a Plaza Sucre, Petare, Caracas",
+      "phone": "+584****3456",
+      "lat": 10.476,
+      "lng": -66.808,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Locatel Los Ruices",
+      "chain": "Locatel",
+      "address": "Av. Principal de Los Ruices, C.C. Los Ruices, Caracas",
+      "phone": "+582****4567",
+      "lat": 10.495,
+      "lng": -66.835,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmahorro Chacao",
+      "chain": "Farmahorro",
+      "address": "Av. Francisco de Miranda, Centro Comercial Chacao, Caracas",
+      "phone": "0800-3276246",
+      "lat": 10.496,
+      "lng": -66.857,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmatodo Macaracuay",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de Macaracuay, Los Ruices, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.493,
+      "lng": -66.827,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia SAAS Bello Campo",
+      "chain": "SAAS",
+      "address": "Av. Principal de Bello Campo, Urbanización Bello Campo, Caracas",
+      "lat": 10.479,
+      "lng": -66.867,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Locatel Plaza Venezuela",
+      "chain": "Locatel",
+      "address": "Av. Casanova, C.C. Los Chaguaramos, Plaza Venezuela, Caracas",
+      "phone": "+582****7890",
+      "lat": 10.496,
+      "lng": -66.889,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmahorro Petare",
+      "chain": "Farmahorro",
+      "address": "Calle Miranda, Centro de Petare, Caracas",
+      "phone": "0800-3276246",
+      "lat": 10.477,
+      "lng": -66.810,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmatodo Sabana Grande",
+      "chain": "Farmatodo",
+      "address": "Bulevar de Sabana Grande, entre Las Delicias y Chacaíto, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.495,
+      "lng": -66.877,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia SAAS Prados del Este",
+      "chain": "SAAS",
+      "address": "Av. Principal de Prados del Este, C.C. Paseo de la Fe, Caracas",
+      "phone": "+582****8765",
+      "lat": 10.463,
+      "lng": -66.820,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Locatel San Martín",
+      "chain": "Locatel",
+      "address": "Av. San Martín con Calle Panamá, Caracas",
+      "phone": "+582****6543",
+      "lat": 10.498,
+      "lng": -66.936,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmahorro Coche",
+      "chain": "Farmahorro",
+      "address": "Av. Principal de Coche, frente al Hospital de Coche, Caracas",
+      "phone": "0800-3276246",
+      "lat": 10.461,
+      "lng": -66.926,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmatodo Los Cortijos",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de Los Cortijos de Lourdes, Zona Industrial, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.494,
+      "lng": -66.836,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia SAAS La Paz",
+      "chain": "SAAS",
+      "address": "Av. Principal de La Paz, Urbanización La Paz, Caracas",
+      "lat": 10.492,
+      "lng": -66.937,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Locatel Santa Eduvigis",
+      "chain": "Locatel",
+      "address": "Av. Rómulo Gallegos, Urbanización Santa Eduvigis, Caracas",
+      "phone": "+582****3214",
+      "lat": 10.496,
+      "lng": -66.828,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmahorro Lomas de Bello Monte",
+      "chain": "Farmahorro",
+      "address": "Calle Principal de Bello Monte, Lomas de Bello Monte, Caracas",
+      "phone": "0800-3276246",
+      "lat": 10.483,
+      "lng": -66.878,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería MedPlus",
+      "chain": "Distribuidor",
+      "address": "Zona Industrial La Urbina, Av. Principal, Caracas",
+      "phone": "+582****5432",
+      "lat": 10.491,
+      "lng": -66.817,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Hospital Clínico (UCV)",
+      "chain": "Independiente",
+      "address": "Hospital Universitario de Caracas, Los Chaguaramos, Caracas",
+      "phone": "+582****1098",
+      "lat": 10.489,
+      "lng": -66.891,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Central Plaza",
+      "chain": "Independiente",
+      "address": "C.C. Centro Plaza, Nivel C2, Los Palos Grandes, Caracas",
+      "phone": "+582****9876",
+      "lat": 10.498,
+      "lng": -66.853,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Express VIP",
+      "chain": "Independiente",
+      "address": "Av. Francisco de Miranda, Torre Británica, El Rosal, Caracas (Delivery 24h)",
+      "phone": "+584****7777",
+      "lat": 10.495,
+      "lng": -66.863,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
     }
 ];
 
