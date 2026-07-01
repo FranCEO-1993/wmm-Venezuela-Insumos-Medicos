@@ -498,6 +498,16 @@ export const SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-06-29"
     },
     {
+      "name": "Drofarma Chacaito",
+      "chain": "Drofarma",
+      "address": "Av. Casanova, C.C. Super Centro, PB, Local 2, Caracas",
+      "phone": "+582129520021",
+      "lat": 10.493,
+      "lng": -66.874,
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
       "name": "Farmacia Universal",
       "chain": "Independiente",
       "address": "Av. Urdaneta, Esq. de Ibarras a Pelota, Edif. El Universal, Caracas",

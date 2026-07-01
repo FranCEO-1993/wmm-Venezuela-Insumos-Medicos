@@ -25,6 +25,8 @@ const getMedicines = () => {
     return medicinePromise;
 };
 
+import MedicineListItem from './medicine-list-item';
+
 export default function MedicinePicker({ selectedItems, onSelectionChange }: MedicinePickerProps) {
   const [medicines, setMedicines] = useState<GroupedMedicines>({});
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
