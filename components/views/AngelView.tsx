@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard, Activity, PartyPopper, MessageSquareText } from 'lucide-react';
+import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard, Activity, PartyPopper, MessageSquareText, ListTodo } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import ImageUploader from '@/components/ui/image-uploader';
@@ -506,7 +506,14 @@ Insumos:
                       {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex items-center gap-1 mb-4 uppercase animate-pulse shadow-sm"><Siren size={12}/> Prioridad Absoluta</div>}
                       <div className="flex gap-2">
                         <button onClick={() => handleTakeMission(m.id)} disabled={loadingAction === m.id} className={`flex-1 ${m.extremeUrgency ? 'bg-red-600 hover:bg-red-500' : CatInfo.color + ' hover:brightness-105'} text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>{loadingAction === m.id ? 'Cargando...' : 'TOMAR MISIÓN'} <ChevronRight size={20}/></button>
-                        <button onClick={() => handleCopyDetails(m)} className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-4 rounded-xl shadow-sm transition-colors flex justify-center items-center"><Clipboard size={20}/></button>
+                        <div className="flex gap-1">
+                          <button onClick={() => handleCopyDetails(m)} className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-4 rounded-xl shadow-sm transition-colors flex justify-center items-center" title="Copiar detalles"><Clipboard size={20}/></button>
+                          <button onClick={() => {
+                            const list = m.items.map(it => `- ${it}`).join('\n');
+                            navigator.clipboard.writeText(list);
+                            showToast('Lista de insumos copiada');
+                          }} className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-4 rounded-xl shadow-sm transition-colors flex justify-center items-center" title="Copiar lista de insumos"><ListTodo size={20}/></button>
+                        </div>
                       </div>
                     </div>
                   );

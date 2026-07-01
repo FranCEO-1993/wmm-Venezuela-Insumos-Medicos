@@ -2,7 +2,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { getGroupedMedicines, GroupedMedicines, Medicine } from '@/lib/actions/medicine-actions';
 import TemplateManager from './template-manager';
-import { PlusCircle, Search, X } from 'lucide-react';
+import { PlusCircle, Search, X, Minus, Plus } from 'lucide-react';
 import { useDebounce } from 'use-debounce';
 
 export interface SelectedItem {
@@ -87,14 +87,27 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
           selectedItems.map(item => (
             <div key={item.id} className="flex items-center justify-between bg-white p-2 rounded-lg border border-slate-200">
               <span className="text-sm text-slate-800 font-medium flex-1">{item.name}</span>
-              <input 
-                type="number"
-                value={item.quantity}
-                onChange={(e) => handleQuantityChange(item.id, parseInt(e.target.value, 10))}
-                className="w-16 text-center bg-slate-100 rounded-md p-1 mx-2"
-                min="1"
-              />
-              <button onClick={() => handleSelect({id: item.id} as Medicine, false)} className="text-slate-400 hover:text-red-500">
+              <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                <button 
+                  type="button"
+                  onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
+                  className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-red-500 transition-colors disabled:opacity-30"
+                  disabled={item.quantity <= 1}
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="w-8 text-center text-sm font-bold text-slate-800 select-none">
+                  {item.quantity}
+                </span>
+                <button 
+                  type="button"
+                  onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
+                  className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-500 transition-colors"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+              <button type="button" onClick={() => handleSelect({id: item.id} as Medicine, false)} className="text-slate-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-50 transition-colors">
                 <X size={16} />
               </button>
             </div>

@@ -1,6 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search } from 'lucide-react';
+import { useMemo, useState, useRef, useEffect } from 'react';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X } from 'lucide-react';
 import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps, Mission } from '@/lib/types';
@@ -10,6 +10,45 @@ import MissionTimeline from '@/components/MissionTimeline';
 export default function AdminView({ missions, updateMission, showToast }: ViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('todos');
+  const topRef = useRef<HTMLDivElement>(null);
+
+  // Persist status filter across reloads
+  useEffect(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('wmm_admin_status_filter') : null;
+    if (saved) setStatusFilter(saved);
+  }, []);
+
+  // Restore search query
+  useEffect(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('wmm_admin_search_query') : null;
+    if (saved) setSearchQuery(saved);
+  }, []);
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    if (typeof window !== 'undefined') localStorage.setItem('wmm_admin_search_query', value);
+  };
+
+  // Scroll-to-top when filters change — prevents blank-area issue when list shrinks
+  useEffect(() => {
+    if (topRef.current) {
+      const scrollable = topRef.current.closest('.overflow-y-auto');
+      if (scrollable) (scrollable as HTMLElement).scrollTop = 0;
+    }
+  }, [searchQuery, statusFilter]);
+
+  const handleFilterChange = (value: string) => {
+    setStatusFilter(value);
+    if (typeof window !== 'undefined') localStorage.setItem('wmm_admin_status_filter', value);
+  };
+
+  // Persist search query with debounce
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      if (typeof window !== 'undefined') localStorage.setItem('wmm_admin_search_query', searchQuery);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
 
   const filteredMissions = useMemo(() => {
     let list = missions;
@@ -59,7 +98,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
   const rejectBtn = 'px-4 bg-white border border-slate-200 hover:bg-red-50 hover:border-red-300 text-slate-400 hover:text-red-500 font-bold rounded-xl transition-all';
 
   return (
-    <div className="p-4 space-y-8 pb-20">
+    <div className="p-4 space-y-8 pb-20" ref={topRef}>
       <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold text-slate-900">Admin Central</h1>
           <button onClick={() => setShowActionCenter(true)} className="relative bg-teal-600 text-white font-bold text-sm px-4 py-2 rounded-xl shadow-sm flex items-center gap-2 hover:bg-teal-500 transition-colors">
@@ -76,14 +115,23 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           <input
             type="text"
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
+            onChange={e => handleSearchChange(e.target.value)}
             placeholder="Buscar hospital, contacto, insumos..."
-            className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+            className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
           />
+          {searchQuery && (
+            <button
+              onClick={() => handleSearchChange('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+              aria-label="Limpiar búsqueda"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
         <select
           value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value)}
+          onChange={e => handleFilterChange(e.target.value)}
           className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
         >
           <option value="todos">Todos</option>

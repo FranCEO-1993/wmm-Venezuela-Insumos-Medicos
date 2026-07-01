@@ -1381,16 +1381,6 @@ export const SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-06-30"
     },
     {
-      "name": "Droguería Nena",
-      "chain": "Independiente",
-      "address": "Av. Este 2, entre esquinas Pte. Yanes y Peligro, La Candelaria, Caracas",
-      "phone": "+582****5250",
-      "lat": 10.5055,
-      "lng": -66.9015,
-      "is_verified": true,
-      "last_verified_at": "2026-06-29"
-    },
-    {
       "name": "ARM Salud",
       "chain": "ARM Salud",
       "address": "Av. Casanova, Edif. Oropeza Castillo, Bello Monte, Caracas",
@@ -1625,6 +1615,252 @@ export const SUPPLIERS: Supplier[] = [
       "phone": "+584****7777",
       "lat": 10.495,
       "lng": -66.863,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia SAAS La Sosa",
+      "chain": "SAAS",
+      "address": "Calle Real Las Adjuntas, edificio Fátima, local 0-1PB (frente a la estación del metro), Caracas",
+      "phone": "+582124339968",
+      "lat": 10.483,
+      "lng": -66.938,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia SAAS La Planicie (Catia)",
+      "chain": "SAAS",
+      "address": "Bulevar Catia, Edificio El Almendrón, Piso PB Local 14 y 15, Urb. Pérez Bonalde, Catia, Caracas",
+      "phone": "+582128713211",
+      "lat": 10.517,
+      "lng": -66.943,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Fundafarmacia San Martín",
+      "chain": "Fundafarmacia",
+      "address": "Av. San Martín entre Echezuria y Guarataro, frente estación Capuchinos, Edif. La Palma, Caracas",
+      "phone": "+582124817069",
+      "lat": 10.497,
+      "lng": -66.937,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Fundafarmacia Petare",
+      "chain": "Fundafarmacia",
+      "address": "Hospital Materno Infantil del Este, Calle 3 La Urbina, Petare, Caracas",
+      "phone": "+582126723037",
+      "lat": 10.478,
+      "lng": -66.816,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia SAAS Albecar II (Palo Verde)",
+      "chain": "SAAS",
+      "address": "Av. Principal de Palo Verde, Edif. Res. Tocuyo, Piso PB, Local 1, Palo Verde, Caracas",
+      "phone": "+582122519048",
+      "lat": 10.488,
+      "lng": -66.826,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Anto (Catia)",
+      "chain": "Independiente",
+      "address": "Calle Brasil, Edificio Luisa, Piso PB, Local 1, Catia, Caracas",
+      "phone": "+582128700182",
+      "lat": 10.515,
+      "lng": -66.947,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Carabobo (Santa Mónica)",
+      "chain": "Independiente",
+      "address": "Av. Rufino Blanco Fombona, Edif. Vega, Nivel Mezz, Local 6, Santa Mónica, Caracas",
+      "phone": "+582126615407",
+      "lat": 10.486,
+      "lng": -66.882,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Los Jabillos (La Florida)",
+      "chain": "Independiente",
+      "address": "Av. J.B. Arismendi, Centro Comercial La Florida, Piso PB, Local 1, La Florida, Caracas",
+      "phone": "+582127301748",
+      "lat": 10.500,
+      "lng": -66.887,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Santa Elena (San Bernardino)",
+      "chain": "Independiente",
+      "address": "Av. Vollmer, Edificio Vollmer, Piso PB, Local A, San Bernardino, Caracas",
+      "phone": "+582125742119",
+      "lat": 10.511,
+      "lng": -66.899,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia La Zábila (El Paraíso)",
+      "chain": "Independiente",
+      "address": "Calle Principal, Edificio Zareska, Piso PB, Local 2, El Paraíso, Caracas",
+      "phone": "+582124818183",
+      "lat": 10.493,
+      "lng": -66.934,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Karysma (Bello Monte)",
+      "chain": "Independiente",
+      "address": "Edif. Residencias Arauca, Piso PB, Local A, Colinas de Bello Monte, Caracas",
+      "phone": "+582127537824",
+      "lat": 10.484,
+      "lng": -66.878,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Uribante (Sebucán)",
+      "chain": "Independiente",
+      "address": "Av. Principal de Sebucán, Edificio Oriente, Nivel PB, Local 2 y 3, Sebucán, Caracas",
+      "phone": "+582122858465",
+      "lat": 10.490,
+      "lng": -66.843,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Popular (San Martín)",
+      "chain": "Independiente",
+      "address": "Av. José Angel Lamas, Edif. Hospital Militar, Piso PB, San Martín, Caracas",
+      "phone": "+582****8973",
+      "lat": 10.499,
+      "lng": -66.937,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmapatria El Valle",
+      "chain": "Farmapatria",
+      "address": "Av. Intercomunal El Valle, frente al Hospital de El Valle, Caracas",
+      "phone": "+584****9852",
+      "lat": 10.471,
+      "lng": -66.924,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmapatria Propatria",
+      "chain": "Farmapatria",
+      "address": "Av. Principal de Propatria, frente a estación del Metro, Caracas",
+      "phone": "+584****3176",
+      "lat": 10.511,
+      "lng": -66.951,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmapatria Antímano",
+      "chain": "Farmapatria",
+      "address": "Av. Intercomunal de Antímano, sector La Yaguara, Caracas",
+      "phone": "+584****4521",
+      "lat": 10.478,
+      "lng": -66.962,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia SAAS 23 de Enero",
+      "chain": "SAAS",
+      "address": "Urbanización 23 de Enero, bloque 3, local PB, Caracas",
+      "lat": 10.508,
+      "lng": -66.940,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Fundafarmacia Catia (Magallanes)",
+      "chain": "Fundafarmacia",
+      "address": "Calle Real de Los Magallanes, Catia, Caracas",
+      "phone": "+582****7070",
+      "lat": 10.518,
+      "lng": -66.943,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmapronto Caricuao",
+      "chain": "Farmapronto",
+      "address": "Av. Principal de Caricuao, UD2, Caracas",
+      "phone": "+584****1273",
+      "lat": 10.446,
+      "lng": -66.975,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmapatria La Vega",
+      "chain": "Farmapatria",
+      "address": "Av. Principal de La Vega, sector La Pradera, Caracas",
+      "phone": "+584****2389",
+      "lat": 10.469,
+      "lng": -66.914,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia SAAS San Juan",
+      "chain": "SAAS",
+      "address": "Av. San Juan, Parroquia San Juan, Caracas",
+      "lat": 10.507,
+      "lng": -66.928,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmahorro La Vega",
+      "chain": "Farmahorro",
+      "address": "Av. Principal de La Vega, CC La Vega, Nivel PB, Caracas",
+      "lat": 10.468,
+      "lng": -66.912,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacias Caribe (Petare)",
+      "chain": "Farmacias Caribe",
+      "address": "Av. Principal de Petare, CC Petare, Nivel PB, Caracas",
+      "phone": "+582****7865",
+      "lat": 10.477,
+      "lng": -66.807,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Betania (Coche)",
+      "chain": "Independiente",
+      "address": "Av. Zea, Coche, frente al Hospital de Coche, Caracas",
+      "phone": "+582****9842",
+      "lat": 10.460,
+      "lng": -66.926,
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Locatel 23 de Enero",
+      "chain": "Locatel",
+      "address": "Urbanización 23 de Enero, bloque 12, Caracas",
+      "lat": 10.507,
+      "lng": -66.942,
       "is_verified": true,
       "last_verified_at": "2026-07-01"
     }
