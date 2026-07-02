@@ -6,28 +6,16 @@ import WaButton from '@/components/ui/WaButton';
 import type { ViewProps, Mission } from '@/lib/types';
 import ActionCenter from './admin/ActionCenter';
 import MissionTimeline from '@/components/MissionTimeline';
+import { usePersistedState } from '@/hooks/usePersistedState';
+import { useTabBadge } from '@/hooks/useTabBadge';
+import ShareMission from '@/components/ui/ShareMission';
 
 export default function AdminView({ missions, updateMission, showToast }: ViewProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('todos');
+  const [searchQuery, setSearchQuery] = usePersistedState('wmm_admin_search_query', '');
+  const [statusFilter, setStatusFilter] = usePersistedState('wmm_admin_status_filter', 'todos');
+  const [categoryFilter, setCategoryFilter] = usePersistedState('wmm_admin_category_filter', 'todas');
+  const [dateFilter, setDateFilter] = usePersistedState('wmm_admin_date_filter', 'all');
   const topRef = useRef<HTMLDivElement>(null);
-
-  // Persist status filter across reloads
-  useEffect(() => {
-    const saved = typeof window !== 'undefined' ? localStorage.getItem('wmm_admin_status_filter') : null;
-    if (saved) setStatusFilter(saved);
-  }, []);
-
-  // Restore search query
-  useEffect(() => {
-    const saved = typeof window !== 'undefined' ? localStorage.getItem('wmm_admin_search_query') : null;
-    if (saved) setSearchQuery(saved);
-  }, []);
-
-  const handleSearchChange = (value: string) => {
-    setSearchQuery(value);
-    if (typeof window !== 'undefined') localStorage.setItem('wmm_admin_search_query', value);
-  };
 
   // Scroll-to-top when filters change — prevents blank-area issue when list shrinks
   useEffect(() => {
@@ -35,25 +23,38 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
       const scrollable = topRef.current.closest('.overflow-y-auto');
       if (scrollable) (scrollable as HTMLElement).scrollTop = 0;
     }
-  }, [searchQuery, statusFilter]);
+  }, [searchQuery, statusFilter, categoryFilter, dateFilter]);
 
-  const handleFilterChange = (value: string) => {
-    setStatusFilter(value);
-    if (typeof window !== 'undefined') localStorage.setItem('wmm_admin_status_filter', value);
-  };
-
-  // Persist search query with debounce
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      if (typeof window !== 'undefined') localStorage.setItem('wmm_admin_search_query', searchQuery);
-    }, 500);
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
+  // Remove the separate handler functions — usePersistedState handles persistence automatically.
 
   const filteredMissions = useMemo(() => {
     let list = missions;
     if (statusFilter !== 'todos') {
       list = list.filter(m => m.status === statusFilter);
+    }
+    if (categoryFilter !== 'todas') {
+      list = list.filter(m => m.category === categoryFilter);
+    }
+    if (dateFilter !== 'all') {
+      const now = new Date();
+      list = list.filter(m => {
+        // Use first log timestamp or created_at
+        const logTime = m.logs?.[0]?.ts || m.logs?.[0]?.time;
+        if (!logTime) return true;
+        const missionDate = new Date(logTime.includes('T') ? logTime : `2026-01-01T${logTime}:00`);
+        if (dateFilter === 'today') {
+          return missionDate.toDateString() === now.toDateString();
+        }
+        if (dateFilter === 'week') {
+          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          return missionDate >= weekAgo;
+        }
+        if (dateFilter === 'month') {
+          const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          return missionDate >= monthAgo;
+        }
+        return true;
+      });
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -66,13 +67,16 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
       );
     }
     return list;
-  }, [missions, searchQuery, statusFilter]);
+  }, [missions, searchQuery, statusFilter, categoryFilter, dateFilter]);
 
   const pendingVerification = useMemo(() => missions.filter(m => m.status === 'pending_verification'), [missions]);
   const pendingFunds = useMemo(() => missions.filter(m => m.status === 'pending_funds'), [missions]);
   const completed = useMemo(() => missions.filter(m => m.status === 'completed'), [missions]);
   const [showActionCenter, setShowActionCenter] = useState(false);
   const totalActions = pendingVerification.length + pendingFunds.length;
+
+  // Show pending actions badge in browser tab
+  useTabBadge(totalActions, 'admin');
 
 
   const approveSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Verificada y Publicada por Admin'); showToast('Misión publicada en el mapa'); };
@@ -109,19 +113,19 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="flex gap-2 items-center">
-        <div className="relative flex-1">
+      <div className="flex flex-wrap gap-2 items-center">
+        <div className="relative flex-1 min-w-[200px]">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
-            onChange={e => handleSearchChange(e.target.value)}
+            onChange={e => setSearchQuery(e.target.value)}
             placeholder="Buscar hospital, contacto, insumos..."
             className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
           />
           {searchQuery && (
             <button
-              onClick={() => handleSearchChange('')}
+              onClick={() => setSearchQuery('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
               aria-label="Limpiar búsqueda"
             >
@@ -131,8 +135,8 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
         </div>
         <select
           value={statusFilter}
-          onChange={e => handleFilterChange(e.target.value)}
-          className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+          onChange={e => setStatusFilter(e.target.value)}
+          className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors whitespace-nowrap"
         >
           <option value="todos">Todos</option>
           <option value="pending_verification">SOS</option>
@@ -145,9 +149,29 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           <option value="delivery_confirmed">Confirmada</option>
           <option value="rejected">Rechazada</option>
         </select>
+        <select
+          value={categoryFilter}
+          onChange={e => setCategoryFilter(e.target.value)}
+          className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors whitespace-nowrap"
+        >
+          <option value="todas">Todas las categorías</option>
+          <option value="medica">Médica</option>
+          <option value="damnificados">Damnificados</option>
+          <option value="rescate">Rescate</option>
+        </select>
+        <select
+          value={dateFilter}
+          onChange={e => setDateFilter(e.target.value)}
+          className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors whitespace-nowrap"
+        >
+          <option value="all">Todo el tiempo</option>
+          <option value="today">Hoy</option>
+          <option value="week">Esta semana</option>
+          <option value="month">Este mes</option>
+        </select>
       </div>
 
-      {searchQuery || statusFilter !== 'todos' ? (
+      {searchQuery || statusFilter !== 'todos' || categoryFilter !== 'todas' || dateFilter !== 'all' ? (
         <p className="text-xs text-slate-500 flex items-center gap-1 flex-wrap">
           Filtrado: {filteredMissions.length} de {missions.length} misiones
           {(searchQuery || statusFilter !== 'todos') && (
@@ -170,8 +194,9 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
             {pendingVerification.map(m => (
               <div key={m.id} className={`p-5 rounded-2xl border shadow-sm ${m.extremeUrgency ? 'bg-red-50 border-red-200 ring-1 ring-red-500/10' : 'bg-white border-slate-200'}`}>
                 {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex gap-1 mb-3 uppercase tracking-wide"><Siren size={12}/> Riesgo Vital Reportado</div>}
-                <h3 className="font-bold text-lg text-slate-900">{m.hospital}</h3>
-                <p className="text-xs text-slate-500 mb-3">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p>
+                <div className="flex items-start justify-between"><div><h3 className="font-bold text-lg text-slate-900">{m.hospital}</h3>
+                <p className="text-xs text-slate-500 mb-3">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p></div>
+                <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
                 <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-700 font-mono mb-4 border border-slate-200">
                     <p className="text-slate-400 mb-1 uppercase tracking-wide font-sans not-italic">Insumos:</p>
                     {m.items.join(', ')}
@@ -205,15 +230,18 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           <div className="space-y-4">
             {pendingFunds.map(m => (
               <div key={m.id} className="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
-                <div className="flex justify-between items-start mb-4 border-b border-slate-100 pb-4">
+                <div className="flex items-start justify-between mb-4 border-b border-slate-100 pb-4">
                   <div>
                     <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Ángel en caja</p>
                     <p className="font-bold text-slate-900 flex items-center gap-1"><User size={14} className="text-emerald-500"/> {m.angelName}</p>
                     <p className="text-xs text-slate-500 mt-1">Destino: {m.hospital}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-[10px] text-emerald-600 uppercase font-bold tracking-wider">Monto a Enviar</p>
-                    <div className="flex items-center justify-end gap-2 group cursor-pointer" onClick={() => copyToClipboard(m.cost ?? '')}><p className="text-4xl font-black text-slate-900 group-hover:text-emerald-600 transition-colors">${m.cost}</p><Copy size={16} className="text-slate-300 group-hover:text-emerald-500 opacity-0 group-hover:opacity-100 transition-all"/></div>
+                  <div className="flex items-start gap-3">
+                    <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} />
+                    <div className="text-right">
+                      <p className="text-[10px] text-emerald-600 uppercase font-bold tracking-wider">Monto a Enviar</p>
+                      <div className="flex items-center justify-end gap-2 group cursor-pointer" onClick={() => copyToClipboard(m.cost ?? '')}><p className="text-4xl font-black text-slate-900 group-hover:text-emerald-600 transition-colors">${m.cost}</p><Copy size={16} className="text-slate-300 group-hover:text-emerald-500 opacity-0 group-hover:opacity-100 transition-all"/></div>
+                    </div>
                   </div>
                 </div>
                 <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl mb-4">

@@ -1,12 +1,14 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed } from 'lucide-react';
+import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
 import MedicinePicker, { SelectedItem } from '@/components/dashboard/doctor/medicine-picker';
 import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
 import type { CategoryId, ViewProps, Mission } from '@/lib/types';
+import { usePersistedString } from '@/hooks/usePersistedState';
+import ShareMission from '@/components/ui/ShareMission';
 
 /** Parse mission item strings like "2 x Gasas estériles" into SelectedItem[]. Uses atomic counter IDs. */
 function parseItemsFromMission(items: string[]): SelectedItem[] {
@@ -32,27 +34,50 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
   const [step, setStep] = useState(1);
   const [cat, setCat] = useState<CategoryId | null>(null);
   const [formData, setFormData] = useState({ hospital: '', address: '', contactName: '', phone: '', extremeUrgency: false });
+  const [priority, setPriority] = useState<mission_priority>('medium');
   const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [savedPhone, setSavedPhone] = useState('');
+  const [savedPhone, setSavedPhone] = usePersistedString('wmm_receptor_phone', '');
+  // UX improvements for "Mis Alertas" tab
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('todas');
 
   // Remember the receptor's phone so "Mis Alertas" survives reloads (no login).
-  useEffect(() => {
-    const p = typeof window !== 'undefined' ? localStorage.getItem(RECEPTOR_PHONE_KEY) : null;
-    if (p) { setSavedPhone(p); setFormData(f => ({ ...f, phone: p })); }
-  }, []);
-
-  // Show alerts that match either the typed phone or the remembered one.
+  // usePersistedString handles both read and write to localStorage.
   const trackedPhone = formData.phone || savedPhone;
-  const myMissions = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
+  const myMissionsBase = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
+
+  const myMissions = useMemo(() => {
+    let list = myMissionsBase;
+    if (statusFilter !== 'todas') {
+      list = list.filter(m => {
+        if (statusFilter === 'abiertas') return ['open', 'pending_verification', 'angel_assigned'].includes(m.status);
+        if (statusFilter === 'en_proceso') return ['active', 'pending_funds', 'funded', 'en_route'].includes(m.status);
+        if (statusFilter === 'completadas') return ['completed', 'delivery_confirmed'].includes(m.status);
+        if (statusFilter === 'rechazadas') return m.status === 'rejected';
+        return true;
+      });
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(m =>
+        m.hospital.toLowerCase().includes(q) ||
+        m.contactName.toLowerCase().includes(q) ||
+        m.phone.includes(q) ||
+        (m.angelName || '').toLowerCase().includes(q) ||
+        m.items.some(item => item.toLowerCase().includes(q))
+      );
+    }
+    return list;
+  }, [myMissionsBase, searchQuery, statusFilter]);
 
   // Latest mission for quick-fill.
   const lastMission = useMemo<Mission | null>(() => {
-    if (myMissions.length === 0) return null;
-    return myMissions.reduce((latest, m) => (m.id > latest.id ? m : latest));
-  }, [myMissions]);
+    if (myMissionsBase.length === 0) return null;
+    return myMissionsBase.reduce((latest, m) => (m.id > latest.id ? m : latest));
+  }, [myMissionsBase]);
 
   const handleQuickFill = () => {
     if (!lastMission) return;
@@ -92,13 +117,13 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
     const coords = geo ?? getRandomCaracasCoords();
     const newId = 'm' + Date.now();
 
-    if (typeof window !== 'undefined') localStorage.setItem(RECEPTOR_PHONE_KEY, formData.phone);
     setSavedPhone(formData.phone);
 
     const itemsAsStrings = selectedItems.map(item => `${item.quantity} x ${item.name}`);
     try {
       await updateMission(newId, {
         id: newId, category: cat, ...formData,
+        priority: priority,
         items: itemsAsStrings,
         status: 'pending_verification',
         cost: null, angelName: null, lat: coords.lat, lng: coords.lng,
@@ -136,141 +161,229 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
 
   return (
     <div className="flex flex-col h-full">
-        <div className="flex border-b border-slate-200 bg-white shrink-0">
-            <button onClick={() => setTab('new')} className={tabClass(tab === 'new')}>Nuevo SOS</button>
-            <button onClick={() => setTab('my_requests')} className={tabClass(tab === 'my_requests')}>
-                Mis Alertas <span className="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full ml-1">{myMissions.length}</span>
-            </button>
-        </div>
+      <div className="flex border-b border-slate-200 bg-white shrink-0">
+        <button onClick={() => setTab('new')} className={tabClass(tab === 'new')}>
+          Nuevo SOS
+        </button>
+        <button onClick={() => setTab('my_requests')} className={tabClass(tab === 'my_requests')}>
+          Mis Alertas <span className="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full ml-1">{myMissions.length}</span>
+        </button>
+      </div>
 
-        <div className="flex-1 overflow-y-auto p-5 pb-10">
-            {tab === 'new' && (
-                <>
-                {step === 1 && (
-                    <div className="space-y-3 animate-in fade-in">
-                    <h2 className="text-lg font-bold mb-2 text-center text-slate-900">¿Qué tipo de emergencia tienes?</h2>
-                    <InlineHelp>Elige la categoría que mejor describa lo que necesitas.</InlineHelp>
-                    {Object.values(CATEGORIES).map(c => (
-                        <button key={c.id} onClick={() => { setCat(c.id); setStep(2); }} className={`group w-full ${c.bgLight} ${c.border} border p-5 rounded-2xl flex items-center gap-4 hover:shadow-md transition-all`}>
-                        <span className={`${c.color} p-3.5 rounded-xl text-white shrink-0`}><c.icon size={28}/></span>
-                        <span className="text-left flex-1"><span className={`block text-lg font-bold ${c.textColor}`}>{c.label}</span></span>
-                        <ChevronRight size={20} className="text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-                        </button>
-                    ))}
-                    </div>
-                )}
+      <div className="flex-1 overflow-y-auto p-5 pb-10">
+        {tab === 'new' && (
+          <>
+            {step === 1 && (
+              <div className="space-y-3 animate-in fade-in">
+                <h2 className="text-lg font-bold mb-2 text-center text-slate-900">¿Qué tipo de emergencia tienes?</h2>
+                <InlineHelp>Elige la categoría que mejor describa lo que necesitas.</InlineHelp>
+                {Object.values(CATEGORIES).map(c => (
+                  <button
+                    key={c.id}
+                    onClick={() => { setCat(c.id); setStep(2); }}
+                    className={`group w-full ${c.bgLight} ${c.border} border p-5 rounded-2xl flex items-center gap-4 hover:shadow-md transition-all`}
+                  >
+                    <span className={`${c.color} p-3.5 rounded-xl text-white shrink-0`}><c.icon size={28}/></span>
+                    <span className="text-left flex-1"><span className={`block text-lg font-bold ${c.textColor}`}>{c.label}</span></span>
+                    <ChevronRight size={20} className="text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+                ))}
+              </div>
+            )}
 
-                {step === 2 && cat && (
-                    <form onSubmit={handleSubmit} className="space-y-5 animate-in slide-in-from-right pb-10">
-                    <div className="flex items-center gap-3 mb-2">
-                        <button type="button" onClick={() => setStep(1)} className="bg-slate-100 p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors"><ChevronRight size={20} className="rotate-180"/></button>
-                        <h2 className="text-lg font-bold flex-1"><span className={CATEGORIES[cat].textColor}>{CATEGORIES[cat].label}</span></h2>
-                        {lastMission && (
-                          <button type="button" onClick={handleQuickFill} className="text-[10px] bg-teal-50 border border-teal-200 text-teal-700 font-bold px-3 py-1.5 rounded-lg hover:bg-teal-100 transition-colors whitespace-nowrap flex items-center gap-1">
-                            Rellenar última <Tooltip text="Carga los datos de tu solicitud anterior como punto de partida." style="help"/>
-                          </button>
-                        )}
-                    </div>
-                    <div className={`p-4 rounded-xl border cursor-pointer transition-all ${formData.extremeUrgency ? 'bg-red-50 border-red-300 ring-2 ring-red-500/15' : 'bg-white border-slate-200 hover:border-slate-300'} flex items-center gap-4`} onClick={() => setFormData({...formData, extremeUrgency: !formData.extremeUrgency})}>
-                        <Siren size={24} className={formData.extremeUrgency ? 'text-red-500 animate-pulse' : 'text-slate-400'} />
-                        <div className="flex-1">
-                        <h3 className={`font-bold ${formData.extremeUrgency ? 'text-red-600' : 'text-slate-700'}`}>Situación Extrema <Tooltip text="Activar SOLO si hay riesgo inminente de vida. Los Ángeles priorizarán tu misión por encima de todas." style="warning"/></h3>
-                        <p className="text-[11px] text-slate-500 leading-tight">Activar SOLO para riesgo inminente de vida.</p>
-                        </div>
-                        <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 ${formData.extremeUrgency ? 'bg-red-500 border-red-500' : 'border-slate-300'}`}>
-                        {formData.extremeUrgency && <CheckCircle size={14} className="text-white"/>}
-                        </div>
-                    </div>
-                    <MedicinePicker selectedItems={selectedItems} onSelectionChange={setSelectedItems} />
-                    <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1.5"><label className={labelClass}>Centro <Tooltip text="Hospital, Clínica o Refugio oficial donde se necesitan los insumos." style="info" /></label><input required value={formData.hospital} onChange={e => setFormData({...formData, hospital: e.target.value})} className={`${inputClass} text-sm`} placeholder="Hospital Clínico" /><InlineHelp>Nombre completo del centro de salud.</InlineHelp></div>
-                        <div className="space-y-1.5"><label className={labelClass}>Zona / Parroquia <Tooltip text="Ej: San Bernardino, La Candelaria, El Paraíso. Ayuda al Ángel a ubicarte." style="info" /></label><input required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: UCV, Caracas" /><InlineHelp>Especifica la zona o punto de referencia.</InlineHelp></div>
-                    </div>
-                    <button type="button" onClick={captureLocation} disabled={locating} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-bold transition-colors ${geo ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-teal-50 border-teal-200 text-teal-700 hover:bg-teal-100'} disabled:opacity-60`}>
-                        {geo ? <MapPin size={16} /> : <LocateFixed size={16} className={locating ? 'animate-pulse' : ''} />}
-                        {locating ? 'Obteniendo ubicación…' : geo ? 'Ubicación GPS capturada ✓' : 'Usar mi ubicación (GPS)'}
+            {step === 2 && cat && (
+              <form onSubmit={handleSubmit} className="space-y-5 animate-in slide-in-from-right pb-10">
+                <div className="flex items-center gap-3 mb-2">
+                  <button type="button" onClick={() => setStep(1)} className="bg-slate-100 p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors"><ChevronRight size={20} className="rotate-180"/></button>
+                  <h2 className="text-lg font-bold flex-1"><span className={CATEGORIES[cat].textColor}>{CATEGORIES[cat].label}</span></h2>
+                  {lastMission && (
+                    <button type="button" onClick={handleQuickFill} className="text-[10px] bg-teal-50 border border-teal-200 text-teal-700 font-bold px-3 py-1.5 rounded-lg hover:bg-teal-100 transition-colors whitespace-nowrap flex items-center gap-1">
+                      Rellenar última <Tooltip text="Carga los datos de tu solicitud anterior como punto de partida." style="help"/>
                     </button>
-                    <InlineHelp>Tu ubicación exacta ayuda al Ángel a llegar más rápido. Si el GPS falla, usaremos una ubicación aproximada en Caracas.</InlineHelp>
-                    <div className="space-y-1.5"><label className={labelClass}>Tu Nombre / Cargo <Tooltip text="Nombre de quien recibe los insumos. Debe coincidir con la persona que firmará la entrega." style="info" /></label><input required value={formData.contactName} onChange={e => setFormData({...formData, contactName: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: Dra. Pérez - Guardia" /></div>
-                    <div className="space-y-1.5"><label className={labelClass}>WhatsApp de Contacto <Tooltip text="Admin te verificará por este número y el Ángel te contactará cuando esté en ruta." style="info" /></label><input required type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className={`${inputClass} text-lg font-mono`} placeholder="+58 414 1234567" /><InlineHelp>Usa tu número de WhatsApp real para que podamos contactarte.</InlineHelp></div>
-                    <button type="submit" disabled={submitting} className={`w-full ${CATEGORIES[cat].color} text-white font-black text-lg py-4 rounded-2xl mt-4 shadow-sm hover:shadow-md hover:brightness-105 transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>{formData.extremeUrgency && <Siren size={20} className="animate-pulse" />} {submitting ? 'Enviando...' : 'SOLICITAR AYUDA'}</button>
-                    </form>
-                )}
-                {step === 3 && (<div className="flex flex-col items-center justify-center h-full text-center animate-in zoom-in py-20"><span className="bg-amber-50 text-amber-500 rounded-2xl p-5 ring-1 ring-amber-100 mb-6"><ShieldAlert size={48} /></span><h2 className="text-2xl font-black mb-2 text-slate-900">¡Alerta Recibida!</h2><p className="text-slate-500 mb-6">Tu SOS está en revisión de seguridad.</p><div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm text-slate-600 max-w-xs"><p className="font-semibold text-slate-700 mb-1">¿Qué sigue?</p><p>1. Admin te escribirá al WhatsApp para validar tu identidad. <Tooltip text="Revisa tu WhatsApp en los próximos minutos. Si no respondes, la alerta podría rechazarse." style="help"/></p><p className="mt-2">2. Un Ángel aceptará la misión y saldrá a comprar los insumos.</p><p className="mt-2">3. Recibirás una notificación cuando el Ángel esté en ruta.</p></div></div>)}
-
-                </>
-            )}
-            {tab === 'my_requests' && (
-                <div className="space-y-4">
-                    {myMissions.length === 0 ? (<div className="text-center p-10 bg-white border border-slate-200 rounded-2xl border-dashed space-y-2"><Activity className="mx-auto text-slate-300" size={32}/><p className="text-slate-500 font-bold">Sin solicitudes aún</p><p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">Crea tu primer SOS desde la pestaña "Nuevo SOS". Tus alertas aparecerán aquí para que les des seguimiento.</p></div>
-                    ) : (myMissions.map(m => {
-                            const isPending = m.status === 'pending_verification';
-                            const isRejected = m.status === 'rejected';
-                            const isEnRoute = m.status === 'en_route';
-                            const isCompleted = m.status === 'completed' || m.status === 'delivery_confirmed';
-                            const isConfirmed = m.status === 'delivery_confirmed';
-                            const isAngelAssigned = m.status === 'angel_assigned';
-                            const needsAcknowledgment = isAngelAssigned && !m.angel_acknowledged_at;
-                            return (
-                                <div key={m.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                                    <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : needsAcknowledgment ? 'bg-teal-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
-                                        <div className="flex justify-between items-start">
-                                            <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
-                                            {isEnRoute && m.eta && (<div className="bg-blue-600 text-white px-3 py-1 rounded-lg text-center"><p className="text-xs font-bold uppercase">Llega en</p><p className="text-xl font-black">{m.eta}m</p></div>)}
-                                        </div>
-                                    </div>
-                                    <div className="p-4"><p className="text-sm font-bold text-slate-900 mb-2">{m.hospital} • <span className="font-normal text-slate-500">{m.items.length} Insumos</span></p>
-                                        {needsAcknowledgment && m.angelName && (
-                                            <div className="mt-4 pt-4 border-t border-slate-100 bg-teal-50 p-4 rounded-xl border border-teal-200">
-                                                <p className="text-sm font-bold text-teal-900 mb-2 flex items-center gap-2">
-                                                    <CheckCircle size={18} className="text-teal-600" />
-                                                    {m.angelName} fue asignado a tu misión
-                                                </p>
-                                                <p className="text-xs text-teal-700 mb-4">
-                                                    Por favor, confirma que viste esta asignación para que {m.angelName} pueda comenzar la compra.
-                                                </p>
-                                                <button 
-                                                    onClick={() => updateMission(m.id, { 
-                                                        status: 'active',
-                                                        angel_acknowledged_at: new Date().toISOString() 
-                                                    }, `Doctor confirmó asignación de ${m.angelName}`)}
-                                                    className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
-                                                >
-                                                    <CheckCircle size={20} /> CONFIRMAR Y ACTIVAR MISIÓN
-                                                </button>
-                                            </div>
-                                        )}
-                                        {isEnRoute && m.angelName && (
-                                            <div className="mt-4 pt-4 border-t border-slate-100">
-                                                <WaButton 
-                                                    phone={m.phone} 
-                                                    message={`¡Hola ${m.angelName}! Soy ${m.contactName} desde ${m.hospital}. ¿Alguna novedad sobre la ruta?`}
-                                                    label="Contactar Ángel"
-                                                    className="w-full bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm"
-                                                />
-                                            </div>
-                                        )}
-                                        {isCompleted && (
-                                            <div className="mt-4 pt-4 border-t border-slate-100">
-                                                {isConfirmed ? (
-                                                    <p className="text-center text-xs text-blue-600 font-bold">Recepción confirmada el {new Date().toLocaleDateString('es-VE')}</p>
-                                                ) : (
-                                                    <>
-                                                        <button onClick={() => handleReRequest(m)} className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-1">Re-solicitar Insumos <Tooltip text="Crea una nueva alerta idéntica a esta. Útil si el paciente sigue necesitando." style="help"/></button>
-                                                        <div className="mt-3">
-                                                            <button onClick={() => updateMission(m.id, { status: 'delivery_confirmed' }, 'Receptor confirmó la entrega')} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-1">✓ Confirmar Recepción <Tooltip text="Confirma que recibiste todo correctamente. Ayuda a mantener la transparencia con los donantes." style="help"/></button>
-                                                        </div>
-                                                    </>
-                                                )}
-                                            </div>
-                                        )}
-                                        <div className="mt-4 border-t border-slate-100 pt-4 space-y-3"><p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-2">Historial de la Misión</p>{m.logs && m.logs.map((log, i) => (<div key={i} className="flex gap-3 text-xs"><span className="text-slate-400 font-mono shrink-0">{log.time}</span><span className={`${i === m.logs.length-1 ? 'text-slate-800 font-bold' : 'text-slate-500'}`}>{log.msg}</span></div>))}</div>
-                                    </div>
-                                </div>
-                            )}))}
+                  )}
                 </div>
+                <div className={`p-4 rounded-xl border cursor-pointer transition-all ${formData.extremeUrgency ? 'bg-red-50 border-red-300 ring-2 ring-red-500/15' : 'bg-white border-slate-200 hover:border-slate-300'} flex items-center gap-4`} onClick={() => setFormData({...formData, extremeUrgency: !formData.extremeUrgency})}>
+                  <Siren size={24} className={formData.extremeUrgency ? 'text-red-500 animate-pulse' : 'text-slate-400'} />
+                  <div className="flex-1">
+                    <h3 className={`font-bold ${formData.extremeUrgency ? 'text-red-600' : 'text-slate-700'}`}>Situación Extrema <Tooltip text="Activar SOLO si hay riesgo inminente de vida. Los Ángeles priorizarán tu misión por encima de todas." style="warning"/></h3>
+                    <p className="text-[11px] text-slate-500 leading-tight">Activar SOLO para riesgo inminente de vida.</p>
+                  </div>
+                  <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 ${formData.extremeUrgency ? 'bg-red-500 border-red-500' : 'border-slate-300'}`}>
+                    {formData.extremeUrgency && <CheckCircle size={14} className="text-white"/>}
+                  </div>
+                </div>
+                <div>
+                  <label className={labelClass}>Prioridad de la Misión <Tooltip text="Indica la urgencia relativa. 'Alta' atrae más atención de los ángeles." style="info" /></label>
+                  <div className="grid grid-cols-3 gap-1 mt-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                      {(['low', 'medium', 'high'] as mission_priority[]).map(p => (
+                          <button
+                              key={p}
+                              type="button"
+                              onClick={() => setPriority(p)}
+                              className={`py-2.5 text-sm font-bold rounded-lg transition-all ${
+                                  priority === p
+                                      ? 'bg-white shadow text-teal-600'
+                                      : 'text-slate-500 hover:bg-white/50'
+                              }`}
+                          >
+                              {p === 'low' ? 'Baja' : p === 'medium' ? 'Normal' : 'Alta'}
+                          </button>
+                      ))}
+                  </div>
+                </div>
+                <MedicinePicker selectedItems={selectedItems} onSelectionChange={setSelectedItems} />
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5"><label className={labelClass}>Centro <Tooltip text="Hospital, Clínica o Refugio oficial donde se necesitan los insumos." style="info" /></label><input required value={formData.hospital} onChange={e => setFormData({...formData, hospital: e.target.value})} className={`${inputClass} text-sm`} placeholder="Hospital Clínico" /><InlineHelp>Nombre completo del centro de salud.</InlineHelp></div>
+                  <div className="space-y-1.5"><label className={labelClass}>Zona / Parroquia <Tooltip text="Ej: San Bernardino, La Candelaria, El Paraíso. Ayuda al Ángel a ubicarte." style="info" /></label><input required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: UCV, Caracas" /><InlineHelp>Especifica la zona o punto de referencia.</InlineHelp></div>
+                </div>
+                <button type="button" onClick={captureLocation} disabled={locating} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-bold transition-colors ${geo ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-teal-50 border-teal-200 text-teal-700 hover:bg-teal-100'} disabled:opacity-60`}>
+                  {geo ? <MapPin size={16} /> : <LocateFixed size={16} className={locating ? 'animate-pulse' : ''} />}
+                  {locating ? 'Obteniendo ubicación…' : geo ? 'Ubicación GPS capturada ✓' : 'Usar mi ubicación (GPS)'}
+                </button>
+                <InlineHelp>Tu ubicación exacta ayuda al Ángel a llegar más rápido. Si el GPS falla, usaremos una ubicación aproximada en Caracas.</InlineHelp>
+                <div className="space-y-1.5"><label className={labelClass}>Tu Nombre / Cargo <Tooltip text="Nombre de quien recibe los insumos. Debe coincidir con la persona que firmará la entrega." style="info" /></label><input required value={formData.contactName} onChange={e => setFormData({...formData, contactName: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: Dra. Pérez - Guardia" /></div>
+                <div className="space-y-1.5"><label className={labelClass}>WhatsApp de Contacto <Tooltip text="Admin te verificará por este número y el Ángel te contactará cuando esté en ruta." style="info" /></label><input required type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className={`${inputClass} text-lg font-mono`} placeholder="+58 414 1234567" /><InlineHelp>Usa tu número de WhatsApp real para que podamos contactarte.</InlineHelp></div>
+                <button type="submit" disabled={submitting} className={`w-full ${CATEGORIES[cat].color} text-white font-black text-lg py-4 rounded-2xl mt-4 shadow-sm hover:shadow-md hover:brightness-105 transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>{formData.extremeUrgency && <Siren size={20} className="animate-pulse" />} {submitting ? 'Enviando...' : 'SOLICITAR AYUDA'}</button>
+              </form>
             )}
-        </div>
+            {step === 3 && (
+              <div className="flex flex-col items-center justify-center h-full text-center animate-in zoom-in py-20">
+                <span className="bg-amber-50 text-amber-500 rounded-2xl p-5 ring-1 ring-amber-100 mb-6"><ShieldAlert size={48} /></span>
+                <h2 className="text-2xl font-black mb-2 text-slate-900">¡Alerta Recibida!</h2>
+                <p className="text-slate-500 mb-6">Tu SOS está en revisión de seguridad.</p>
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm text-slate-600 max-w-xs">
+                  <p className="font-semibold text-slate-700 mb-1">¿Qué sigue?</p>
+                  <p>1. Admin te escribirá al WhatsApp para validar tu identidad. <Tooltip text="Revisa tu WhatsApp en los próximos minutos. Si no respondes, la alerta podría rechazarse." style="help"/></p>
+                  <p className="mt-2">2. Un Ángel aceptará la misión y saldrá a comprar los insumos.</p>
+                  <p className="mt-2">3. Recibirás una notificación cuando el Ángel esté en ruta.</p>
+                </div>
+              </div>
+            )}
+
+            </>)}
+                    {tab === 'my_requests' && (
+              <div className="space-y-4">
+                {/* Search & Filter Bar */}
+                <div className="flex flex-wrap gap-2 items-center">
+                  <div className="relative flex-1 min-w-[200px]">
+                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      placeholder="Buscar hospital, contacto, insumos..."
+                      className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+                    />
+                    {searchQuery && (
+                      <button
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                        aria-label="Limpiar búsqueda"
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
+                  <select
+                    value={statusFilter}
+                    onChange={e => setStatusFilter(e.target.value)}
+                    className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors whitespace-nowrap"
+                  >
+                    <option value="todas">Todas</option>
+                    <option value="abiertas">Abiertas</option>
+                    <option value="en_proceso">En Proceso</option>
+                    <option value="completadas">Completadas</option>
+                    <option value="rechazadas">Rechazadas</option>
+                  </select>
+                </div>
+                {searchQuery || statusFilter !== 'todas' ? (
+                  <p className="text-xs text-slate-500 flex items-center gap-1 flex-wrap">
+                    Filtrado: {myMissions.length} de {myMissionsBase.length} alertas
+                    <button
+                      onClick={() => { setSearchQuery(''); setStatusFilter('todas'); }}
+                      className="text-teal-600 font-bold hover:underline ml-1"
+                    >
+                      Limpiar
+                    </button>
+                  </p>
+                ) : null}
+
+                {myMissions.length === 0 ? (
+                  <div className="text-center p-10 bg-white border border-slate-200 rounded-2xl border-dashed space-y-2">
+                    <Activity className="mx-auto text-slate-300" size={32}/>
+                    <p className="text-slate-500 font-bold">Sin solicitudes aún</p>
+                    <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">Crea tu primer SOS desde la pestaña "Nuevo SOS". Tus alertas aparecerán aquí para que les des seguimiento.</p>
+                  </div>
+                ) : (
+                  myMissions.map(m => {
+                    const isPending = m.status === 'pending_verification';
+                    const isRejected = m.status === 'rejected';
+                    const isEnRoute = m.status === 'en_route';
+                    const isCompleted = m.status === 'completed' || m.status === 'delivery_confirmed';
+                    const isConfirmed = m.status === 'delivery_confirmed';
+                    const isAngelAssigned = m.status === 'angel_assigned';
+                    const needsAcknowledgment = isAngelAssigned && !m.angel_acknowledged_at;
+                    return (
+                      <div key={m.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : needsAcknowledgment ? 'bg-teal-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
+                          <div className="flex justify-between items-start">
+                            <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
+                            {isEnRoute && m.eta && (<div className="bg-blue-600 text-white px-3 py-1 rounded-lg text-center"><p className="text-xs font-bold uppercase">Llega en</p><p className="text-xl font-black">{m.eta}m</p></div>)}
+                          </div>
+                        </div>
+                        <div className="p-4"><div className="flex items-start justify-between"><p className="text-sm font-bold text-slate-900">{m.hospital} • <span className="font-normal text-slate-500">{m.items.length} Insumos</span></p><ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
+                          {needsAcknowledgment && m.angelName && (
+                            <div className="mt-4 pt-4 border-t border-slate-100 bg-teal-50 p-4 rounded-xl border border-teal-200">
+                              <p className="text-sm font-bold text-teal-900 mb-2 flex items-center gap-2">
+                                <CheckCircle size={18} className="text-teal-600" />
+                                {m.angelName} fue asignado a tu misión
+                              </p>
+                              <p className="text-xs text-teal-700 mb-4">
+                                Por favor, confirma que viste esta asignación para que {m.angelName} pueda comenzar la compra.
+                              </p>
+                              <button
+                                onClick={() => updateMission(m.id, {
+                                  status: 'active',
+                                  angel_acknowledged_at: new Date().toISOString()
+                                }, `Doctor confirmó asignación de ${m.angelName}`)}
+                                className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
+                              >
+                                <CheckCircle size={20} /> CONFIRMAR Y ACTIVAR MISIÓN
+                              </button>
+                            </div>
+                          )}
+                          {isEnRoute && m.angelName && (
+                            <div className="mt-4 pt-4 border-t border-slate-100">
+                              <WaButton
+                                phone={m.phone}
+                                message={`¡Hola ${m.angelName}! Soy ${m.contactName} desde ${m.hospital}. ¿Alguna novedad sobre la ruta?`}
+                                label="Contactar Ángel"
+                                className="w-full bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm"
+                              />
+                            </div>
+                          )}
+                          {isCompleted && (
+                            <div className="mt-4 pt-4 border-t border-slate-100">
+                              {isConfirmed ? (
+                                <p className="text-center text-xs text-blue-600 font-bold">Recepción confirmada el {new Date().toLocaleDateString('es-VE')}</p>
+                              ) : (
+                                <>
+                                  <button onClick={() => handleReRequest(m)} className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-1">Re-solicitar Insumos <Tooltip text="Crea una nueva alerta idéntica a esta. Útil si el paciente sigue necesitando." style="help"/></button>
+                                  <div className="mt-3">
+                                    <button onClick={() => updateMission(m.id, { status: 'delivery_confirmed' }, 'Receptor confirmó la entrega')} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-1">✓ Confirmar Recepción <Tooltip text="Confirma que recibiste todo correctamente. Ayuda a mantener la transparencia con los donantes." style="help"/></button>
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+      </div>
     </div>
   );
 }

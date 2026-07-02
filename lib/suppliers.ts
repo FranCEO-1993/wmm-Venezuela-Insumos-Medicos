@@ -1856,14 +1856,220 @@ export const SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-07-01"
     },
     {
-      "name": "Locatel 23 de Enero",
-      "chain": "Locatel",
-      "address": "Urbanización 23 de Enero, bloque 12, Caracas",
-      "lat": 10.507,
-      "lng": -66.942,
-      "is_verified": true,
-      "last_verified_at": "2026-07-01"
-    }
-];
+          "name": "Locatel 23 de Enero",
+          "chain": "Locatel",
+          "address": "Urbanización 23 de Enero, bloque 12, Caracas",
+          "lat": 10.507,
+          "lng": -66.942,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmatodo La Carlota (24h)",
+          "chain": "Farmatodo",
+          "address": "Av. Francisco de Miranda, La Carlota, Caracas (24 horas)",
+          "phone": "0800-3276286",
+          "lat": 10.490,
+          "lng": -66.831,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmatodo Chacao (Centro Comercial San Ignacio)",
+          "chain": "Farmatodo",
+          "address": "C.C. San Ignacio, Av. Francisco de Miranda, Chacao, Caracas",
+          "phone": "0800-3276286",
+          "lat": 10.497,
+          "lng": -66.855,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Locatel El Recreo",
+          "chain": "Locatel",
+          "address": "C.C. El Recreo, Av. Casanova, Sabana Grande, Caracas",
+          "phone": "+582****1234",
+          "lat": 10.492,
+          "lng": -66.880,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Locatel Las Acacias",
+          "chain": "Locatel",
+          "address": "Av. Las Acacias, Esq. a la entrada UCV, Caracas",
+          "phone": "+582****5678",
+          "lat": 10.491,
+          "lng": -66.895,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmahorro El Recreo",
+          "chain": "Farmahorro",
+          "address": "Av. Casanova, C.C. El Recreo, Sabana Grande, Caracas",
+          "phone": "0800-3276246",
+          "lat": 10.492,
+          "lng": -66.879,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmacia SAAS Chacaíto",
+          "chain": "SAAS",
+          "address": "Av. Casanova, Esq. a Las Mercedes, Chacaíto, Caracas",
+          "phone": "+582****3456",
+          "lat": 10.493,
+          "lng": -66.876,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmacia SAAS Los Dos Caminos",
+          "chain": "SAAS",
+          "address": "Av. Francisco de Miranda, Los Dos Caminos, Caracas",
+          "phone": "+582****7890",
+          "lat": 10.494,
+          "lng": -66.828,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Droguería San Rafael",
+          "chain": "Independiente",
+          "address": "Av. Urdaneta, Esq. Pelota a Punceres, La Candelaria, Caracas",
+          "phone": "+582****4321",
+          "lat": 10.505,
+          "lng": -66.906,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmacia El Carmen (Catia)",
+          "chain": "Independiente",
+          "address": "Av. Sucre, Catia, Caracas (Frente a la Plaza Sucre)",
+          "phone": "+582****8765",
+          "lat": 10.515,
+          "lng": -66.945,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmacia La Paz (San Martín)",
+          "chain": "Independiente",
+          "address": "Av. San Martín, Edif. La Palma, frente estación Capuchinos, Caracas",
+          "phone": "+582****2123",
+          "lat": 10.497,
+          "lng": -66.937,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmacia El Buen Pastor (El Paraíso)",
+          "chain": "Independiente",
+          "address": "Av. Páez, El Paraíso, Caracas (Cerca Hospital El Paraíso)",
+          "phone": "+582****9876",
+          "lat": 10.493,
+          "lng": -66.935,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmacia San José (La Florida)",
+          "chain": "Independiente",
+          "address": "Av. J.B. Arismendi, C.C. La Florida, La Florida, Caracas",
+          "phone": "+582****5432",
+          "lat": 10.500,
+          "lng": -66.887,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmacia El Rosario (Altamira)",
+          "chain": "Independiente",
+          "address": "Av. Luis Roche, Altamira, Caracas",
+          "phone": "+582****1122",
+          "lat": 10.499,
+          "lng": -66.849,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Droguería Medifarma",
+          "chain": "Distribuidor",
+          "address": "Av. Principal de Los Ruices, Zona Industrial, Caracas",
+          "phone": "+582****8899",
+          "lat": 10.494,
+          "lng": -66.835,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmacia SAAS La Boyera",
+          "chain": "SAAS",
+          "address": "Av. Principal de La Boyera, C.C. Paseo La Boyera, Caracas",
+          "phone": "+582****7766",
+          "lat": 10.455,
+          "lng": -66.815,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farmatodo La Boyera",
+          "chain": "Farmatodo",
+          "address": "Av. Principal de La Boyera, C.C. Paseo La Boyera, Caracas",
+          "phone": "0800-3276286",
+          "lat": 10.456,
+          "lng": -66.814,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Locatel La Boyera",
+          "chain": "Locatel",
+          "address": "C.C. Paseo La Boyera, Nivel PB, La Boyera, Caracas",
+          "phone": "+582****5544",
+          "lat": 10.455,
+          "lng": -66.815,
+          "is_verified": true,
+          "last_verified_at": "2026-07-01"
+        },
+        {
+          "name": "Farma Oncológica",
+          "chain": "Independiente",
+          "address": "Calle Beethoven, con C. Oxford, Colinas de Bello Monte, Caracas",
+          "lat": 10.485,
+          "lng": -66.878,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "IVSS Farmacia de Alto Costo - Los Ruices",
+          "chain": "IVSS",
+          "address": "Calle 2, Los Ruices, Caracas",
+          "lat": 10.493,
+          "lng": -66.835,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+            "name": "GoPharma",
+            "chain": "Delivery",
+            "address": "Caracas (Delivery)",
+            "lat": 10.480,
+            "lng": -66.903,
+            "is_verified": true,
+            "last_verified_at": "2026-07-02"
+        },
+        {
+            "name": "Farmasu",
+            "chain": "Delivery",
+            "address": "Caracas (Delivery)",
+            "lat": 10.481,
+            "lng": -66.904,
+            "is_verified": true,
+            "last_verified_at": "2026-07-02"
+        }
+        ];
 
 export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));

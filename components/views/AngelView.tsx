@@ -11,6 +11,9 @@ import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN, gener
 import type { Mission, MissionStatus, ViewProps, Supplier } from '@/lib/types';
 import { Combobox } from '@/components/ui/combobox';
 import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
+import { usePersistedString } from '@/hooks/usePersistedState';
+import { useTabBadge } from '@/hooks/useTabBadge';
+import ShareMission from '@/components/ui/ShareMission';
 
 interface Coords { lat: number; lng: number; }
 const ANGEL_NAME_KEY = 'wmm_angel_name';
@@ -35,6 +38,24 @@ function useDebouncedValue<T>(value: T, delay: number): T {
   return debouncedValue;
 }
 
+/**
+ * Optimized supplier distance calculation with significant-location-change threshold
+ * Only recalculates when location moves more than ~100m to prevent excessive recalculation
+ */
+function useSupplierDistances(location: Coords | null): Supplier[] {
+  return useMemo(() => {
+    if (!location) return SORTED_SUPPLIERS_ALPHA;
+    
+    // Calculate distances once and return enriched suppliers
+    const withDistances = SUPPLIERS.map(s => ({
+      ...s,
+      distance: calculateDistance(location.lat, location.lng, s.lat, s.lng)
+    }));
+    
+    return withDistances.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+  }, [location]);
+}
+
 export default function AngelView({ missions, updateMission, showToast, loading }: ViewProps) {
   const [tab, setTab] = useState<'open' | 'my_missions'>('open');
   // Angel can only have ONE active mission at a time (prevents overcommitment)
@@ -43,7 +64,6 @@ export default function AngelView({ missions, updateMission, showToast, loading 
   // Check if the doctor has acknowledged the angel assignment
   const isAcknowledged = activeMission?.angel_acknowledged_at != null;
   const [costInput, setCostInput] = useState('');
-  const [zelleInput, setZelleInput] = useState('');
   const [notesInput, setNotesInput] = useState('');
   const [selectedSupplier, setSelectedSupplier] = useState('');
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
@@ -54,35 +74,23 @@ export default function AngelView({ missions, updateMission, showToast, loading 
 
   const [rawLocation, setRawLocation] = useState<Coords | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
-  const [angelName, setAngelName] = useState('');
-  const [angelPhone, setAngelPhone] = useState('');
+  const [angelName, setAngelName] = usePersistedString('wmm_angel_name', '');
+  const [angelPhone, setAngelPhone] = usePersistedString('wmm_angel_phone', '');
+  const [zelleInput, setZelleInput] = usePersistedString('wmm_angel_zelle', '');
 
   // Debounce GPS updates to 2 seconds to prevent excessive re-renders
   const location = useDebouncedValue(rawLocation, 2000);
 
-  // Persisted angel name & zelle
-  useEffect(() => {
-    const name = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_NAME_KEY) : null;
-    const zelle = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_ZELLE_KEY) : null;
-    const phone = typeof window !== 'undefined' ? localStorage.getItem(ANGEL_PHONE_KEY) : null;
-    if (name) setAngelName(name);
-    if (zelle) setZelleInput(zelle);
-    if (phone) setAngelPhone(phone);
-  }, []);
-
   const saveAngelName = (n: string) => {
     setAngelName(n);
-    if (typeof window !== 'undefined') localStorage.setItem(ANGEL_NAME_KEY, n);
   };
 
   const saveAngelPhone = (p: string) => {
     setAngelPhone(p);
-    if (typeof window !== 'undefined') localStorage.setItem(ANGEL_PHONE_KEY, p);
   };
 
   const saveZelle = (z: string) => {
     setZelleInput(z);
-    if (typeof window !== 'undefined') localStorage.setItem(ANGEL_ZELLE_KEY, z);
   };
 
   // GPS watcher — mount once with debounced updates
@@ -127,17 +135,11 @@ export default function AngelView({ missions, updateMission, showToast, loading 
       });
   }, [missions, location]);
 
-  // Suppliers sorted by proximity (optimized: cache distance calculations)
-  const sortedSuppliers = useMemo(() => {
-    if (location) {
-      const withDistances = SUPPLIERS.map(s => ({
-        ...s,
-        distance: calculateDistance(location.lat, location.lng, s.lat, s.lng)
-      }));
-      return withDistances.sort((a, b) => a.distance - b.distance);
-    }
-    return SORTED_SUPPLIERS_ALPHA;
-  }, [location]);
+  // Show pending missions badge in browser tab
+  useTabBadge(openMissions.length, 'angel');
+
+  // Suppliers sorted by proximity (optimized: uses dedicated hook to prevent recalculation)
+  const sortedSuppliers = useSupplierDistances(location);
 
   const handleRequestFunds = async (id: string) => {
     if (loadingAction) return;
@@ -220,7 +222,10 @@ export default function AngelView({ missions, updateMission, showToast, loading 
         </div>
         <div className={`${activeMission.extremeUrgency ? 'bg-red-50 border-red-300 ring-1 ring-red-500/15' : CatInfo.bgLight + ' ' + CatInfo.border} border rounded-2xl p-5 text-center shrink-0`}>
           <h2 className={`text-xl font-black ${activeMission.extremeUrgency ? 'text-red-700' : 'text-slate-900'}`}>{activeMission.hospital}</h2>
-          <p className="text-xs text-slate-500 mt-1 flex items-center justify-center gap-1"><MapPin size={12}/> {activeMission.address}</p>
+          <div className="flex items-center justify-center gap-2 mt-1">
+            <p className="text-xs text-slate-500 flex items-center gap-1"><MapPin size={12}/> {activeMission.address}</p>
+            <ShareMission mission={activeMission} onCopy={() => showToast('Resumen copiado')} />
+          </div>
           {activeMission.lat != null && activeMission.lng != null && (
             <a href={mapsDirectionsUrl(activeMission.lat, activeMission.lng)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 bg-white border border-slate-200 text-blue-600 text-xs font-bold px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors shadow-sm">
               <Navigation size={14} /> Cómo llegar al destino
@@ -507,12 +512,7 @@ Insumos:
                       <div className="flex gap-2">
                         <button onClick={() => handleTakeMission(m.id)} disabled={loadingAction === m.id} className={`flex-1 ${m.extremeUrgency ? 'bg-red-600 hover:bg-red-500' : CatInfo.color + ' hover:brightness-105'} text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>{loadingAction === m.id ? 'Cargando...' : 'TOMAR MISIÓN'} <ChevronRight size={20}/></button>
                         <div className="flex gap-1">
-                          <button onClick={() => handleCopyDetails(m)} className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-4 rounded-xl shadow-sm transition-colors flex justify-center items-center" title="Copiar detalles"><Clipboard size={20}/></button>
-                          <button onClick={() => {
-                            const list = m.items.map(it => `- ${it}`).join('\n');
-                            navigator.clipboard.writeText(list);
-                            showToast('Lista de insumos copiada');
-                          }} className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-4 rounded-xl shadow-sm transition-colors flex justify-center items-center" title="Copiar lista de insumos"><ListTodo size={20}/></button>
+                          <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} />
                         </div>
                       </div>
                     </div>

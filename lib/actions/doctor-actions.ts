@@ -73,6 +73,40 @@ export async function deleteTemplate(templateId: number) {
   return { success: true };
 }
 
+export async function addMedicineToTemplate({
+  templateName,
+  items,
+}: {
+  templateName: string;
+  items: { id: number; name: string; quantity: number }[];
+}) {
+  const cookieStore = cookies();
+  const supabase = await createServerClient(cookieStore);
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: 'Not authenticated' };
+  }
+
+  if (!templateName || items.length === 0) {
+    return { success: false, error: 'Template name and items are required.' };
+  }
+
+  const { data, error } = await supabase
+    .from('mission_templates')
+    .insert([{ name: templateName, items: items, doctor_id: user.id }])
+    .select()
+    .single();
+    
+  if (error) {
+    console.error('Error creating template from selection:', error);
+    return { success: false, error: error.message };
+  }
+
+  revalidatePath('/main');
+  return { success: true, data };
+}
+
 export async function createQuickMission({
   medicineId,
   medicineName,

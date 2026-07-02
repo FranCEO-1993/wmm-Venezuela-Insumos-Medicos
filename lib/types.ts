@@ -26,6 +26,8 @@ export interface MissionLog {
   role?: 'receptor' | 'angel' | 'admin';
 }
 
+export type mission_priority = 'low' | 'medium' | 'high';
+
 export interface Mission {
   id: string;
   category: CategoryId;
@@ -38,7 +40,7 @@ export interface Mission {
   phone: string;
   items: string[];
   status: MissionStatus;
-  priority: 'Standard' | 'Urgent';
+  priority: mission_priority;
   cost?: string | null;
   angelName?: string | null;
   angelZelle?: string | null;

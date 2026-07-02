@@ -46,6 +46,7 @@ export default async function AdminMissionsPage() {
                                     <tr>
                                         <th scope="col" className="px-6 py-3">Hospital</th>
                                         <th scope="col" className="px-6 py-3">Estado</th>
+                                        <th scope="col" className="px-6 py-3">Prioridad</th>
                                         <th scope="col" className="px-6 py-3">Angel</th>
                                         <th scope="col" className="px-6 py-3">Costo</th>
                                         <th scope="col" className="px-6 py-3">Acciones</th>
@@ -56,6 +57,11 @@ export default async function AdminMissionsPage() {
                                         <tr key={mission.id} className="bg-white border-b hover:bg-slate-50">
                                             <th scope="row" className="px-6 py-4 font-bold text-slate-900 whitespace-nowrap">{mission.hospital}</th>
                                             <td className="px-6 py-4"><span className="font-mono text-xs bg-slate-100 px-2 py-1 rounded">{mission.status}</span></td>
+                                            <td className="px-6 py-4">
+                                                <span className={`px-2 py-1 text-xs font-bold rounded-full ${mission.priority === 'high' ? 'bg-red-100 text-red-800' : mission.priority === 'medium' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}`}>
+                                                    {mission.priority === 'high' ? 'Alta' : mission.priority === 'medium' ? 'Normal' : 'Baja'}
+                                                </span>
+                                            </td>
                                             <td className="px-6 py-4">{mission.angelName || 'N/A'}</td>
                                             <td className="px-6 py-4 font-mono">${mission.cost || '0.00'}</td>
                                             <td className="px-6 py-4">

@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { getGroupedMedicines, GroupedMedicines, Medicine } from '@/lib/actions/medicine-actions';
 import TemplateManager from './template-manager';
 import { PlusCircle, Search, X, Minus, Plus } from 'lucide-react';
+import { addMedicineToTemplate } from '@/lib/actions/doctor-actions';
 import { useDebounce } from 'use-debounce';
 
 export interface SelectedItem {
@@ -32,11 +33,14 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSearching, setIsSearching] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
 
   useEffect(() => {
     setIsSearching(searchTerm !== debouncedSearchTerm);
   }, [searchTerm, debouncedSearchTerm]);
+
+  // ... existing useEffect ...
 
   useEffect(() => {
     getMedicines().then(setMedicines);
@@ -71,6 +75,22 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const handleQuantityChange = (id: number, quantity: number) => {
     const newQuantity = Math.max(1, quantity);
     onSelectionChange(selectedItems.map(item => item.id === id ? { ...item, quantity: newQuantity } : item));
+  };
+
+  const handleSaveTemplate = async () => {
+    const templateName = prompt('Enter a name for this template:');
+    if (templateName && selectedItems.length > 0) {
+      setIsSaving(true);
+      try {
+        await addMedicineToTemplate({ templateName, items: selectedItems });
+        alert(`Template "${templateName}" guardado!`); // Placeholder for toast
+      } catch (error) {
+        console.error('Failed to save template', error);
+        alert('Error al guardar la plantilla.'); // Placeholder for toast
+      } finally {
+        setIsSaving(false);
+      }
+    }
   };
 
   const visibleCategories = debouncedSearchTerm ? Object.keys(filteredMedicines) : categories;
@@ -114,6 +134,21 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
           ))
         )}
       </div>
+
+      {selectedItems.length > 0 && (
+        <div className="flex justify-end mb-3">
+            <button
+                type="button"
+                onClick={handleSaveTemplate}
+                disabled={isSaving}
+                className="flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border bg-white text-slate-600 border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+            >
+                <PlusCircle size={14} />
+                {isSaving ? 'Saving...' : 'Save as Template'}
+            </button>
+        </div>
+      )}
+
 
       {/* Search Bar */}
       <div className="relative mb-3">
