@@ -6,7 +6,7 @@ import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
 import MedicinePicker, { SelectedItem } from '@/components/dashboard/doctor/medicine-picker';
 import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
-import type { CategoryId, ViewProps, Mission } from '@/lib/types';
+import type { CategoryId, ViewProps, Mission, mission_priority } from '@/lib/types';
 import { usePersistedString } from '@/hooks/usePersistedState';
 import ShareMission from '@/components/ui/ShareMission';
 

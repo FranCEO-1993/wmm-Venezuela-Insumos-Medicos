@@ -244,7 +244,44 @@ export const SUPPLIERS: Supplier[] = [
       "chain": "Compomédica",
       "address": "Av. Urdaneta, Edif. Dilcan, Piso 4, Ofic. B, La Candelaria, Caracas",
       "lat": 10.505,
-      "lng": -66.903
+      "lng": -66.903,
+      "phone": "+582129412565"
+    },
+    {
+      "name": "MRS Medical Group",
+      "chain": "MRS Medical Group",
+      "address": "Calle Las Flores, Zona Industrial La Yaguara, Caracas",
+      "lat": 10.481,
+      "lng": -66.967,
+      "is_verified": true,
+      "last_verified_at": "2026-07-02"
+    },
+    {
+      "name": "Corporación BioMed",
+      "chain": "Corpbiomed",
+      "address": "Av. Principal de Los Ruices Sur, Caracas",
+      "lat": 10.483,
+      "lng": -66.831,
+      "is_verified": true,
+      "last_verified_at": "2026-07-02"
+    },
+    {
+      "name": "ARMSalud",
+      "chain": "ARMSalud",
+      "address": "Calle Arenal, Zona Industrial La Trinidad, Caracas",
+      "lat": 10.428,
+      "lng": -66.866,
+      "is_verified": true,
+      "last_verified_at": "2026-07-02"
+    },
+    {
+      "name": "Grupo Cavimed",
+      "chain": "Cavimed",
+      "address": "Calle 9, La Urbina, Caracas",
+      "lat": 10.491,
+      "lng": -66.807,
+      "is_verified": true,
+      "last_verified_at": "2026-07-02"
     },
     {
       "name": "Farmacia Pro Salud (Catia)",

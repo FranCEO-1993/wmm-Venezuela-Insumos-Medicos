@@ -127,7 +127,7 @@ export default function AngelView({ missions, updateMission, showToast, loading 
       .filter(m => m.status === 'open')
       .sort((a, b) => {
         if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
-        if (a.priority !== b.priority) return a.priority === 'Urgent' ? -1 : 1;
+        if (a.priority !== b.priority) return a.priority === 'high' ? -1 : 1;
         if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
           return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
         }
@@ -271,29 +271,28 @@ export default function AngelView({ missions, updateMission, showToast, loading 
                       onSelect={setSelectedSupplier}
                       destinationCoords={activeMission.lat != null && activeMission.lng != null ? { lat: activeMission.lat, lng: activeMission.lng } : null}
                     />
-                    {/* Quick Quote Button - One tap to WhatsApp nearest supplier with pre-filled items */}
                     {location && activeMission.items.length > 0 && !selectedSupplier && (
                       <div className="mt-3 p-4 bg-teal-50 border border-teal-200 rounded-xl animate-in fade-in">
                         <p className="text-xs text-teal-700 font-bold uppercase tracking-wider mb-2 flex items-center gap-1">
-                          <MessageSquareText size={12} /> Cotización Rápida (Un toque)
+                          <MessageSquareText size={12} /> Cotización Rápida (WhatsApp)
                         </p>
-                        <button
-                          onClick={() => {
-                            const nearest = findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.phone), 1)[0];
-                            if (nearest?.point?.phone) {
-                              const message = `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${activeMission.items.map(it => `- ${it}`).join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`;
-                              window.open(generateWaLink(nearest.point.phone, message), '_blank', 'noopener,noreferrer');
-                              showToast(`Abriendo WhatsApp con ${nearest.point.name} (${nearest.distanceKm.toFixed(1)} km)`);
-                            } else {
-                              showToast('No hay farmacias con WhatsApp cerca', 'error');
-                            }
-                          }}
-                          className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2"
-                          disabled={loadingAction !== null}
-                        >
-                          <MessageSquareText size={20} /> COTIZAR EN FARMACIA MÁS CERCANA
-                        </button>
-                        <p className="text-[10px] text-teal-600 mt-2 text-center">Busca la farmacia con WhatsApp más cercana a ti y abre el chat con la lista de insumos pre-cargada.</p>
+                        <div className="space-y-2">
+                          {findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.phone), 3).map(({ point: supplier, distanceKm }) => (
+                            <button
+                              key={supplier.name}
+                              onClick={() => {
+                                const message = `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${activeMission.items.map(it => `- ${it}`).join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`;
+                                window.open(generateWaLink(supplier.phone!, message), '_blank', 'noopener,noreferrer');
+                                showToast(`Abriendo WhatsApp con ${supplier.name}`);
+                              }}
+                              className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition-all flex justify-between items-center gap-2"
+                            >
+                              <span>{supplier.name}</span>
+                              <span className="text-teal-100 text-xs font-mono bg-teal-700/50 px-2 py-0.5 rounded">{distanceKm.toFixed(1)} km</span>
+                            </button>
+                          ))}
+                        </div>
+                        <p className="text-[10px] text-teal-600 mt-2 text-center">Contacta las farmacias más cercanas para cotizar antes de moverte.</p>
                       </div>
                     )}
                     <div>
