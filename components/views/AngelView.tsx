@@ -12,6 +12,7 @@ import type { Mission, MissionStatus, ViewProps, Supplier } from '@/lib/types';
 import { Combobox } from '@/components/ui/combobox';
 import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
 import { usePersistedString } from '@/hooks/usePersistedState';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import ShareMission from '@/components/ui/ShareMission';
 
@@ -25,18 +26,6 @@ const inputClass =
 
 const tabClass = (active: boolean) =>
   'flex-1 py-3.5 text-sm font-bold transition-all border-b-2 ' + (active ? 'text-teal-600 border-teal-500' : 'text-slate-400 border-transparent hover:text-slate-600');
-
-/**
- * Debounce hook to prevent excessive re-renders from GPS updates
- */
-function useDebouncedValue<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debouncedValue;
-}
 
 /**
  * Optimized supplier distance calculation with significant-location-change threshold

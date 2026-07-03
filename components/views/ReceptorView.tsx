@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap } from 'lucide-react';
+import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
@@ -188,6 +188,24 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
     } finally {
       setSubmitting(false);
     }
+  };
+
+  /** Edit-and-resend: pre-fills the new-SOS form with a past mission's data for quick adjustment */
+  const handleEditResend = (mission: Mission) => {
+    setCat(mission.category as CategoryId);
+    const parsed = parseItemsFromMission(mission.items);
+    setSelectedItems(parsed);
+    setFormData({
+      hospital: mission.hospital,
+      address: mission.address,
+      contactName: mission.contactName,
+      phone: mission.phone,
+      extremeUrgency: mission.extremeUrgency,
+    });
+    setPriority(mission.priority || 'medium');
+    setStep(2);
+    setTab('new');
+    showToast('Cargamos tu solicitud anterior. Ajusta lo necesario y envía.');
   };
 
   const handleReRequest = async (mission: Mission) => {
@@ -421,6 +439,12 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                           </div>
                         </div>
                         <div className="p-4"><div className="flex items-start justify-between"><p className="text-sm font-bold text-slate-900">{m.hospital} • <span className="font-normal text-slate-500">{m.items.length} Insumos</span></p><ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
+                          {m.supplier_name && !isCompleted && (
+                            <div className="mt-2 bg-teal-50 border border-teal-200 p-3 rounded-xl flex items-center gap-2">
+                              <Store size={14} className="text-teal-600 shrink-0" />
+                              <span className="text-xs text-teal-800"><span className="font-bold">Compra en:</span> {m.supplier_name}</span>
+                            </div>
+                          )}
                           {needsAcknowledgment && m.angelName && (
                             <div className="mt-4 pt-4 border-t border-slate-100 bg-teal-50 p-4 rounded-xl border border-teal-200">
                               <p className="text-sm font-bold text-teal-900 mb-2 flex items-center gap-2">
@@ -457,12 +481,36 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                                 <p className="text-center text-xs text-blue-600 font-bold">Recepción confirmada el {new Date().toLocaleDateString('es-VE')}</p>
                               ) : (
                                 <>
-                                  <button onClick={() => handleReRequest(m)} className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-1">Re-solicitar Insumos <Tooltip text="Crea una nueva alerta idéntica a esta. Útil si el paciente sigue necesitando." style="help"/></button>
+                                  <button onClick={() => handleReRequest(m)} className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-1">Re-solicitar Insumos <Tooltip text="Crea una nueva alerta idéntica a esta." style="help"/></button>
                                   <div className="mt-3">
-                                    <button onClick={() => updateMission(m.id, { status: 'delivery_confirmed' }, 'Receptor confirmó la entrega')} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-1">✓ Confirmar Recepción <Tooltip text="Confirma que recibiste todo correctamente. Ayuda a mantener la transparencia con los donantes." style="help"/></button>
+                                    <button onClick={() => updateMission(m.id, { status: 'delivery_confirmed' }, 'Receptor confirmó la entrega')} className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-1">✓ Confirmar Recepción <Tooltip text="Confirma que recibiste todo correctamente." style="help"/></button>
                                   </div>
                                 </>
                               )}
+                            </div>
+                          )}
+                          {/* Editar y Reenviar — available for open, rejected, or completed missions */}
+                          {(isRejected || isCompleted) && (
+                            <div className="mt-3 pt-3 border-t border-slate-100">
+                              <button
+                                onClick={() => handleEditResend(m)}
+                                className="w-full bg-slate-100 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-slate-600 hover:text-teal-700 font-bold py-2.5 rounded-xl transition-all text-sm flex items-center justify-center gap-1.5"
+                              >
+                                <Zap size={14} /> Editar y reenviar
+                              </button>
+                            </div>
+                          )}
+                          {/* WhatsApp quick-contact for open/active missions with Angel assigned */}
+                          {(isEnRoute || isAngelAssigned) && m.angelName && (
+                            <div className="mt-3">
+                              <a
+                                href={`https://wa.me/${m.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${m.angelName}, soy ${m.contactName} de ${m.hospital} (WMM Rescate). ¿Cómo va la misión?`)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-full flex items-center justify-center gap-2 bg-green-50 border border-green-200 text-green-700 font-bold py-2.5 rounded-xl hover:bg-green-100 transition-all text-sm"
+                              >
+                                <Send size={14} /> Contactar Ángel por WhatsApp
+                              </a>
                             </div>
                           )}
                         </div>

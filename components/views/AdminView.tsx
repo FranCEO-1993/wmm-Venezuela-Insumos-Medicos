@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X } from 'lucide-react';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X, Store, RotateCcw } from 'lucide-react';
 import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps, Mission } from '@/lib/types';
@@ -74,6 +74,28 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
   const completed = useMemo(() => missions.filter(m => m.status === 'completed'), [missions]);
   const [showActionCenter, setShowActionCenter] = useState(false);
   const totalActions = pendingVerification.length + pendingFunds.length;
+  const [processingBatch, setProcessingBatch] = useState<string | null>(null);
+
+  const approveAllSOS = () => {
+    if (processingBatch) return;
+    setProcessingBatch('approve');
+    pendingVerification.forEach(m => {
+      updateMission(m.id, { status: 'open' }, `Verificación masiva: SOS aprobado por Admin`);
+    });
+    showToast(`${pendingVerification.length} SOS aprobados y publicados`);
+    setProcessingBatch(null);
+  };
+
+  const rejectAllSOS = () => {
+    if (processingBatch) return;
+    setProcessingBatch('reject');
+    const ids = pendingVerification.map(m => m.id);
+    ids.forEach(id => {
+      updateMission(id, { status: 'rejected' }, `Verificación masiva: SOS rechazado por Admin`);
+    });
+    showToast(`${ids.length} SOS rechazados`, 'error');
+    setProcessingBatch(null);
+  };
 
   // Show pending actions badge in browser tab
   useTabBadge(totalActions, 'admin');
@@ -81,6 +103,9 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
 
   const approveSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Verificada y Publicada por Admin'); showToast('Misión publicada en el mapa'); };
   const rejectSOS = (id: string) => { updateMission(id, { status: 'rejected' }, 'Rechazada por Admin'); showToast('Misión rechazada y archivada', 'error'); };
+
+  /** Re-open a rejected mission (one-tap to give it a second chance). */
+  const reopenSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Re-abierta por Admin (2da oportunidad)'); showToast('Misión re-abierta en el mapa'); };
 
   const approveFunds = (id: string) => {
     const m = missions.find(x => x.id === id);
@@ -186,8 +211,26 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
       ) : null}
 
       <div>
-        <h2 className="text-sm font-bold text-amber-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ShieldAlert size={18}/> SOS por Verificar ({pendingVerification.length})</h2>
-        {pendingVerification.length === 0 ? (
+      <h2 className="text-sm font-bold text-amber-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ShieldAlert size={18}/> SOS por Verificar ({pendingVerification.length})</h2>
+      {pendingVerification.length >= 2 && (
+        <div className="flex gap-2 mb-4">
+          <button
+            onClick={approveAllSOS}
+            disabled={processingBatch !== null}
+            className="flex-1 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+          >
+            <CheckCircle size={14}/> Aprobar todos ({pendingVerification.length})
+          </button>
+          <button
+            onClick={rejectAllSOS}
+            disabled={processingBatch !== null}
+            className="flex-1 bg-red-500 hover:bg-red-400 disabled:opacity-50 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+          >
+            <XCircle size={14}/> Rechazar todos ({pendingVerification.length})
+          </button>
+        </div>
+      )}
+      {pendingVerification.length === 0 ? (
           <p className={emptyClass}>Bandeja de SOS limpia. <span className="block font-normal text-slate-400 mt-1">Las nuevas solicitudes de doctores aparecerán aquí para que las valides.</span></p>
         ) : (
           <div className="space-y-4">
@@ -247,6 +290,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
                 <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl mb-4">
                   <p className="text-[10px] text-slate-400 uppercase font-bold mb-2">Enviar Zelle a:</p>
                   <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-400 transition-colors" onClick={() => copyToClipboard(m.angelZelle ?? '')}><span className="font-mono text-emerald-700 text-base font-bold truncate">{m.angelZelle}</span><Copy size={18} className="text-slate-400"/></div>
+                  {m.supplier_name && (<div className="mt-2 flex items-center gap-2 text-xs text-slate-500 bg-white p-3 rounded-lg border border-slate-200"><Store size={14} className="text-teal-500 shrink-0"/><span className="font-semibold text-slate-700">Farmacia:</span> {m.supplier_name}</div>)}
                   {m.angelNotes && (<div className="mt-4 border-t border-slate-200 pt-3"><p className="text-[10px] text-amber-600 uppercase font-bold mb-1 flex items-center gap-1"><MessageSquare size={12}/> Notas del Ángel</p><p className="text-sm text-slate-700 italic bg-amber-50 p-2 rounded border border-amber-200">&ldquo;{m.angelNotes}&rdquo;</p></div>)}
                 </div>
                 <div className="flex gap-2">
@@ -276,6 +320,35 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           </div>
         )}
       </div>
+
+      {/* Rechazadas — with one-tap re-open */}
+      {(() => {
+        const rejected = missions.filter(m => m.status === 'rejected');
+        return rejected.length > 0 ? (
+          <div>
+            <h2 className="text-sm font-bold text-red-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><XCircle size={18}/> Rechazadas ({rejected.length})</h2>
+            <div className="space-y-3">
+              {rejected.slice(0, 5).map(m => (
+                <div key={m.id} className="bg-white border border-red-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-sm text-slate-900 truncate">{m.hospital}</h3>
+                    <p className="text-[10px] text-slate-500 truncate">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p>
+                  </div>
+                  <button
+                    onClick={() => reopenSOS(m.id)}
+                    className="shrink-0 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition-colors"
+                  >
+                    <RotateCcw size={14}/> Re-abrir
+                  </button>
+                </div>
+              ))}
+              {rejected.length > 5 && (
+                <p className="text-xs text-slate-400 text-center">+{rejected.length - 5} más (usa el filtro)</p>
+              )}
+            </div>
+          </div>
+        ) : null;
+      })()}
 
       {showActionCenter && (
         <ActionCenter missions={missions} updateMission={updateMission} showToast={showToast} onClose={() => setShowActionCenter(false)} />

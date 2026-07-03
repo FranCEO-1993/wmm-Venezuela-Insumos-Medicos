@@ -2307,6 +2307,126 @@ export const SUPPLIERS: Supplier[] = [
           "is_verified": true,
           "last_verified_at": "2026-07-02"
         },
+    {
+      "name": "Farmapatria Hospital Vargas",
+      "chain": "Farmapatria",
+      "address": "Calle Real de Carballo, frente Hospital Vargas, San José, Caracas",
+      "phone": "+58412****200",
+      "lat": 10.515,
+      "lng": -66.913,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmapatria Altamira",
+      "chain": "Farmapatria",
+      "address": "Av. San Juan Bosco, Altamira Sur, Caracas (24 horas)",
+      "phone": "+58412****101",
+      "lat": 10.500,
+      "lng": -66.851,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmacia SAAS Hospital de Clínicas",
+      "chain": "SAAS",
+      "address": "Av. Panteón con Calle Los Chaguaramos, frente Hospital de Clínicas Caracas, San Bernardino",
+      "phone": "+58212****456",
+      "lat": 10.509,
+      "lng": -66.897,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmacia SAAS Palo Verde",
+      "chain": "SAAS",
+      "address": "Av. Rómulo Gallegos, C.C. Palo Verde, Nivel PB, Caracas",
+      "phone": "+58212****890",
+      "lat": 10.488,
+      "lng": -66.810,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmacia SAAS Lomas del Ávila",
+      "chain": "SAAS",
+      "address": "Calle Bolívar, Lomas del Ávila, Caracas",
+      "phone": "+58212****345",
+      "lat": 10.480,
+      "lng": -66.846,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Locatel Los Palos Grandes",
+      "chain": "Locatel",
+      "address": "C.C. Millenium, Av. Andrés Bello, Los Palos Grandes, Caracas",
+      "phone": "+58212****567",
+      "lat": 10.500,
+      "lng": -66.850,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmahora24 San Bernardino",
+      "chain": "Farmahora24",
+      "address": "Av. Vollmer, San Bernardino, frente al Hospital de Niños, Caracas (24 horas)",
+      "phone": "+58412****678",
+      "lat": 10.511,
+      "lng": -66.896,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmacia La Paz (Pérez Carreño)",
+      "chain": "Independiente",
+      "address": "Av. La Paz, frente a la emergencia Hospital Pérez Carreño, La Yaguara, Caracas",
+      "phone": "+58212****987",
+      "lat": 10.472,
+      "lng": -66.952,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Droguería Hospitalaria DHL",
+      "chain": "Distribuidor",
+      "address": "Zona Industrial La Trinidad, Calle Los Mangos, Edif. DHL Medical, Caracas",
+      "phone": "+58412****654",
+      "lat": 10.430,
+      "lng": -66.868,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmacia Pro Salud (La Vega)",
+      "chain": "Pro Salud",
+      "address": "Av. Principal de La Vega, frente al CDI La Vega, Caracas",
+      "phone": "+58412****210",
+      "lat": 10.465,
+      "lng": -66.942,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmahorro Chuao",
+      "chain": "Farmahorro",
+      "address": "C.C. Paseo Chuao, Av. Principal de Chuao, Nivel PB, Caracas",
+      "phone": "+58212****543",
+      "lat": 10.473,
+      "lng": -66.857,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
+    {
+      "name": "Farmacia El Valle (24 horas)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal de El Valle, C.C. El Valle II, Caracas (24 horas)",
+      "phone": "+58212****321",
+      "lat": 10.471,
+      "lng": -66.922,
+      "is_verified": true,
+      "last_verified_at": "2026-07-03"
+    },
 ];
 
 export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));
