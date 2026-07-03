@@ -78,15 +78,15 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   };
 
   const handleSaveTemplate = async () => {
-    const templateName = prompt('Enter a name for this template:');
+    const templateName = prompt('Nombre para la plantilla:');
     if (templateName && selectedItems.length > 0) {
       setIsSaving(true);
       try {
         await addMedicineToTemplate({ templateName, items: selectedItems });
-        alert(`Template "${templateName}" guardado!`); // Placeholder for toast
+        alert(`Plantilla "${templateName}" guardada correctamente`);
       } catch (error) {
-        console.error('Failed to save template', error);
-        alert('Error al guardar la plantilla.'); // Placeholder for toast
+        console.error('Error al guardar plantilla', error);
+        alert('Error al guardar la plantilla. Intenta de nuevo.');
       } finally {
         setIsSaving(false);
       }
@@ -144,7 +144,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
                 className="flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border bg-white text-slate-600 border-slate-300 hover:bg-slate-50 disabled:opacity-50"
             >
                 <PlusCircle size={14} />
-                {isSaving ? 'Saving...' : 'Save as Template'}
+                {isSaving ? 'Guardando...' : 'Guardar como Plantilla'}
             </button>
         </div>
       )}

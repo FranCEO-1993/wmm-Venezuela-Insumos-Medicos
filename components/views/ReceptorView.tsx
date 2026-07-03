@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X } from 'lucide-react';
+import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
@@ -95,6 +95,57 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
     showToast('Formulario rellenado desde tu última solicitud');
   };
 
+  /** One-tap SOS for critical items — creates a mission instantly with minimal info. */
+  const QUICK_SOS_ITEMS = [
+    { name: 'Adrenalina 1mg/ml', items: ['5 x Adrenalina 1mg/ml'], category: 'medica' as CategoryId, urgency: true },
+    { name: 'Atropina 1mg', items: ['5 x Atropina 1mg'], category: 'medica' as CategoryId, urgency: true },
+    { name: 'Solución Fisiológica 500ml', items: ['3 x Solución Fisiológica 0.9% 500ml'], category: 'medica' as CategoryId, urgency: false },
+  ];
+
+  const handleQuickSos = async (sos: typeof QUICK_SOS_ITEMS[number]) => {
+    if (submitting) return;
+
+    // If user hasn't entered phone yet, prompt once
+    let phone = formData.phone || savedPhone || '';
+    let hospital = formData.hospital || '';
+    if (!phone) {
+      const input = prompt('Número de WhatsApp para contacto:');
+      if (!input) { showToast('Necesitamos tu WhatsApp para procesar el SOS.', 'error'); return; }
+      phone = input;
+      setSavedPhone(phone);
+    }
+    if (!hospital) {
+      const input = prompt('Nombre del hospital o centro:');
+      if (!input) { showToast('Indica el hospital para enviar el SOS.', 'error'); return; }
+      hospital = input;
+    }
+
+    setSubmitting(true);
+    const coords = geo ?? getRandomCaracasCoords();
+    const newId = 'm' + Date.now();
+    try {
+      await updateMission(newId, {
+        id: newId,
+        category: sos.category,
+        items: sos.items,
+        status: 'pending_verification',
+        extremeUrgency: sos.urgency,
+        priority: sos.urgency ? 'high' : 'medium',
+        hospital,
+        address: formData.address || hospital,
+        contactName: formData.contactName || 'Urgente',
+        phone,
+        cost: null, angelName: null,
+        lat: coords.lat, lng: coords.lng,
+        logs: [{ time: getTimestamp(), msg: `SOS Rápido: ${sos.name}` }],
+      }, `SOS Rápido: ${sos.name}`);
+      showToast(`Solicitud urgente enviada: ${sos.name}`, 'success');
+      setTab('my_requests');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const captureLocation = () => {
     if (!('geolocation' in navigator)) return showToast('GPS no disponible en este equipo', 'error');
     setLocating(true);
@@ -177,6 +228,44 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
               <div className="space-y-3 animate-in fade-in">
                 <h2 className="text-lg font-bold mb-2 text-center text-slate-900">¿Qué tipo de emergencia tienes?</h2>
                 <InlineHelp>Elige la categoría que mejor describa lo que necesitas.</InlineHelp>
+
+                {/* One-tap SOS for critical items */}
+                <div className="bg-red-50 border border-red-200 p-4 rounded-2xl">
+                  <h3 className="text-xs font-bold text-red-600 uppercase tracking-wider flex items-center gap-1.5 mb-3">
+                    <Zap size={14} /> SOS Urgente — 1 Toque
+                  </h3>
+                  <div className="grid grid-cols-1 gap-2">
+                    {QUICK_SOS_ITEMS.map((sos) => (
+                      <button
+                        key={sos.name}
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => handleQuickSos(sos)}
+                        className="text-left bg-white border border-red-200 text-red-700 font-bold p-3.5 rounded-xl hover:bg-red-600 hover:text-white hover:border-red-600 transition-all flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed group"
+                      >
+                        <span className={`${sos.urgency ? 'bg-red-100 group-hover:bg-red-500' : 'bg-amber-50 group-hover:bg-amber-500'} p-2 rounded-lg transition-colors`}>
+                          <Siren size={18} className={sos.urgency ? 'text-red-600 group-hover:text-white' : 'text-amber-600 group-hover:text-white'} />
+                        </span>
+                        <span className="flex-1">
+                          <span className="block text-sm font-black">{sos.name}</span>
+                          <span className={`text-xs ${sos.urgency ? 'text-red-500 group-hover:text-red-200' : 'text-amber-600'}`}>
+                            {sos.urgency ? '⚠ Prioridad absoluta' : 'Prioridad normal'}
+                          </span>
+                        </span>
+                        <span className="text-xs bg-slate-100 group-hover:bg-red-700 px-2 py-1 rounded font-mono transition-colors">
+                          Enviar
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative flex items-center gap-3 py-2">
+                  <div className="flex-1 h-px bg-slate-200" />
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">O crea un pedido completo</span>
+                  <div className="flex-1 h-px bg-slate-200" />
+                </div>
+
                 {Object.values(CATEGORIES).map(c => (
                   <button
                     key={c.id}

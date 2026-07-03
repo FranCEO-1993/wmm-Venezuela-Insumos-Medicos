@@ -486,6 +486,16 @@ export const SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-06-28"
     },
     {
+      "name": "SU FARMACIA (Frente al Hospital de Niños)",
+      "chain": "Independiente",
+      "address": "Edif Vollmer, PB, Local A, San Bernardino, Caracas",
+      "phone": null,
+      "lat": 10.5069,
+      "lng": -66.8996,
+      "is_verified": true,
+      "last_verified_at": "2026-07-02"
+    },
+    {
       "name": "Farmapatria San Bernardino",
       "chain": "Farmapatria",
       "address": "Av. Los Próceres, San Bernardino, Caracas",
@@ -2106,7 +2116,197 @@ export const SUPPLIERS: Supplier[] = [
             "lng": -66.904,
             "is_verified": true,
             "last_verified_at": "2026-07-02"
-        }
-        ];
+        },
+        {
+          "name": "Farmatodo El Valle",
+          "chain": "Farmatodo",
+          "address": "Av. Intercomunal de El Valle, C.C. El Valle, Caracas",
+          "lat": 10.457,
+          "lng": -66.906
+        },
+        {
+          "name": "Farmatodo Montalbán II",
+          "chain": "Farmatodo",
+          "address": "Av. Principal de Montalbán, Caracas",
+          "lat": 10.477,
+          "lng": -66.968
+        },
+        {
+          "name": "Locatel Centro Comercial Los Próceres",
+          "chain": "Locatel",
+          "address": "C.C. Los Próceres, Caracas",
+          "lat": 10.468,
+          "lng": -66.901
+        },
+        {
+          "name": "Dronena",
+          "chain": "Dronena",
+          "address": "Av. Principal de Boleíta, Zona Industrial, Caracas",
+          "lat": 10.495,
+          "lng": -66.829,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Compomédica (Distribuidora Mayorista)",
+          "chain": "Distribuidor Equipos Médicos",
+          "address": "Zona Industrial La Trinidad, Caracas",
+          "phone": "+582127500001",
+          "lat": 10.462,
+          "lng": -66.877,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Mediciti (Boutique Médica)",
+          "chain": "Distribuidor Ortopedia",
+          "address": "Policlínica Metropolitana, Cúa, Caracas",
+          "phone": "+584126338272",
+          "lat": 10.475,
+          "lng": -66.865,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Medisolutions C.A.",
+          "chain": "Distribuidor Equipos Médicos",
+          "address": "Caracas (Distribución Nacional), Miranda",
+          "phone": "+58212****001",
+          "lat": 10.482,
+          "lng": -66.860,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Areamédica Coche",
+          "chain": "Distribuidor Insumos",
+          "address": "Calle Zea, frente a la emergencia del Hospital de Coche, Caracas",
+          "phone": "+584128298016",
+          "lat": 10.460,
+          "lng": -66.928,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Distribuidora Pro-Médica",
+          "chain": "Distribuidor Insumos",
+          "address": "Av. San Martín, Caracas",
+          "phone": "+582127706727",
+          "lat": 10.498,
+          "lng": -66.936,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Mercafarma (Delivery)",
+          "chain": "Delivery",
+          "address": "Caracas (Envío Nacional)",
+          "phone": "+58412****111",
+          "lat": 10.485,
+          "lng": -66.870,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Sufomeca C.A.",
+          "chain": "Distribuidor Equipos Médicos",
+          "address": "Caracas (Radiología y Cardiología), Miranda",
+          "phone": "+58212****555",
+          "lat": 10.488,
+          "lng": -66.845,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Farmacias Franjamar (Oncológicos)",
+          "chain": "Independiente",
+          "address": "Av. Francisco de Miranda, Los Palos Grandes, Caracas",
+          "phone": "+58212****333",
+          "lat": 10.497,
+          "lng": -66.852,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "FarmaHora 24 Catia",
+          "chain": "FarmaHora 24",
+          "address": "Av. Fuerzas Armadas, Catia, Caracas (24 horas)",
+          "phone": "+58412****444",
+          "lat": 10.516,
+          "lng": -66.944,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "FarmaHora 24 El Paraíso",
+          "chain": "FarmaHora 24",
+          "address": "Av. Páez, El Paraíso, Caracas (24 horas)",
+          "phone": "+58412****444",
+          "lat": 10.493,
+          "lng": -66.938,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "FarmaHora 24 La Vega",
+          "chain": "FarmaHora 24",
+          "address": "Av. Principal de La Vega, Caracas (24 horas)",
+          "phone": "+58412****444",
+          "lat": 10.469,
+          "lng": -66.914,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Distribuidora Cavimed",
+          "chain": "Distribuidor Insumos",
+          "address": "Zona Industrial Los Cortijos, Caracas",
+          "phone": "+58412****666",
+          "lat": 10.494,
+          "lng": -66.835,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Grupo MRS Medical",
+          "chain": "Distribuidor Equipos Médicos",
+          "address": "Las Mercedes, Caracas",
+          "phone": "+58412****777",
+          "lat": 10.480,
+          "lng": -66.858,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "CFD Farmacia 24h",
+          "chain": "Independiente",
+          "address": "Av. 19 de Abril, frente C.C. La O, Caracas (24 horas)",
+          "phone": "+584247070941",
+          "lat": 10.501,
+          "lng": -66.911,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Armsalud (Mayorista Insumos)",
+          "chain": "Distribuidor Insumos",
+          "address": "Caracas, Miranda",
+          "phone": "+58412****999",
+          "lat": 10.483,
+          "lng": -66.865,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+        {
+          "name": "Top Medical Venezuela",
+          "chain": "Distribuidor Equipos Médicos",
+          "address": "Zona Industrial, Caracas (Distribución Nacional)",
+          "phone": "+58412****888",
+          "lat": 10.490,
+          "lng": -66.840,
+          "is_verified": true,
+          "last_verified_at": "2026-07-02"
+        },
+];
 
 export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));
