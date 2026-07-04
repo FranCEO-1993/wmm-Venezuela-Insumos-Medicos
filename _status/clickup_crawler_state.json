@@ -1,15 +1,11 @@
 {
-  "processed_lists": [
-    "901704802638",
-    "901704474017",
-    "901704890478",
-    "901704874129",
-    "901704570352",
-    "901713085187",
-    "901705194417",
-    "901705622245",
-    "901704570352"
+  "processed_list_ids": [
+    "901711435385",
+    "901712132712"
   ],
-  "last_crawl": "2026-07-02T22:45:00Z",
-  "current_space": "90171160048"
+  "last_crawl": "2026-07-03T08:17:00.710655+00:00",
+  "api_token_valid": false,
+  "api_token_message": "Token failed validation. This run used cached data.",
+  "crawl_mode": "cached_run_complete",
+  "total_tasks_processed": 27
 }

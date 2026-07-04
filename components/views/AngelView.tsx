@@ -34,23 +34,24 @@ const tabClass = (active: boolean) =>
  */
 function useSupplierDistances(location: Coords | null): Supplier[] {
   const prevLocationRef = useRef<Coords | null>(null);
+  const cachedSuppliersRef = useRef<Supplier[] | null>(null);
+  const lastLocationHashRef = useRef<string>('');
   
   return useMemo(() => {
     if (!location) return SORTED_SUPPLIERS_ALPHA;
     
+    // Create a hash of the location to detect significant changes
+    const locationHash = `${location.lat.toFixed(4)},${location.lng.toFixed(4)}`;
+    
     // Only recalculate if location changed significantly (> ~100m)
     const prev = prevLocationRef.current;
-    if (prev) {
-      const dist = calculateDistance(prev.lat, prev.lng, location.lat, location.lng);
-      if (dist < 0.1) { // Less than 100m - use cached result
-        return SORTED_SUPPLIERS_ALPHA.map(s => ({
-          ...s,
-          distance: calculateDistance(prev.lat, prev.lng, s.lat, s.lng)
-        })).sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
-      }
+    if (prev && locationHash === lastLocationHashRef.current) {
+      // Use cached result
+      if (cachedSuppliersRef.current) return cachedSuppliersRef.current;
     }
     
     prevLocationRef.current = location;
+    lastLocationHashRef.current = locationHash;
     
     // Calculate distances once and return enriched suppliers
     const withDistances = SUPPLIERS.map(s => ({
@@ -58,7 +59,12 @@ function useSupplierDistances(location: Coords | null): Supplier[] {
       distance: calculateDistance(location.lat, location.lng, s.lat, s.lng)
     }));
     
-    return withDistances.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+    const sorted = withDistances.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+    
+    // Cache the result
+    cachedSuppliersRef.current = sorted;
+    
+    return sorted;
   }, [location]);
 }
 
@@ -177,6 +183,9 @@ export default function AngelView({ missions, updateMission, showToast, loading 
   // Suppliers sorted by proximity (optimized: uses dedicated hook to prevent recalculation)
   const sortedSuppliers = useSupplierDistances(location);
 
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
+
   // Memoized: suppliers-with-phone sorted by nearest to angel location
   const suppliersWithPhoneNearest3 = useMemo(() => {
     if (!location) return [];
@@ -204,6 +213,16 @@ export default function AngelView({ missions, updateMission, showToast, loading 
       setLoadingAction(null);
     }
   };
+  
+  // Combobox options filtered by debounced search term
+  const filteredSuppliers = useMemo(() => {
+    if (!debouncedSearchTerm) {
+      return sortedSuppliers.map(s => ({ value: s.name, label: s.name }));
+    }
+    return sortedSuppliers
+      .filter(s => s.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase()))
+      .map(s => ({ value: s.name, label: s.name }));
+  }, [sortedSuppliers, debouncedSearchTerm]);
 
   const handleCompleteMission = async (id: string) => {
     if (loadingAction) return;
@@ -308,13 +327,7 @@ export default function AngelView({ missions, updateMission, showToast, loading 
                     <ul className="text-sm text-slate-700 space-y-2">{activeMission.items.map((it, i) => (<li key={i} className="flex gap-2"><input type="checkbox" className="mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-500"/><span>{it}</span></li>))}</ul>
                 </div>
                 <div className="space-y-5">
-                    <SupplierNearby
-                      location={location}
-                      onSelect={setSelectedSupplier}
-                      destinationCoords={activeMission.lat != null && activeMission.lng != null ? { lat: activeMission.lat, lng: activeMission.lng } : null}
-                    />
-                    {location && activeMission.items.length > 0 && !selectedSupplier && (
-                      <div className="mt-3 p-4 bg-teal-50 border border-teal-200 rounded-xl animate-in fade-in">
+                    <div className="mt-3 p-4 bg-teal-50 border border-teal-200 rounded-xl animate-in fade-in">
                         <p className="text-xs text-teal-700 font-bold uppercase tracking-wider mb-2 flex items-center gap-1">
                           <MessageSquareText size={12} /> Cotización Rápida (WhatsApp)
                         </p>
@@ -336,16 +349,22 @@ export default function AngelView({ missions, updateMission, showToast, loading 
                         </div>
                         <p className="text-[10px] text-teal-600 mt-2 text-center">Contacta las farmacias más cercanas para cotizar antes de moverte.</p>
                       </div>
-                    )}
+                    <SupplierNearby
+                      location={location}
+                      onSelect={setSelectedSupplier}
+                      destinationCoords={activeMission.lat != null && activeMission.lng != null ? { lat: activeMission.lat, lng: activeMission.lng } : null}
+                    />
                     <div>
                         <label className="text-xs font-bold text-slate-500 uppercase">1. Farmacia donde Compras <Tooltip text="Elige la farmacia donde harás la compra. Si no aparece, escribe 'Otra' y menciónala en las notas." style="help"/></label>
                         <Combobox
-                            options={sortedSuppliers.map(s => ({ value: s.name, label: s.name }))}
+                            options={filteredSuppliers}
                             value={selectedSupplier}
                             onChange={setSelectedSupplier}
                             placeholder="Selecciona una farmacia..."
                             searchPlaceholder="Buscar farmacia..."
                             emptyText="No se encontró la farmacia."
+                            searchTerm={searchTerm}
+                            onSearchTermChange={setSearchTerm}
                         />
                         {selectedSupplier && (() => {
                           const supplier = SUPPLIERS.find(s => s.name === selectedSupplier);

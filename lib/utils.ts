@@ -64,7 +64,6 @@ export const mapsDirectionsUrl = (lat: number, lng: number): string =>
 // --- PROVEEDOR MÁS CERCANO ---
 import type { Supplier } from './types';
 
-
 /** Returns the nearest point from a list to (lat,lng), with distance in km. */
 export function findNearest<T extends Supplier>(lat: number, lng: number, points: T[]): { point: T; distanceKm: number } | null {
   if (!points.length || !lat || !lng) return null;
@@ -128,5 +127,304 @@ import { twMerge } from "tailwind-merge"
  
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
+}
+
+/**
+ * Supplier Search Index — O(1) lookups by chain, specialization, and verified status
+ * Built once at module load, used for fast filtering in AngelView and SupplierNearby
+ */
+interface SupplierIndex {
+  byChain: Map<string, Supplier[]>;
+  bySpecialization: Map<string, Supplier[]>;
+  verifiedOnly: Supplier[];
+  distributorsOnly: Supplier[];
+  pharmacyChainsOnly: Supplier[];
+  deliveryOnly: Supplier[];
+  nearHospitals: Supplier[];
+  all: Supplier[];
+}
+
+function buildSupplierIndex(suppliers: Supplier[]): SupplierIndex {
+  const byChain = new Map<string, Supplier[]>();
+  const bySpecialization = new Map<string, Supplier[]>();
+  const verifiedOnly: Supplier[] = [];
+  const distributorsOnly: Supplier[] = [];
+  const pharmacyChainsOnly: Supplier[] = [];
+  const deliveryOnly: Supplier[] = [];
+  const nearHospitals: Supplier[] = [];
+
+  // Specialization keywords for medical supply matching
+  const specializationMap: Record<string, string[]> = {
+    'oncológico': ['oncológica', 'oncologia', 'cancer', 'quimioterapia', 'razetti'],
+    'quirúrgico': ['quirurgico', 'quirúrgico', 'suturas', 'bisturí', 'material quirúrgico'],
+    'cardiología': ['cardiologia', 'cardiología', 'cardio', 'marcapasos', 'stent'],
+    'radiología': ['radiologia', 'radiología', 'rayos x', 'tomografia', 'resonancia'],
+    'pediátrico': ['pediatrico', 'pediátrico', 'niños', 'pediatria', 'j.m. rios'],
+    'emergencia': ['emergencia', 'urgencias', 'trauma', 'adrenalina', 'atropina'],
+    'hospitalaria': ['hospital', 'clínica', 'clinica', 'hospitalaria', 'interno'],
+    '24h': ['24 horas', '24h', '24/7', 'farmahora'],
+  };
+
+  for (const s of suppliers) {
+    // By chain
+    const chain = s.chain || 'Independiente';
+    if (!byChain.has(chain)) byChain.set(chain, []);
+    byChain.get(chain)!.push(s);
+
+    // Verified only
+    if (s.is_verified) verifiedOnly.push(s);
+
+    // Distributors
+    if (chain.toLowerCase().includes('distribuidor') || chain.toLowerCase().includes('mayorista')) {
+      distributorsOnly.push(s);
+    }
+
+    // Delivery services
+    if (chain.toLowerCase().includes('delivery') || chain.toLowerCase().includes('envio') || chain.toLowerCase().includes('express')) {
+      deliveryOnly.push(s);
+    }
+
+    // Pharmacy chains (not distributors, not delivery)
+    if (!chain.toLowerCase().includes('distribuidor') && 
+        !chain.toLowerCase().includes('mayorista') &&
+        !chain.toLowerCase().includes('delivery') &&
+        !chain.toLowerCase().includes('envio') &&
+        !chain.toLowerCase().includes('express')) {
+      pharmacyChainsOnly.push(s);
+    }
+
+    // Near hospitals (address contains hospital keywords)
+    const addr = (s.address || '').toLowerCase();
+    if (addr.includes('hospital') || addr.includes('emergencia') || addr.includes('clínica') || addr.includes('clinica')) {
+      nearHospitals.push(s);
+    }
+
+    // Specializations based on chain/address/name
+    const searchText = `${s.name} ${s.chain || ''} ${addr}`.toLowerCase();
+    for (const [spec, keywords] of Object.entries(specializationMap)) {
+      if (keywords.some(k => searchText.includes(k))) {
+        if (!bySpecialization.has(spec)) bySpecialization.set(spec, []);
+        bySpecialization.get(spec)!.push(s);
+      }
+    }
+  }
+
+  return {
+    byChain,
+    bySpecialization,
+    verifiedOnly,
+    distributorsOnly,
+    pharmacyChainsOnly,
+    deliveryOnly,
+    nearHospitals,
+    all: suppliers,
+  };
+}
+
+// Lazy initialization - built on first import
+let supplierIndex: SupplierIndex | null = null;
+let supplierIndexVersion = 0;
+
+// Simple hash to detect supplier list changes
+function hashSuppliers(suppliers: Supplier[]): string {
+  return `${suppliers.length}-${suppliers.map(s => `${s.name}:${s.lat}:${s.lng}`).join('|')}`;
+}
+
+let lastSupplierHash = '';
+
+export function getSupplierIndex(suppliers: Supplier[] = []): SupplierIndex {
+  const currentHash = hashSuppliers(suppliers);
+  
+  // Rebuild index if suppliers changed or index not initialized
+  if (!supplierIndex || currentHash !== lastSupplierHash) {
+    if (suppliers.length > 0) {
+      supplierIndex = buildSupplierIndex(suppliers);
+      lastSupplierHash = currentHash;
+      supplierIndexVersion++;
+    }
+  }
+  return supplierIndex!;
+}
+
+export function initializeSupplierIndex(suppliers: Supplier[]): SupplierIndex {
+  supplierIndex = buildSupplierIndex(suppliers);
+  lastSupplierHash = hashSuppliers(suppliers);
+  supplierIndexVersion++;
+  return supplierIndex;
+}
+
+export function getSupplierIndexVersion(): number {
+  return supplierIndexVersion;
+}
+
+// Re-export types
+export type { SupplierIndex };
+
+/**
+ * Smart Supplier Matching — ranks suppliers by distance AND likelihood of having mission items
+ * Used when Angel claims a mission to show the best suppliers for that specific mission
+ */
+export interface SupplierMatchScore {
+  supplier: Supplier;
+  distanceKm: number;
+  matchScore: number; // 0-100, higher = more likely to have the items
+  matchedSpecializations: string[];
+  reasons: string[];
+}
+
+/**
+ * Extract medical keywords from mission items to determine what specializations are needed
+ */
+function extractMedicalKeywords(items: string[]): string[] {
+  const keywords: string[] = [];
+  const text = items.join(' ').toLowerCase();
+  
+  // Map common medical items to specializations
+  const itemToSpec: Record<string, string[]> = {
+    'oncológico': ['oncológic', 'oncologia', 'cancer', 'quimioterapia', 'razetti', 'cisplatino', 'doxorubicina', 'paclitaxel', 'gemcitabina', '5-fu', 'metotrexato'],
+    'quirúrgico': ['sutura', 'bisturí', 'bisturi', 'gasas', 'guantes quirúrgicos', 'campo quirúrgico', 'material quirúrgico', 'clips', 'graadora'],
+    'cardiología': ['marcapasos', 'stent', 'cateter', 'cardio', 'heparina', 'enalapril', 'captopril', 'furosemida', 'digoxina', 'amiodarona'],
+    'radiología': ['contraste', 'yodado', 'gadolinio', 'rayos x', 'tomografia', 'resonancia', 'ecografia', 'placas'],
+    'pediátrico': ['pediatrico', 'pediátrico', 'niños', 'pediatria', 'j.m. rios', 'jarabe', 'gotas', 'dosis pediatrica'],
+    'emergencia': ['adrenalina', 'atropina', 'amiodarona', 'lidocaina', 'dopamina', 'norepinefrina', 'suero', 'fisiologica', 'ringer', 'lactato', 'trombolitico', 'estreptoquinasa'],
+    'hospitalaria': ['hospital', 'clínica', 'clinica', 'interno', 'quirófano', 'uci', 'terapia intensiva'],
+    'antibióticos': ['antibiotico', 'amoxicilina', 'ceftriaxona', 'cefotaxima', 'meropenem', 'vancomicina', 'piperacilina', 'tazobactam', 'azitromicina', 'ciprofloxacino'],
+    'analgesia': ['morfina', 'fentanilo', 'ketorolaco', 'paracetamol', 'ibuprofeno', 'diclofenaco', 'tramadol', 'nalbufina'],
+    'anestesia': ['propofol', 'sevoflurano', 'isoflurano', 'tioental', 'ketamina', 'midazolam', 'vecuronio', 'rocuronio', 'succinilcolina'],
+    'insulina': ['insulina', 'glargina', 'aspart', 'lispro', 'NPH', 'regular', 'diabetes', 'glucosa'],
+    'anticoagulantes': ['warfarina', 'enoxaparina', 'heparina', 'rivaroxaban', 'apixaban', 'dabigatran', 'acenocumarol'],
+    'inmunosupresores': ['tacrolimus', 'ciclosporina', 'micofenolato', 'sirolimus', 'prednisona', 'metilprednisolona'],
+  };
+
+  for (const [spec, terms] of Object.entries(itemToSpec)) {
+    if (terms.some(term => text.includes(term))) {
+      keywords.push(spec);
+    }
+  }
+
+  return keywords;
+}
+
+/**
+ * Calculate match score between supplier and mission items
+ * Returns 0-100 score based on specialization overlap and other factors
+ */
+function calculateSupplierMatchScore(supplier: Supplier, missionItems: string[], missionLat?: number, missionLng?: number): SupplierMatchScore {
+  const keywords = extractMedicalKeywords(missionItems);
+  const addr = (supplier.address || '').toLowerCase();
+  const name = supplier.name.toLowerCase();
+  const chain = (supplier.chain || '').toLowerCase();
+  const searchText = `${name} ${chain} ${addr}`.toLowerCase();
+  
+  let matchScore = 0;
+  const matchedSpecializations: string[] = [];
+  const reasons: string[] = [];
+
+  // Check specialization match
+  for (const kw of keywords) {
+    const specMap: Record<string, string[]> = {
+      'oncológico': ['oncológica', 'oncologia', 'cancer', 'quimioterapia', 'razetti', 'oncológic'],
+      'quirúrgico': ['quirurgico', 'quirúrgico', 'suturas', 'bisturí', 'material quirúrgico', 'quirurgica'],
+      'cardiología': ['cardiologia', 'cardiología', 'cardio', 'marcapasos', 'stent', 'cardiovascular'],
+      'radiología': ['radiologia', 'radiología', 'rayos x', 'tomografia', 'resonancia', 'imagenes'],
+      'pediátrico': ['pediatrico', 'pediátrico', 'niños', 'pediatria', 'j.m. rios', 'infantil'],
+      'emergencia': ['emergencia', 'urgencias', 'trauma', 'adrenalina', 'atropina', '24 horas', '24h'],
+      'hospitalaria': ['hospital', 'clínica', 'clinica', 'hospitalaria', 'interno', 'quirófano'],
+      'antibióticos': ['antibiotico', 'farmacia', 'farmacia'],
+      'analgesia': ['farmacia', 'farmacia'],
+      'anestesia': ['hospital', 'clínica', 'quirófano'],
+      'insulina': ['farmacia', 'farmacia', 'diabetes'],
+      'anticoagulantes': ['farmacia', 'farmacia'],
+      'inmunosupresores': ['hospital', 'especialidad', 'farmacia'],
+    };
+
+    const specKeywords = specMap[kw] || [];
+    if (specKeywords.some(k => searchText.includes(k))) {
+      matchScore += 15;
+      matchedSpecializations.push(kw);
+      reasons.push(`Especialización en ${kw}`);
+    }
+  }
+
+  // Bonus for being near hospitals
+  if (addr.includes('hospital') || addr.includes('emergencia') || addr.includes('clínica') || addr.includes('clinica')) {
+    matchScore += 10;
+    reasons.push('Ubicado en hospital/clínica');
+  }
+
+  // Bonus for verified suppliers
+  if (supplier.is_verified) {
+    matchScore += 10;
+    reasons.push('Verificado recientemente');
+  }
+
+  // Bonus for 24h pharmacies for emergency items
+  if (keywords.includes('emergencia') && (searchText.includes('24 hora') || searchText.includes('24h') || searchText.includes('farmahora'))) {
+    matchScore += 15;
+    reasons.push('Farmacia 24h para emergencias');
+  }
+
+  // Bonus for distributors for specialized items
+  if (chain.includes('distribuidor') || chain.includes('mayorista')) {
+    if (keywords.some(k => ['oncológico', 'cardiología', 'radiología', 'quirúrgico', 'anestesia', 'inmunosupresores'].includes(k))) {
+      matchScore += 10;
+      reasons.push('Distribuidor mayorista para insumos especializados');
+    }
+  }
+
+  // Bonus for major chains (Farmatodo, Locatel, Farmahorro, SAAS) - reliability
+  const majorChains = ['farmatodo', 'locatel', 'farmahorro', 'saas', 'farmapatria'];
+  if (majorChains.some(c => chain.includes(c))) {
+    matchScore += 5;
+    reasons.push('Cadena mayor con stock confiable');
+  }
+
+  // Cap score at 100
+  matchScore = Math.min(100, matchScore);
+
+  // Calculate distance if mission coordinates provided
+  let distanceKm = 0;
+  if (missionLat != null && missionLng != null && supplier.lat && supplier.lng) {
+    distanceKm = calculateDistance(missionLat, missionLng, supplier.lat, supplier.lng);
+  } else if (supplier.lat && supplier.lng) {
+    // Default to distance from Plaza Venezuela
+    distanceKm = calculateDistance(10.4979, -66.8532, supplier.lat, supplier.lng);
+  }
+
+  return {
+    supplier,
+    distanceKm,
+    matchScore,
+    matchedSpecializations,
+    reasons,
+  };
+}
+
+/**
+ * Get smart-ranked suppliers for a mission
+ * Combines distance and match score for optimal supplier selection
+ */
+export function getSmartSupplierMatches(
+  missionItems: string[],
+  angelLat: number,
+  angelLng: number,
+  missionLat?: number,
+  missionLng?: number,
+  suppliers: Supplier[] = [],
+  limit: number = 10
+): SupplierMatchScore[] {
+  if (!suppliers.length) return [];
+
+  const scored = suppliers.map(s => calculateSupplierMatchScore(s, missionItems, missionLat, missionLng));
+  
+  // Sort by composite score: 70% match score + 30% inverse distance (closer = better)
+  // Normalize distance to 0-100 scale (0km = 100, 20km+ = 0)
+  return scored
+    .map(s => ({
+      ...s,
+      compositeScore: s.matchScore * 0.7 + Math.max(0, 100 - s.distanceKm * 5) * 0.3,
+    }))
+    .sort((a, b) => b.compositeScore - a.compositeScore)
+    .slice(0, limit);
 }
 
