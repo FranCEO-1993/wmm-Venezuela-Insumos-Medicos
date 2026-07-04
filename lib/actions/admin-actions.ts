@@ -21,3 +21,22 @@ export async function updateUserVerificationStatus(profileId: string, status: ve
 
   return { success: true, data };
 }
+
+export async function batchUpdateMissionStatus(missionIds: string[], status: string) {
+  const { data, error } = await supabaseAdmin
+    .from('missions')
+    .update({ status })
+    .in('id', missionIds)
+    .select();
+
+  if (error) {
+    console.error('Error batch updating mission status:', error);
+    return { success: false, error: error.message };
+  }
+
+  // Revalidate the main page and admin page
+  revalidatePath('/');
+  revalidatePath('/admin');
+
+  return { success: true, data };
+}

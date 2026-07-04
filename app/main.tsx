@@ -4,7 +4,6 @@ import { LogOut, Activity } from 'lucide-react';
 import AngelView from '@/components/views/AngelView';
 import ReceptorView from '@/components/views/ReceptorView';
 import Toast from '@/components/ui/Toast';
-import { useMissions } from '@/hooks/useMissions';
 import type { Role, ToastState, ToastType } from '@/lib/types';
 import { supabase } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
@@ -15,7 +14,6 @@ interface MainAppProps {
 
 export default function MainApp({ initialRole }: MainAppProps) {
   const [toast, setToast] = useState<ToastState | null>(null);
-  const { missions, updateMission, loading } = useMissions();
   const router = useRouter();
 
   const showToast = (message: string, type: ToastType = 'success') => {
@@ -46,8 +44,8 @@ export default function MainApp({ initialRole }: MainAppProps) {
         </header>
 
         <div className="flex-1 overflow-y-auto scrollbar-hide bg-slate-50 relative">
-          {initialRole === 'angel' && <AngelView missions={missions} updateMission={updateMission} showToast={showToast} loading={loading} />}
-          {initialRole === 'receptor' && <ReceptorView missions={missions} updateMission={updateMission} showToast={showToast} loading={loading} />}
+          {initialRole === 'angel' && <AngelView showToast={showToast} />}
+          {initialRole === 'receptor' && <ReceptorView showToast={showToast} />}
         </div>
       </div>
     </div>

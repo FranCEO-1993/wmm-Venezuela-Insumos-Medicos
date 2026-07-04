@@ -32,7 +32,9 @@ const inputClass =
   'w-full bg-white border border-slate-300 rounded-xl p-3 text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors';
 const labelClass = 'text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center';
 
-export default function ReceptorView({ missions, updateMission, showToast }: ViewProps) {
+import { useMissions } from '@/hooks/useMissions';
+
+export default function ReceptorView({ showToast }: ViewProps) {
   const [tab, setTab] = useState<'new' | 'my_requests'>('new');
   const [step, setStep] = useState(1);
   const [cat, setCat] = useState<CategoryId | null>(null);
@@ -46,10 +48,9 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
   // UX improvements for "Mis Alertas" tab
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('todas');
-
-  // Remember the receptor's phone so "Mis Alertas" survives reloads (no login).
-  // usePersistedString handles both read and write to localStorage.
+  
   const trackedPhone = formData.phone || savedPhone;
+  const { missions, updateMission, loading } = useMissions(trackedPhone ? { phone: trackedPhone } : undefined);
   const myMissionsBase = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
 
   const myMissions = useMemo(() => {

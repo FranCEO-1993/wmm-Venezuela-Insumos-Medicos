@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { RealtimePostgresChangesPayload, RealtimePostgresChangesFilter } from '@supabase/supabase-js';
 import { getSupabaseBrowser, isSupabaseConfigured } from '@/lib/supabase';
 import { INITIAL_MISSIONS } from '@/lib/constants';
 import { getTimestamp, getISOTimestamp } from '@/lib/utils';
@@ -13,7 +14,7 @@ const TABLE = 'missions';
  *   writes updates through to Postgres.
  * - Otherwise: runs fully in-memory, seeded with INITIAL_MISSIONS (demo mode).
  */
-export function useMissions() {
+export function useMissions(criteria?: { phone: string }) {
   const [missions, setMissions] = useState<Mission[]>(INITIAL_MISSIONS);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const missionsRef = useRef<Mission[]>(missions);
@@ -24,6 +25,8 @@ export function useMissions() {
   // whole upsert). Null = unknown → send everything (original behavior).
   const liveColumnsRef = useRef<Set<string> | null>(null);
 
+  const phone = criteria?.phone;
+
   // Initial load + realtime subscription (Supabase mode only).
   useEffect(() => {
     const supabase = getSupabaseBrowser();
@@ -32,10 +35,17 @@ export function useMissions() {
     let cancelled = false;
 
     const load = async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from(TABLE)
         .select('*')
         .order('created_at', { ascending: false });
+      
+      if (phone) {
+        query = query.eq('phone', phone);
+      }
+
+      const { data, error } = await query;
+
       if (!cancelled && !error && data) {
         if (data.length > 0) liveColumnsRef.current = new Set(Object.keys(data[0]));
         setMissions(data as Mission[]);
@@ -44,12 +54,17 @@ export function useMissions() {
     };
     load();
 
+    const channelName = phone ? `missions-changes-${phone}` : 'missions-changes';
+    const channelFilter: RealtimePostgresChangesFilter<'*'> = phone 
+      ? { event: '*', schema: 'public', table: TABLE, filter: `phone=eq.${phone}` } 
+      : { event: '*', schema: 'public', table: TABLE };
+
     const channel = supabase
-      .channel('missions-changes')
+      .channel(channelName)
       .on<Mission>(
         'postgres_changes',
-        { event: '*', schema: 'public', table: TABLE },
-        (payload) => {
+        channelFilter,
+        (payload: RealtimePostgresChangesPayload<Mission>) => {
           if (payload.eventType === 'INSERT') {
             setMissions((prev) => [payload.new, ...prev]);
           }
@@ -71,7 +86,7 @@ export function useMissions() {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [phone]);
 
   const updateMission = useCallback(
     (id: string, newData: Partial<Mission>, logMsg: string | null = null) => {

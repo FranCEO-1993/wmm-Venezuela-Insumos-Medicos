@@ -9,8 +9,12 @@ import MissionTimeline from '@/components/MissionTimeline';
 import { usePersistedState } from '@/hooks/usePersistedState';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import ShareMission from '@/components/ui/ShareMission';
+import { batchUpdateMissionStatus } from '@/lib/actions/admin-actions';
 
-export default function AdminView({ missions, updateMission, showToast }: ViewProps) {
+import { useMissions } from '@/hooks/useMissions';
+
+export default function AdminView({ showToast }: ViewProps) {
+  const { missions, updateMission } = useMissions();
   const [searchQuery, setSearchQuery] = usePersistedState('wmm_admin_search_query', '');
   const [statusFilter, setStatusFilter] = usePersistedState('wmm_admin_status_filter', 'todos');
   const [categoryFilter, setCategoryFilter] = usePersistedState('wmm_admin_category_filter', 'todas');
@@ -76,25 +80,30 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
   const totalActions = pendingVerification.length + pendingFunds.length;
   const [processingBatch, setProcessingBatch] = useState<string | null>(null);
 
-  const approveAllSOS = () => {
-    if (processingBatch) return;
+  const approveAllSOS = async () => {
+    if (processingBatch || pendingVerification.length === 0) return;
     setProcessingBatch('approve');
-    pendingVerification.forEach(m => {
-      updateMission(m.id, { status: 'open' }, `Verificación masiva: SOS aprobado por Admin`);
-    });
-    showToast(`${pendingVerification.length} SOS aprobados y publicados`);
-    setProcessingBatch(null);
+    const ids = pendingVerification.map(m => m.id);
+    const result = await batchUpdateMissionStatus(ids, 'open');
+    if (result.success) {
+      showToast(`${ids.length} SOS aprobados y publicados`);
+    } else {
+      showToast(`Error al aprobar SOS: ${result.error}`, 'error');
+    }
+    setProcessingBatch(null); 
   };
 
-  const rejectAllSOS = () => {
-    if (processingBatch) return;
+  const rejectAllSOS = async () => {
+    if (processingBatch || pendingVerification.length === 0) return;
     setProcessingBatch('reject');
     const ids = pendingVerification.map(m => m.id);
-    ids.forEach(id => {
-      updateMission(id, { status: 'rejected' }, `Verificación masiva: SOS rechazado por Admin`);
-    });
-    showToast(`${ids.length} SOS rechazados`, 'error');
-    setProcessingBatch(null);
+    const result = await batchUpdateMissionStatus(ids, 'rejected');
+    if (result.success) {
+      showToast(`${ids.length} SOS rechazados`, 'error');
+    } else {
+      showToast(`Error al rechazar SOS: ${result.error}`, 'error');
+    }
+    setProcessingBatch(null); 
   };
 
   /** Copy a WhatsApp-friendly summary of the current filtered missions to clipboard */
@@ -419,7 +428,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
       })()}
 
       {showActionCenter && (
-        <ActionCenter missions={missions} updateMission={updateMission} showToast={showToast} onClose={() => setShowActionCenter(false)} />
+        <ActionCenter onClose={() => setShowActionCenter(false)} showToast={showToast} />
       )}
     </div>
   );

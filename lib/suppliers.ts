@@ -351,7 +351,47 @@ export const SUPPLIERS: Supplier[] = [
           "is_verified": true,
           "last_verified_at": "2026-07-04"
           },
+          {
+            "name": "Drogueria VAAMED",
+            "chain": "VAAMED",
+            "address": "Av. Tamanaco, Edif. La Unión, Urb. El Rosal, Caracas",
+            "phone": "+582126152297",
+            "lat": 10.4947,
+            "lng": -66.8642,
+            "is_verified": false,
+            "last_verified_at": null
+          },
+          {
+            "name": "Grupo Cosfarma",
+            "chain": "Cosfarma",
+            "address": "Urb la Trinidad, Calle bolívar, Edificio YOCOROM, Piso 2, OF No2, Caracas",
+            "phone": "+582122393024",
+            "lat": 10.428,
+            "lng": -66.866,
+            "is_verified": false,
+            "last_verified_at": null
+          },
+          {
+            "name": "Drogueria del Oeste",
+            "chain": "Drogueria del Oeste",
+            "address": "Calle 2 de Montalban, Qta. Santa Ana, Caracas",
+            "phone": "+582124434175",
+            "lat": 10.478,
+            "lng": -66.965,
+            "is_verified": false,
+            "last_verified_at": null
+          },
           // TODO: Research and verify contact details and stock for these suppliers.
+          {
+            "name": "Laboratorios Farma",
+            "chain": "Laboratorios Farma",
+            "address": "Los Ruices, Caracas, Edo. Miranda. Cód. Postal 1071",
+            "phone": "+58 212-202.62.00",
+            "lat": 10.483,
+            "lng": -66.830,
+            "is_verified": false,
+            "last_verified_at": null
+          },
           {
           "name": "Droguería Nena",
           "chain": "Droguería Nena",

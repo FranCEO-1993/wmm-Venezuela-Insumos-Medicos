@@ -81,10 +81,7 @@ export interface ToastState {
 
 /** Signature shared by every role view. */
 export interface ViewProps {
-  missions: Mission[];
-  updateMission: (id: string, newData: Partial<Mission>, logMsg?: string | null) => void;
   showToast: (message: string, type?: ToastType) => void;
-  loading?: boolean;
 }
 
 export interface Supplier { 

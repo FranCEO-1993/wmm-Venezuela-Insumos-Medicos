@@ -42,6 +42,11 @@ export default async function AdminPage() {
                 <h1 className="text-4xl font-black text-slate-800 mb-2">Panel de Admin</h1>
                 <p className="text-slate-500 mb-8">Verificación de nuevos usuarios y estado del sistema.</p>
                 
+                <div className="mb-8 flex gap-2">
+                    <a href="/admin" className="px-4 py-2 text-sm font-bold text-white bg-slate-800 rounded-lg">Verificación de Usuarios</a>
+                    <a href="/admin/suppliers" className="px-4 py-2 text-sm font-bold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">Directorio de Proveedores</a>
+                </div>
+
                 <DashboardSummary />
 
 

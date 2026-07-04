@@ -6,7 +6,6 @@ import AngelView from '@/components/views/AngelView';
 import ReceptorView from '@/components/views/ReceptorView';
 import AdminView from '@/components/views/AdminView';
 import Toast from '@/components/ui/Toast';
-import { useMissions } from '@/hooks/useMissions';
 import type { Role, ToastState, ToastType } from '@/lib/types';
 
 /**
@@ -17,7 +16,6 @@ import type { Role, ToastState, ToastType } from '@/lib/types';
 export default function OpenAccessApp() {
   const [role, setRole] = useState<Role>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
-  const { missions, updateMission, loading } = useMissions();
 
   const showToast = (message: string, type: ToastType = 'success') => setToast({ message, type });
 
@@ -48,9 +46,9 @@ export default function OpenAccessApp() {
         </header>
 
         <div className="flex-1 overflow-y-auto scrollbar-hide bg-slate-50 relative">
-          {role === 'angel' && <AngelView missions={missions} updateMission={updateMission} showToast={showToast} loading={loading} />}
-          {role === 'receptor' && <ReceptorView missions={missions} updateMission={updateMission} showToast={showToast} loading={loading} />}
-          {role === 'admin' && <AdminView missions={missions} updateMission={updateMission} showToast={showToast} loading={loading} />}
+          {role === 'angel' && <AngelView showToast={showToast} />}
+          {role === 'receptor' && <ReceptorView showToast={showToast} />}
+          {role === 'admin' && <AdminView showToast={showToast} />}
         </div>
       </div>
     </div>

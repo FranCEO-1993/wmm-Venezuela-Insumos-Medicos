@@ -32,6 +32,8 @@ const tabClass = (active: boolean) =>
  * Optimized supplier distance calculation with significant-location-change threshold
  * Only recalculates when location moves more than ~100m to prevent excessive recalculation
  */
+import { useMissions } from '@/hooks/useMissions';
+
 function useSupplierDistances(location: Coords | null): Supplier[] {
   const prevLocationRef = useRef<Coords | null>(null);
   const cachedSuppliersRef = useRef<Supplier[] | null>(null);
@@ -68,7 +70,8 @@ function useSupplierDistances(location: Coords | null): Supplier[] {
   }, [location]);
 }
 
-export default function AngelView({ missions, updateMission, showToast, loading }: ViewProps) {
+export default function AngelView({ showToast }: ViewProps) {
+  const { missions, updateMission, loading } = useMissions();
   const [tab, setTab] = useState<'open' | 'my_missions'>('open');
   // Angel can only have ONE active mission at a time (prevents overcommitment)
   const activeMission = useMemo(() => missions.find(m => (['angel_assigned', 'active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);

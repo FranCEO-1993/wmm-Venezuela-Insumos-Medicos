@@ -1,15 +1,16 @@
 import { useMemo } from 'react';
 import { ShieldAlert, DollarSign, CheckCircle, XCircle, User, Copy, ClipboardCheck } from 'lucide-react';
 import type { Mission, ViewProps } from '@/lib/types';
+import { useMissions } from '@/hooks/useMissions';
 
 type ActionCenterProps = {
-  missions: Mission[];
-  updateMission: (id: string, newData: Partial<Mission>, logMsg: string | null) => void;
   showToast: (msg: string, type?: 'success' | 'error') => void;
   onClose: () => void;
 };
 
-export default function ActionCenter({ missions, updateMission, showToast, onClose }: ActionCenterProps) {
+export default function ActionCenter({ showToast, onClose }: ActionCenterProps) {
+  const { missions, updateMission } = useMissions();
+
   const pendingVerification = useMemo(() =>
     missions.filter(m => m.status === 'pending_verification'),
     [missions]
@@ -110,14 +111,15 @@ export default function ActionCenter({ missions, updateMission, showToast, onClo
                 </table>
             </div>
           </div>
-          <SupplierIntel missions={missions} />
+          <SupplierIntel />
         </div>
       </div>
     </div>
   );
 }
 
-function SupplierIntel({ missions }: { missions: ViewProps['missions'] }) {
+function SupplierIntel() {
+  const { missions } = useMissions();
   const sortedSuppliers = useMemo(() => {
     const supplierMissions = missions.filter(m => m.supplier_name);
 
@@ -130,7 +132,7 @@ function SupplierIntel({ missions }: { missions: ViewProps['missions'] }) {
       }
       acc[m.supplier_name].push(m);
       return acc;
-    }, {} as Record<string, ViewProps['missions']>);
+    }, {} as Record<string, Mission[]>);
 
     return Object.entries(missionsBySupplier).sort(([, a], [, b]) => b.length - a.length);
   }, [missions]);
