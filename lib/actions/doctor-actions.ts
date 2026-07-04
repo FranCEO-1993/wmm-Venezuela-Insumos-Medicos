@@ -107,6 +107,46 @@ export async function addMedicineToTemplate({
   return { success: true, data };
 }
 
+export async function createMission(missionData: {
+  items: string[];
+  hospital: string;
+  address: string;
+  contactName: string;
+  phone: string;
+  priority: 'low' | 'medium' | 'high';
+}) {
+    const cookieStore = cookies();
+    const supabase = createServerClient(cookieStore);
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+        throw new Error('Not authenticated');
+    }
+    
+    // Create a new mission object
+    const newMission = {
+        category: 'medica' as const,
+        extremeUrgency: missionData.priority === 'high',
+        status: 'pending_verification' as const,
+        ...missionData,
+        logs: [{ time: new Date().toISOString(), msg: 'Solicitud Rápida Creada' }],
+    };
+
+    const { data, error } = await supabase
+        .from('missions')
+        .insert(newMission)
+        .select()
+        .single();
+
+    if (error) {
+        console.error('Error creating mission:', error);
+        throw new Error(error.message);
+    }
+    
+    revalidatePath('/main');
+    return data;
+}
+
 export async function createQuickMission({
   medicineId,
   medicineName,

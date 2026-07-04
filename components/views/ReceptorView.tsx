@@ -24,6 +24,8 @@ function parseItemsFromMission(items: string[]): SelectedItem[] {
   });
 }
 
+import QuickRequest from '@/components/dashboard/doctor/QuickRequest';
+
 const RECEPTOR_PHONE_KEY = 'wmm_receptor_phone';
 
 const inputClass =
@@ -245,6 +247,7 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
           <>
             {step === 1 && (
               <div className="space-y-3 animate-in fade-in">
+                <QuickRequest receptorInfo={formData} updateMission={updateMission} />
                 <h2 className="text-lg font-bold mb-2 text-center text-slate-900">¿Qué tipo de emergencia tienes?</h2>
                 <InlineHelp>Elige la categoría que mejor describa lo que necesitas.</InlineHelp>
 

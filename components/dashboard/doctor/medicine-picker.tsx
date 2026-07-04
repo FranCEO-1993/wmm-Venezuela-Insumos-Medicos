@@ -185,20 +185,14 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
         {(debouncedSearchTerm ? visibleCategories : (activeCategory ? [activeCategory] : [])).map(category => (
             <div key={category}>
                 {debouncedSearchTerm && visibleCategories.length > 1 && <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider my-2 px-2">{category}</h3>}
-                {(debouncedSearchTerm ? filteredMedicines[category] : medicines[category]).map(med => {
-                    const isSelected = selectedItems.some(item => item.id === med.id);
-                    return (
-                        <label key={med.id} className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${isSelected ? 'bg-teal-50' : 'hover:bg-slate-50'}`}>
-                            <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={(e) => handleSelect(med, e.target.checked)}
-                                className="rounded border-slate-400 text-teal-600 focus:ring-teal-500"
-                            />
-                            <span className="flex-1 text-sm text-slate-700">{med.nombre_generico}{med.presentacion ? <span className="text-slate-400"> ({med.presentacion})</span> : ''}</span>
-                        </label>
-                    );
-                })}
+                {(debouncedSearchTerm ? filteredMedicines[category] : medicines[category]).map(med => (
+                    <MedicineListItem
+                        key={med.id}
+                        med={med}
+                        isSelected={selectedItems.some(item => item.id === med.id)}
+                        onSelect={handleSelect}
+                    />
+                ))}
             </div>
         ))}
         {isSearching && (

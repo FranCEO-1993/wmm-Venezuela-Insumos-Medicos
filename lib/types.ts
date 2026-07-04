@@ -95,6 +95,6 @@ export interface Supplier {
   lat: number;
   lng: number;
   is_verified?: boolean;
-  last_verified_at?: string; // ISO 8601 date string
+  last_verified_at?: string | null; // ISO 8601 date string
 }
 
