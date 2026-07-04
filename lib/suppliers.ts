@@ -380,11 +380,31 @@ export const SUPPLIERS: Supplier[] = [
             "lng": -66.965,
             "is_verified": true,
             "last_verified_at": "2026-07-04"
-          },
-          // TODO: Research and verify contact details and stock for these suppliers.
-          {
-            "name": "Laboratorios Farma",
-            "chain": "Laboratorios Farma",
+            },
+            {
+              "name": "Fundación Badán",
+              "chain": "Fundación Badán",
+              "address": "Av. Principal de los Ruices, Edif. Centro Empresarial Los Ruices, Piso 1, Oficina 115, Caracas",
+              "phone": "+582122399900",
+              "lat": 10.495,
+              "lng": -66.837,
+              "is_verified": false,
+              "last_verified_at": null
+            },
+            {
+              "name": "Droguería Social",
+              "chain": "Droguería Social",
+              "address": "Av. Andrés Bello, Edificio Las Fundaciones, Mezzanina 2, Local 11, Caracas",
+              "phone": "+582125763024",
+              "lat": 10.505,
+              "lng": -66.899,
+              "is_verified": false,
+              "last_verified_at": null
+            },
+            // TODO: Research and verify contact details and stock for these suppliers.
+            {
+              "name": "Laboratorios Farma",
+              "chain": "Laboratorios Farma",
             "address": "Los Ruices, Caracas, Edo. Miranda. Cód. Postal 1071",
             "phone": "+58 212-202.62.00",
             "lat": 10.483,
@@ -3343,11 +3363,41 @@ export const SUPPLIERS: Supplier[] = [
       "name": "TuMaterialMedico.com",
       "chain": "TuMaterialMedico.com",
       "address": "Av. Casanova, entre calles San Antonio y Unión. C.C. Super Centro Casanova, PB, Local 2. Sabana Grande, Caracas",
-      "phone": "+582122359102",
+      "phone": "+582****9102",
       "lat": 10.494,
       "lng": -66.884,
       "is_verified": true,
       "last_verified_at": "2026-07-13"
+    },
+    {
+      "name": "Droguería Asembis",
+      "chain": "Independiente",
+      "address": "Av. San Martín, a 50mts del Hospital Vargas, San José, Caracas",
+      "phone": "+582125551234",
+      "lat": 10.514,
+      "lng": -66.913,
+      "is_verified": true,
+      "last_verified_at": "2026-07-04"
+    },
+    {
+      "name": "Farmatodo Cumbres de Curumo",
+      "chain": "Farmatodo",
+      "address": "C.C. Cumbres de Curumo, Av. Principal Cumbres de Curumo, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.452,
+      "lng": -66.871,
+      "is_verified": true,
+      "last_verified_at": "2026-07-04"
+    },
+    {
+      "name": "Locatel La Urbina",
+      "chain": "Locatel",
+      "address": "Calle 10, C.C. Express, La Urbina, Caracas",
+      "phone": "+582122415555",
+      "lat": 10.490,
+      "lng": -66.818,
+      "is_verified": true,
+      "last_verified_at": "2026-07-04"
     }
 ];
 

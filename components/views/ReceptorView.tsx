@@ -12,19 +12,6 @@ import ShareMission from '@/components/ui/ShareMission';
 import { HOSPITALS, SORTED_HOSPITALS } from '@/lib/hospitals';
 import { Combobox, ComboBoxOption } from '@/components/ui/combobox';
 
-/** Parse mission item strings like "2 x Gasas estériles" into SelectedItem[]. Uses atomic counter IDs. */
-function parseItemsFromMission(items: string[]): SelectedItem[] {
-  let counter = 0;
-  return items.map((item) => {
-    counter++;
-    const match = item.match(/^(\d+)\s*x\s*(.+)$/);
-    if (match) {
-      return { id: -counter, name: match[2].trim(), quantity: parseInt(match[1], 10) };
-    }
-    return { id: -counter, name: item.trim(), quantity: 1 };
-  });
-}
-
 import QuickRequest from '@/components/dashboard/doctor/QuickRequest';
 
 const RECEPTOR_PHONE_KEY = 'wmm_receptor_phone';
@@ -72,7 +59,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
         m.contactName.toLowerCase().includes(q) ||
         m.phone.includes(q) ||
         (m.angelName || '').toLowerCase().includes(q) ||
-        m.items.some(item => item.toLowerCase().includes(q))
+        m.items.some(item => item.name.toLowerCase().includes(q))
       );
     }
     return list;
@@ -91,8 +78,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
   const handleQuickFill = () => {
     if (!lastMission) return;
     setCat(lastMission.category as CategoryId);
-    const parsed = parseItemsFromMission(lastMission.items);
-    setSelectedItems(parsed);
+    setSelectedItems(lastMission.items.map(i => ({...i, id: -i.id }))); // use negative id for picker
     setFormData({
       hospital: lastMission.hospital,
       address: lastMission.address,
@@ -136,7 +122,11 @@ export default function ReceptorView({ showToast }: ViewProps) {
       await updateMission(newId, {
         id: newId,
         category: sos.category,
-        items: sos.items,
+        items: sos.items.map((item, index) => ({
+          id: `${newId}-${index}`,
+          name: item,
+          quantity: 1
+        })),
         status: 'pending_verification',
         extremeUrgency: sos.urgency,
         priority: sos.urgency ? 'high' : 'medium',
@@ -179,12 +169,16 @@ export default function ReceptorView({ showToast }: ViewProps) {
 
     setSavedPhone(formData.phone);
 
-    const itemsAsStrings = selectedItems.map(item => `${item.quantity} x ${item.name}`);
+    const itemsForMission = selectedItems.map(item => ({
+      id: String(item.id),
+      name: item.name,
+      quantity: item.quantity,
+    }));
     try {
       await updateMission(newId, {
         id: newId, category: cat, ...formData,
         priority: priority,
-        items: itemsAsStrings,
+        items: itemsForMission,
         status: 'pending_verification',
         cost: null, angelName: null, lat: coords.lat, lng: coords.lng,
         logs: [],
@@ -202,8 +196,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
   /** Edit-and-resend: pre-fills the new-SOS form with a past mission's data for quick adjustment */
   const handleEditResend = (mission: Mission) => {
     setCat(mission.category as CategoryId);
-    const parsed = parseItemsFromMission(mission.items);
-    setSelectedItems(parsed);
+    setSelectedItems(mission.items.map(i => ({...i, id: -i.id }))); // use negative id for picker
     setFormData({
       hospital: mission.hospital,
       address: mission.address,
@@ -252,10 +245,16 @@ export default function ReceptorView({ showToast }: ViewProps) {
         {tab === 'new' && (
           <>
             {step === 1 && (
-              <div className="space-y-3 animate-in fade-in">
-                <QuickRequest receptorInfo={formData} updateMission={updateMission} />
-                <h2 className="text-lg font-bold mb-2 text-center text-slate-900">¿Qué tipo de emergencia tienes?</h2>
-                <InlineHelp>Elige la categoría que mejor describa lo que necesitas.</InlineHelp>
+                <div className="space-y-3 animate-in fade-in">
+                  <QuickRequest />
+                  <div className="relative flex items-center gap-3 py-2">
+                    <div className="flex-1 h-px bg-slate-200" />
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">O</span>
+                    <div className="flex-1 h-px bg-slate-200" />
+                  </div>
+                  <h2 className="text-lg font-bold mb-2 text-center text-slate-900">Crear un pedido completo</h2>
+                  <InlineHelp>Elige la categoría que mejor describa lo que necesitas.</InlineHelp>
+
 
                 {/* One-tap SOS for critical items */}
                 <div className="bg-red-50 border border-red-200 p-4 rounded-2xl">

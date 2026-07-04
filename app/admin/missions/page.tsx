@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Mission } from '@/lib/types';
 import MissionActions from './actions';
+import { Clock } from 'lucide-react';
 
 const isAdmin = (userEmail: string | undefined) => {
     const ADMIN_EMAILS = ['hermes@wmm.dev', 'fran@wmm.dev'];
@@ -19,27 +20,38 @@ export default async function AdminMissionsPage() {
         redirect('/');
     }
 
-    const { data: missions, error } = await supabase
+    const { data: missions, error, count } = await supabase
         .from('missions')
-        .select('*')
+        .select('*', { count: 'exact' })
         .order('created_at', { ascending: false });
 
     if (error) {
         return <p className="text-red-500">Error fetching missions: {error.message}</p>
     }
 
+    const lastUpdated = new Date().toLocaleString('es-VE', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+    });
+
     return (
         <div className="min-h-screen bg-slate-100 p-8">
             <div className="max-w-6xl mx-auto">
-                <h1 className="text-4xl font-black text-slate-800 mb-2">Panel de Misiones</h1>
+                <div className="flex justify-between items-center mb-2">
+                    <h1 className="text-4xl font-black text-slate-800">Panel de Misiones</h1>
+                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                        <Clock className="h-4 w-4" />
+                        <span>Última act: {lastUpdated}</span>
+                    </div>
+                </div>
                 <p className="text-slate-500 mb-8">Todas las misiones activas y pendientes.</p>
 
                 <div className="bg-white rounded-2xl shadow-md border border-slate-200">
                     <div className="p-6 border-b border-slate-200">
-                        <h2 className="text-lg font-bold text-slate-700">{missions.length} Misiones Encontradas</h2>
+                        <h2 className="text-lg font-bold text-slate-700">{count ?? 0} Misiones Encontradas</h2>
                     </div>
                     
-                    {missions.length > 0 ? (
+                    {(missions ?? []).length > 0 ? (
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-left text-slate-500">
                                 <thead className="text-xs text-slate-700 uppercase bg-slate-50">

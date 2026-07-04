@@ -176,7 +176,7 @@ export default function AngelView({ showToast }: ViewProps) {
     if (!location) return map;
     for (const m of openMissions) {
       if (m.lat != null && m.lng != null) {
-        map[m.id] = getSmartSupplierMatches(m.items, location.lat, location.lng, m.lat, m.lng, SUPPLIERS, 3);
+        map[m.id] = getSmartSupplierMatches(m.items.map(i => i.name), location.lat, location.lng, m.lat, m.lng, SUPPLIERS, 3);
       }
     }
     return map;
@@ -317,7 +317,7 @@ export default function AngelView({ showToast }: ViewProps) {
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm animate-in fade-in">
                 <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <p className="text-[10px] text-slate-400 uppercase font-bold mb-2 tracking-widest flex items-center gap-1">Insumos Requeridos <Tooltip text="Trata de conseguir todo, pero si falta algo, anótalo en 'Notas Extras' abajo."/></p>
-                    <ul className="text-sm text-slate-700 space-y-2">{activeMission.items.map((it, i) => (<li key={i} className="flex gap-2"><input type="checkbox" className="mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-500"/><span>{it}</span></li>))}</ul>
+                    <ul className="text-sm text-slate-700 space-y-2">{activeMission.items.map((it) => (<li key={it.id} className="flex gap-2"><input type="checkbox" className="mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-500"/><span>{it.quantity}x {it.name}</span></li>))}</ul>
                 </div>
                 <div className="space-y-5">
                     <div className="mt-3 p-4 bg-teal-50 border border-teal-200 rounded-xl animate-in fade-in">
@@ -329,7 +329,7 @@ export default function AngelView({ showToast }: ViewProps) {
                             <button
                               key={supplier.name}
                               onClick={() => {
-                                const message = `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${activeMission.items.map(it => `- ${it}`).join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`;
+                                const message = `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${activeMission.items.map(it => `- ${it.quantity}x ${it.name}`).join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`;
                                 window.open(generateWaLink(supplier.phone!, message), '_blank', 'noopener,noreferrer');
                                 showToast(`Abriendo WhatsApp con ${supplier.name}`);
                               }}
@@ -361,7 +361,7 @@ export default function AngelView({ showToast }: ViewProps) {
                           const supplier = SUPPLIERS.find(s => s.name === selectedSupplier);
                           return supplier?.phone && (
                             <a
-                              href={generateWaLink(supplier.phone, `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${activeMission.items.map(it => `- ${it}`).join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`)}
+                              href={generateWaLink(supplier.phone, `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${activeMission.items.map(it => `- ${it.quantity}x ${it.name}`).join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="mt-2 inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold px-3 py-2 rounded-lg hover:bg-emerald-100 transition-colors"
@@ -437,10 +437,10 @@ export default function AngelView({ showToast }: ViewProps) {
     const details = `**MISIÓN WMM RESCATE**
 Hospital: ${mission.hospital}
 Dirección: ${mission.address}
-Contacto: ${mission.contactName}
-Teléfono: ${mission.phone}
-Insumos: 
-- ${mission.items.join('\n- ')}`;
+|Contacto: ${mission.contactName}
+|Teléfono: ${mission.phone}
+|Insumos: 
+|- ${mission.items.map(it => `${it.quantity}x ${it.name}`).join('\n- ')}`;
     navigator.clipboard.writeText(details);
     showToast('Detalles de la misión copiados');
   };

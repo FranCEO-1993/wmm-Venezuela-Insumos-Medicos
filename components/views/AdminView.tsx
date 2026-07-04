@@ -67,7 +67,7 @@ export default function AdminView({ showToast }: ViewProps) {
         m.contactName.toLowerCase().includes(q) ||
         m.phone.includes(q) ||
         (m.angelName || '').toLowerCase().includes(q) ||
-        m.items.some(item => item.toLowerCase().includes(q))
+        m.items.some(item => item.name.toLowerCase().includes(q))
       );
     }
     return list;
@@ -303,7 +303,7 @@ export default function AdminView({ showToast }: ViewProps) {
                 <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
                 <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-700 font-mono mb-4 border border-slate-200">
                     <p className="text-slate-400 mb-1 uppercase tracking-wide font-sans not-italic">Insumos:</p>
-                    {m.items.join(', ')}
+                    {m.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}
                 </div>
                 <div className="mb-4">
                     <WaButton

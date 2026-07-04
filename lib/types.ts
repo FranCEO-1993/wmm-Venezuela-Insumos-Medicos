@@ -28,6 +28,13 @@ export interface MissionLog {
 
 export type mission_priority = 'low' | 'medium' | 'high';
 
+export interface MissionItem {
+  id: string;
+  name: string;
+  quantity: number;
+  notes?: string;
+}
+
 export interface Mission {
   id: string;
   category: CategoryId;
@@ -38,11 +45,12 @@ export interface Mission {
   contactName: string;
   contactRole?: string;
   phone: string;
-  items: string[];
+  items: MissionItem[];
   status: MissionStatus;
   priority: mission_priority;
   cost?: string | null;
   angelName?: string | null;
+  angel_id?: string | null;
   angelZelle?: string | null;
   angelNotes?: string | null;
   adminFeedback?: string | null;
@@ -60,6 +68,10 @@ export interface Mission {
   delivery_confirmed_at?: string | null;  // ISO — when receptor confirmed receipt
   angel_assigned_at?: string | null;      // ISO — when angel claimed mission
   angel_acknowledged_at?: string | null;  // ISO — when doctor acknowledged angel
+  doctor?: {
+    full_name: string;
+    phone?: string;
+  };
 }
 
 export interface CategoryConfig {

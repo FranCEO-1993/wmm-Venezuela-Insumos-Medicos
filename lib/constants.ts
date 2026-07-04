@@ -14,7 +14,7 @@ export const INITIAL_MISSIONS: Mission[] = [
   {
     id: 'm1', category: 'medica', urgencyType: 'critica_1h', extremeUrgency: true, priority: 'high',
     hospital: 'Hospital Vargas', address: 'San José, Caracas', contactName: 'Dra. Alejandra Tálamo',
-    phone: '+584****4567', items: ['2x Muletas Talla S', '10x Solución Dextro 5%'],
+    phone: '+584****4567', items: [{id: 'i1', name: 'Muletas Talla S', quantity: 2}, {id: 'i2', name: 'Solución Dextro 5%', quantity: 10}],
     status: 'open', cost: null, angelName: null, angelZelle: null, angelNotes: null, adminFeedback: null,
     lat: 10.5152, lng: -66.9126,
     logs: [{ time: '08:30', msg: 'Alerta Creada' }, { time: '08:35', msg: 'Verificada por Admin' }],
@@ -22,7 +22,7 @@ export const INITIAL_MISSIONS: Mission[] = [
   {
     id: 'm2', category: 'damnificados', urgencyType: 'hoy', extremeUrgency: false, priority: 'medium',
     hospital: 'Refugio Polideportivo', address: 'La Urbina', contactName: 'Carlos Méndez',
-    phone: '+584****6543', items: ['5x Carpas', '100L Agua'],
+    phone: '+584****6543', items: [{id: 'i3', name: 'Carpas', quantity: 5}, {id: 'i4', name: 'Agua', quantity: 100, notes: 'Litros'}],
     status: 'pending_verification', cost: null, angelName: null,
     lat: 10.4855, lng: -66.8202,
     logs: [{ time: '09:00', msg: 'Alerta Creada' }],
