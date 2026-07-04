@@ -1,0 +1,223 @@
+'use client';
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import { getGroupedMedicines, GroupedMedicines, Medicine } from '@/lib/actions/medicine-actions';
+import TemplateManager from './template-manager';
+import { VirtualizedList } from '@/components/ui/VirtualizedList';
+import { PlusCircle, Search, X, Minus, Plus } from 'lucide-react';
+import { addMedicineToTemplate } from '@/lib/actions/doctor-actions';
+import { useDebounce } from 'use-debounce';
+
+export interface SelectedItem {
+  id: number;
+  name: string;
+  quantity: number;
+}
+
+interface MedicinePickerProps {
+  selectedItems: SelectedItem[];
+  onSelectionChange: (items: SelectedItem[]) => void;
+}
+
+// Lazy load medicines
+let medicinePromise: Promise<GroupedMedicines> | null = null;
+const getMedicines = () => {
+    if (!medicinePromise) {
+        medicinePromise = getGroupedMedicines();
+    }
+    return medicinePromise;
+};
+
+import MedicineListItem from './medicine-list-item';
+
+export default function MedicinePicker({ selectedItems, onSelectionChange }: MedicinePickerProps) {
+  const [medicines, setMedicines] = useState<GroupedMedicines>({});
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
+
+  useEffect(() => {
+    setIsSearching(searchTerm !== debouncedSearchTerm);
+  }, [searchTerm, debouncedSearchTerm]);
+
+  const categories = useMemo(() => Object.keys(medicines), [medicines]);
+
+  useEffect(() => {
+    if ((debouncedSearchTerm || activeCategory) && Object.keys(medicines).length === 0) {
+      getMedicines().then(setMedicines);
+    }
+  }, [debouncedSearchTerm, activeCategory, medicines]);
+  
+  const filteredMedicines = useMemo(() => {
+    if (!debouncedSearchTerm) return medicines;
+    const lowerCaseSearch = debouncedSearchTerm.toLowerCase();
+    return Object.entries(medicines).reduce((acc, [category, meds]) => {
+      const filtered = meds.filter(
+        med =>
+          med.nombre_generico.toLowerCase().includes(lowerCaseSearch) ||
+          (med.presentacion || '').toLowerCase().includes(lowerCaseSearch)
+      );
+      if (filtered.length > 0) {
+        acc[category] = filtered;
+      }
+      return acc;
+    }, {} as GroupedMedicines);
+  }, [debouncedSearchTerm, medicines]);
+
+
+
+  const handleSelect = (medicine: Medicine, isSelected: boolean) => {
+    if (isSelected) {
+      onSelectionChange([...selectedItems, { id: medicine.id, name: medicine.nombre_generico, quantity: 1 }]);
+    } else {
+      onSelectionChange(selectedItems.filter(item => item.id !== medicine.id));
+    }
+  };
+  
+  const handleQuantityChange = (id: number, quantity: number) => {
+    const newQuantity = Math.max(1, quantity);
+    onSelectionChange(selectedItems.map(item => item.id === id ? { ...item, quantity: newQuantity } : item));
+  };
+
+  const handleSaveTemplate = async () => {
+    const templateName = prompt('Nombre para la plantilla:');
+    if (templateName && selectedItems.length > 0) {
+      setIsSaving(true);
+      try {
+        await addMedicineToTemplate({ templateName, items: selectedItems });
+        alert(`Plantilla "${templateName}" guardada correctamente`);
+      } catch (error) {
+        console.error('Error al guardar plantilla', error);
+        alert('Error al guardar la plantilla. Intenta de nuevo.');
+      } finally {
+        setIsSaving(false);
+      }
+    }
+  };
+
+  const visibleCategories = debouncedSearchTerm ? Object.keys(filteredMedicines) : categories;
+
+  const flattenedMedicines = useMemo(() => {
+    const cats = debouncedSearchTerm ? visibleCategories : (activeCategory ? [activeCategory] : []);
+    const source = debouncedSearchTerm ? filteredMedicines : medicines;
+    return cats.flatMap(category => source[category] || []);
+  }, [debouncedSearchTerm, activeCategory, visibleCategories, filteredMedicines, medicines]);
+
+  const renderMedicineItem = useCallback((med: Medicine) => (
+    <MedicineListItem
+        med={med}
+        isSelected={selectedItems.some(item => item.id === med.id)}
+        onSelect={handleSelect}
+    />
+  ), [selectedItems, handleSelect]);
+
+  return (
+    <div>
+      <p className="text-[10px] text-slate-400 uppercase font-bold mb-2 tracking-widest">Insumos Requeridos</p>
+      
+      {/* Selected Items */}
+      <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3 space-y-2">
+        {selectedItems.length === 0 ? (
+           <p className="text-sm text-slate-400 text-center py-2">Busca o selecciona insumos abajo.</p>
+        ) : (
+          selectedItems.map(item => (
+            <div key={item.id} className="flex items-center justify-between bg-white p-2 rounded-lg border border-slate-200">
+              <span className="text-sm text-slate-800 font-medium flex-1">{item.name}</span>
+              <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                <button 
+                  type="button"
+                  onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
+                  className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-red-500 transition-colors disabled:opacity-30"
+                  disabled={item.quantity <= 1}
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="w-8 text-center text-sm font-bold text-slate-800 select-none">
+                  {item.quantity}
+                </span>
+                <button 
+                  type="button"
+                  onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
+                  className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-500 transition-colors"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+              <button type="button" onClick={() => handleSelect({id: item.id} as Medicine, false)} className="text-slate-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-50 transition-colors">
+                <X size={16} />
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      {selectedItems.length > 0 && (
+        <div className="flex justify-end mb-3">
+            <button
+                type="button"
+                onClick={handleSaveTemplate}
+                disabled={isSaving}
+                className="flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border bg-white text-slate-600 border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+            >
+                <PlusCircle size={14} />
+                {isSaving ? 'Guardando...' : 'Guardar como Plantilla'}
+            </button>
+        </div>
+      )}
+
+
+      {/* Search Bar */}
+      <div className="relative mb-3">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+        <input
+          type="text"
+          placeholder="Buscar insumos por nombre..."
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setActiveCategory(null); // Reset category when searching
+          }}
+          className="w-full bg-white border border-slate-300 rounded-xl p-3 pl-10 text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+        />
+      </div>
+
+      {/* Category Selector or Search Results */}
+      {!debouncedSearchTerm && (
+        <div className="flex flex-wrap gap-2 mb-3">
+          {categories.map((category: string) => (
+            <button
+              key={category}
+              onClick={() => setActiveCategory(activeCategory === category ? null : category)}
+              className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-colors ${activeCategory === category ? 'bg-teal-500 text-white border-teal-500' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      )}
+      
+      {/* Item Checklist */}
+      <div className="bg-white rounded-2xl border border-slate-200">
+        {flattenedMedicines.length > 0 && (
+            <VirtualizedList
+                items={flattenedMedicines}
+                renderItem={renderMedicineItem}
+                itemHeight={44}
+                containerHeight={240}
+                itemKey={(item) => item.id.toString()}
+                className="p-3"
+            />
+        )}
+        {isSearching && (
+            <p className="text-sm text-slate-400 text-center py-4">Buscando...</p>
+        )}
+        {!isSearching && debouncedSearchTerm && visibleCategories.length === 0 && (
+            <p className="text-sm text-slate-400 text-center py-4">No se encontraron insumos.</p>
+        )}
+      </div>
+
+      <TemplateManager selectedItems={selectedItems} onLoadTemplate={onSelectionChange} />
+    </div>
+  );
+}

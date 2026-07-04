@@ -19,12 +19,13 @@ const StaticMap = ({ lat, lng }: { lat: number; lng: number }) => {
 
 
 interface AngelMissionPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export default async function AngelMissionPage({ params }: AngelMissionPageProps) {
+    const { id } = await params;
     const cookieStore = cookies();
     const supabase = createServerClient(cookieStore);
 
@@ -40,7 +41,7 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
             doctor:doctor_id ( full_name, phone ),
             items:mission_items ( id, name, quantity, notes )
         `)
-        .eq('id', params.id)
+        .eq('id', id)
         .single();
 
     if (error || !mission) {

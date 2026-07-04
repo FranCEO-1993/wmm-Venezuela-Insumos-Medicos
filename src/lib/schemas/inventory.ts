@@ -24,7 +24,7 @@ export const inventorySchema = z.object({
   price_cents: z.number().int().nonnegative(),
   status: inventoryStatusSchema,
   photos: z.array(z.string().url()).optional().default([]),
-  specs: z.record(z.any()).optional().default({}),
+  specs: z.record(z.string(), z.any()).optional().default({}),
   created_at: z.string().datetime(),
   updated_at: z.string().datetime(),
   archived_at: z.string().datetime().nullable(),
