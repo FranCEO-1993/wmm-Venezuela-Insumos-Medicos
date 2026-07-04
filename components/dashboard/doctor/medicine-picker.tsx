@@ -40,14 +40,14 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
     setIsSearching(searchTerm !== debouncedSearchTerm);
   }, [searchTerm, debouncedSearchTerm]);
 
-  // ... existing useEffect ...
-
-  useEffect(() => {
-    getMedicines().then(setMedicines);
-  }, []);
-
   const categories = useMemo(() => Object.keys(medicines), [medicines]);
 
+  useEffect(() => {
+    if ((debouncedSearchTerm || activeCategory) && Object.keys(medicines).length === 0) {
+      getMedicines().then(setMedicines);
+    }
+  }, [debouncedSearchTerm, activeCategory, medicines]);
+  
   const filteredMedicines = useMemo(() => {
     if (!debouncedSearchTerm) return medicines;
     const lowerCaseSearch = debouncedSearchTerm.toLowerCase();
@@ -63,6 +63,8 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
       return acc;
     }, {} as GroupedMedicines);
   }, [debouncedSearchTerm, medicines]);
+
+
 
   const handleSelect = (medicine: Medicine, isSelected: boolean) => {
     if (isSelected) {
@@ -168,7 +170,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
       {/* Category Selector or Search Results */}
       {!debouncedSearchTerm && (
         <div className="flex flex-wrap gap-2 mb-3">
-          {categories.map(category => (
+          {categories.map((category: string) => (
             <button
               key={category}
               onClick={() => setActiveCategory(activeCategory === category ? null : category)}
@@ -182,7 +184,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
       
       {/* Item Checklist */}
       <div className="bg-white p-3 rounded-2xl border border-slate-200 max-h-60 overflow-y-auto space-y-2">
-        {(debouncedSearchTerm ? visibleCategories : (activeCategory ? [activeCategory] : [])).map(category => (
+        {(debouncedSearchTerm ? visibleCategories : (activeCategory ? [activeCategory] : [])).map((category: string) => (
             <div key={category}>
                 {debouncedSearchTerm && visibleCategories.length > 1 && <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider my-2 px-2">{category}</h3>}
                 {(debouncedSearchTerm ? filteredMedicines[category] : medicines[category]).map(med => (

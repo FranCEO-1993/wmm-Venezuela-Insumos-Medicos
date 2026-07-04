@@ -427,12 +427,22 @@ export const SUPPLIERS: Supplier[] = [
             "chain": "Farmaplus",
             "address": "Av. Francisco de Miranda, con calle El Metro, Chacao, Caracas",
             "phone": "+582****3932",
-            "lat": 10.496,
-            "lng": -66.858,
-            "is_verified": false,
-            "last_verified_at": null
-          },
-    {
+              "lat": 10.496,
+              "lng": -66.858,
+              "is_verified": false,
+              "last_verified_at": null
+            },
+            {
+              "name": "Drogueria Boa Vida",
+              "chain": "Boa Vida",
+              "address": "Calle Este 6 entre Esquina Colón y Dr. Díaz Edificio Oficentro Edal Piso 1 oficina 1-1 Sector la Hoyada",
+              "phone": null,
+              "lat": 10.501,
+              "lng": -66.913,
+              "is_verified": false,
+              "last_verified_at": null
+            },
+            {
       "name": "MRS Medical Group",
       "chain": "MRS Medical Group",
       "address": "Calle Las Flores, Zona Industrial La Yaguara, Caracas",
