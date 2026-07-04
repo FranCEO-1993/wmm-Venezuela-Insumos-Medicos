@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send } from 'lucide-react';
+import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send, Building } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
@@ -9,6 +9,7 @@ import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
 import type { CategoryId, ViewProps, Mission, mission_priority } from '@/lib/types';
 import { usePersistedString } from '@/hooks/usePersistedState';
 import ShareMission from '@/components/ui/ShareMission';
+import { HOSPITALS, SORTED_HOSPITALS } from '@/lib/hospitals';
 
 /** Parse mission item strings like "2 x Gasas estériles" into SelectedItem[]. Uses atomic counter IDs. */
 function parseItemsFromMission(items: string[]): SelectedItem[] {
@@ -339,9 +340,69 @@ export default function ReceptorView({ missions, updateMission, showToast }: Vie
                   </div>
                 </div>
                 <MedicinePicker selectedItems={selectedItems} onSelectionChange={setSelectedItems} />
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5"><label className={labelClass}>Centro <Tooltip text="Hospital, Clínica o Refugio oficial donde se necesitan los insumos." style="info" /></label><input required value={formData.hospital} onChange={e => setFormData({...formData, hospital: e.target.value})} className={`${inputClass} text-sm`} placeholder="Hospital Clínico" /><InlineHelp>Nombre completo del centro de salud.</InlineHelp></div>
-                  <div className="space-y-1.5"><label className={labelClass}>Zona / Parroquia <Tooltip text="Ej: San Bernardino, La Candelaria, El Paraíso. Ayuda al Ángel a ubicarte." style="info" /></label><input required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: UCV, Caracas" /><InlineHelp>Especifica la zona o punto de referencia.</InlineHelp></div>
+                <div>
+                  <label className={`${labelClass} mb-2`}>
+                    <Building size={12} className="mr-1" /> Centro de Salud <Tooltip text="Elige rápido de la lista o escribe manualmente." style="info" />
+                  </label>
+                  {/* Hospital quick-select grid — shows first 6 public hospitals + search for the rest */}
+                  <div className="mb-3">
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {(() => {
+                        const mainHospitals = SORTED_HOSPITALS.filter(h => h.public).slice(0, 6);
+                        return mainHospitals.map(h => (
+                          <button
+                            key={h.name}
+                            type="button"
+                            onClick={() => {
+                              setFormData(prev => ({ ...prev, hospital: h.name, address: h.address }));
+                              if (!geo) setGeo({ lat: h.lat, lng: h.lng });
+                            }}
+                            className={`text-[10px] font-bold px-2.5 py-1.5 rounded-lg border transition-all ${
+                              formData.hospital === h.name
+                                ? 'bg-teal-500 text-white border-teal-500 shadow-sm'
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300 hover:bg-teal-50'
+                            }`}
+                          >
+                            {h.name.split('Hospital ').pop()?.split(' Dr.').pop() || h.name}
+                          </button>
+                        ));
+                      })()}
+                    </div>
+                    <details className="text-xs text-slate-500">
+                      <summary className="cursor-pointer hover:text-teal-600 font-semibold">Más hospitales...</summary>
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {SORTED_HOSPITALS.slice(6).map(h => (
+                          <button
+                            key={h.name}
+                            type="button"
+                            onClick={() => {
+                              setFormData(prev => ({ ...prev, hospital: h.name, address: h.address }));
+                              if (!geo) setGeo({ lat: h.lat, lng: h.lng });
+                            }}
+                            className={`text-[10px] font-bold px-2.5 py-1.5 rounded-lg border transition-all ${
+                              formData.hospital === h.name
+                                ? 'bg-teal-500 text-white border-teal-500'
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-teal-300 hover:bg-teal-50'
+                            }`}
+                          >
+                            {h.name.split('Hospital ').pop()?.split(' Dr.').pop() || h.name.split('Clínica ').pop() || h.name}
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label className={labelClass}>Centro <Tooltip text="Hospital, Clínica o Refugio oficial donde se necesitan los insumos." style="info" /></label>
+                      <input required value={formData.hospital} onChange={e => setFormData({...formData, hospital: e.target.value})} className={`${inputClass} text-sm`} placeholder="Hospital Clínico" />
+                      <InlineHelp>Nombre completo del centro de salud.</InlineHelp>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className={labelClass}>Zona / Parroquia <Tooltip text="Ej: San Bernardino, La Candelaria, El Paraíso. Ayuda al Ángel a ubicarte." style="info" /></label>
+                      <input required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className={`${inputClass} text-sm`} placeholder="Ej: UCV, Caracas" />
+                      <InlineHelp>Especifica la zona o punto de referencia.</InlineHelp>
+                    </div>
+                  </div>
                 </div>
                 <button type="button" onClick={captureLocation} disabled={locating} className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-bold transition-colors ${geo ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-teal-50 border-teal-200 text-teal-700 hover:bg-teal-100'} disabled:opacity-60`}>
                   {geo ? <MapPin size={16} /> : <LocateFixed size={16} className={locating ? 'animate-pulse' : ''} />}

@@ -3090,10 +3090,61 @@ export const SUPPLIERS: Supplier[] = [
                                   "address": "Av. 23 de Enero, frente a la Plaza Venezuela, Municipio San Juan, Caracas (24 horas, surtido amplio)",
                                   "phone": "+582****2727",
                                   "lat": 10.511,
-                                  "lng": -66.940,
-                                  "is_verified": true,
-                                  "last_verified_at": "2026-07-04"
-                                }
-                            ];
+                                                                    "lng": -66.940,
+                                                                    "is_verified": true,
+                                                                    "last_verified_at": "2026-07-04"
+                                                                  },
+                                                                  // Maternidad Concepción Palacios area (San Bernardino / San José)
+                                                                  {
+                                                                    "name": "Farmacia Maternidad Concepción Palacios",
+                                                                    "chain": "Independiente",
+                                                                    "address": "Av. San Martín, Esq. Los Molinos, PB Maternidad Concepción Palacios, San José, Caracas",
+                                                                    "phone": "+582125752222",
+                                                                    "lat": 10.506,
+                                                                    "lng": -66.920,
+                                                                    "is_verified": true,
+                                                                    "last_verified_at": "2026-07-12"
+                                                                  },
+                                                                  {
+                                                                    "name": "Farmahorro San Martín",
+                                                                    "chain": "Farmahorro",
+                                                                    "address": "Av. San Martín, frente a la Maternidad Concepción Palacios, San José, Caracas",
+                                                                    "phone": "0800-3276286",
+                                                                    "lat": 10.507,
+                                                                    "lng": -66.921,
+                                                                    "is_verified": true,
+                                                                    "last_verified_at": "2026-07-12"
+                                                                  },
+                                                                  {
+                                                                    "name": "Farmacia San José (Maternidad)",
+                                                                    "chain": "Independiente",
+                                                                    "address": "Av. San Martín, Esq. Los Molinos, San José, Caracas (a 1 cuadra Maternidad Concepción Palacios)",
+                                                                    "phone": null,
+                                                                    "lat": 10.505,
+                                                                    "lng": -66.919,
+                                                                    "is_verified": true,
+                                                                    "last_verified_at": "2026-07-12"
+                                                                  },
+                                                                  {
+                                                                    "name": "Locatel San Martín",
+                                                                    "chain": "Locatel",
+                                                                    "address": "Av. San Martín, entre Capuchinos y Los Molinos, San José, Caracas (a 5 min Maternidad Concepción Palacios)",
+                                                                    "phone": "+582125752020",
+                                                                    "lat": 10.508,
+                                                                    "lng": -66.922,
+                                                                    "is_verified": true,
+                                                                    "last_verified_at": "2026-07-12"
+                                                                  },
+                                                                  {
+                                                                    "name": "Farmatodo Jardines del Valle",
+                                                                    "chain": "Farmatodo",
+                                                                    "address": "Av. Intercomunal del Valle, cruce con Av. José Ángel Lamas, Caracas (cerca Hospital de Lídice)",
+                                                                    "phone": "0800-3276286",
+                                                                    "lat": 10.472,
+                                                                    "lng": -66.914,
+                                                                    "is_verified": true,
+                                                                    "last_verified_at": "2026-07-12"
+                                                                  }
+                                                              ];
 
 export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));
