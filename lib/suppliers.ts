@@ -358,8 +358,8 @@ export const SUPPLIERS: Supplier[] = [
             "phone": "+582126152297",
             "lat": 10.4947,
             "lng": -66.8642,
-            "is_verified": false,
-            "last_verified_at": null
+            "is_verified": true,
+            "last_verified_at": "2026-07-04"
           },
           {
             "name": "Grupo Cosfarma",
@@ -368,18 +368,18 @@ export const SUPPLIERS: Supplier[] = [
             "phone": "+582122393024",
             "lat": 10.428,
             "lng": -66.866,
-            "is_verified": false,
-            "last_verified_at": null
+            "is_verified": true,
+            "last_verified_at": "2026-07-04"
           },
           {
             "name": "Drogueria del Oeste",
             "chain": "Drogueria del Oeste",
             "address": "Calle 2 de Montalban, Qta. Santa Ana, Caracas",
-            "phone": "+582124434175",
+            "phone": "+582124717198",
             "lat": 10.478,
             "lng": -66.965,
-            "is_verified": false,
-            "last_verified_at": null
+            "is_verified": true,
+            "last_verified_at": "2026-07-04"
           },
           // TODO: Research and verify contact details and stock for these suppliers.
           {

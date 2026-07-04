@@ -186,16 +186,16 @@ export default function AngelView({ showToast }: ViewProps) {
   // Suppliers sorted by proximity (optimized: uses dedicated hook to prevent recalculation)
   const sortedSuppliers = useSupplierDistances(location);
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
-
-  // Memoized: suppliers-with-phone sorted by nearest to angel location
   const suppliersWithPhoneNearest3 = useMemo(() => {
     if (!location) return [];
     return findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.phone), 3);
   }, [location]);
 
-  const handleRequestFunds = async (id: string) => {
+  const supplierOptions = useMemo(() => 
+    sortedSuppliers.map(s => ({ value: s.name, label: s.name })),
+    [sortedSuppliers]);
+
+    const handleRequestFunds = async (id: string) => {
     if (loadingAction) return;
     if (!costInput || !zelleInput) return showToast('Llena el Monto y tu Zelle', 'error');
     if (!selectedSupplier) return showToast('Selecciona la farmacia donde estás comprando', 'error');
@@ -216,16 +216,6 @@ export default function AngelView({ showToast }: ViewProps) {
       setLoadingAction(null);
     }
   };
-  
-  // Combobox options filtered by debounced search term
-  const filteredSuppliers = useMemo(() => {
-    if (!debouncedSearchTerm) {
-      return sortedSuppliers.map(s => ({ value: s.name, label: s.name }));
-    }
-    return sortedSuppliers
-      .filter(s => s.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase()))
-      .map(s => ({ value: s.name, label: s.name }));
-  }, [sortedSuppliers, debouncedSearchTerm]);
 
   const handleCompleteMission = async (id: string) => {
     if (loadingAction) return;
@@ -360,14 +350,12 @@ export default function AngelView({ showToast }: ViewProps) {
                     <div>
                         <label className="text-xs font-bold text-slate-500 uppercase">1. Farmacia donde Compras <Tooltip text="Elige la farmacia donde harás la compra. Si no aparece, escribe 'Otra' y menciónala en las notas." style="help"/></label>
                         <Combobox
-                            options={filteredSuppliers}
+                            options={supplierOptions}
                             value={selectedSupplier}
                             onChange={setSelectedSupplier}
                             placeholder="Selecciona una farmacia..."
                             searchPlaceholder="Buscar farmacia..."
-                            emptyText="No se encontró la farmacia."
-                            searchTerm={searchTerm}
-                            onSearchTermChange={setSearchTerm}
+                            emptyPlaceholder="No se encontró la farmacia."
                         />
                         {selectedSupplier && (() => {
                           const supplier = SUPPLIERS.find(s => s.name === selectedSupplier);

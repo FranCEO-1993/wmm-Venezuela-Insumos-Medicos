@@ -19,19 +19,36 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 
-interface ComboboxProps {
-    options: { label: string; value: string; }[];
-    value: string;
-    onChange: (value: string) => void;
-    placeholder?: string;
-    searchPlaceholder?: string;
-    emptyText?: string;
-    searchTerm?: string;
-    onSearchTermChange?: (value: string) => void;
+export interface ComboBoxOption {
+  value: string
+  label: string
 }
 
-export function Combobox({ options, value, onChange, placeholder, searchPlaceholder, emptyText, searchTerm, onSearchTermChange }: ComboboxProps) {
+interface ComboBoxProps {
+  options: ComboBoxOption[]
+  value?: string
+  onChange: (value: string) => void
+  placeholder?: string
+  searchPlaceholder?: string
+  emptyPlaceholder?: string
+  className?: string
+}
+
+export function Combobox({
+  options,
+  value,
+  onChange,
+  placeholder = "Select an option...",
+  searchPlaceholder = "Search...",
+  emptyPlaceholder = "No results found.",
+  className,
+}: ComboBoxProps) {
   const [open, setOpen] = React.useState(false)
+
+  const selectedOption = React.useMemo(() => 
+    options.find((option) => option.value.toLowerCase() === value?.toLowerCase()),
+    [options, value]
+  )
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -40,40 +57,31 @@ export function Combobox({ options, value, onChange, placeholder, searchPlacehol
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between"
+          className={cn("w-full justify-between", className)}
         >
-          {value
-            ? options.find((option) => option.value.toLowerCase() === value.toLowerCase())?.label
-            : placeholder ?? "Select option..."}
+          {selectedOption ? selectedOption.label : placeholder}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+      <PopoverContent className="w-[--radix-popover-trigger-width] max-h-[--radix-popover-content-available-height] p-0">
         <Command>
-          <CommandInput 
-            placeholder={searchPlaceholder ?? "Search..."} 
-            value={searchTerm}
-            onValueChange={onSearchTermChange}
-          />
+          <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
-            <CommandEmpty>{emptyText ?? "No results found."}</CommandEmpty>
+            <CommandEmpty>{emptyPlaceholder}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem
                   key={option.value}
-                  value={option.label} // Search by label
-                  onSelect={(currentLabel) => {
-                    const selectedOption = options.find(opt => opt.label.toLowerCase() === currentLabel.toLowerCase());
-                    if (selectedOption) {
-                      onChange(selectedOption.value === value ? "" : selectedOption.value)
-                    }
+                  value={option.value}
+                  onSelect={(currentValue) => {
+                    onChange(currentValue === value ? "" : currentValue)
                     setOpen(false)
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      value.toLowerCase() === option.value.toLowerCase() ? "opacity-100" : "opacity-0"
+                      value === option.value ? "opacity-100" : "opacity-0"
                     )}
                   />
                   {option.label}
