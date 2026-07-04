@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X, Store, RotateCcw, Phone } from 'lucide-react';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X, Store, RotateCcw, Phone, ClipboardList } from 'lucide-react';
 import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps, Mission } from '@/lib/types';
@@ -97,6 +97,54 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
     setProcessingBatch(null);
   };
 
+  /** Copy a WhatsApp-friendly summary of the current filtered missions to clipboard */
+  const exportSummary = () => {
+    const statusLabels: Record<string, string> = {
+      pending_verification: 'SOS por Verificar',
+      open: 'Abierta',
+      angel_assigned: 'Ángel Asignado',
+      active: 'Activa (comprando)',
+      pending_funds: 'Pendiente Zelle',
+      funded: 'Zelle Enviado',
+      en_route: 'En Ruta',
+      completed: 'Completada',
+      delivery_confirmed: 'Confirmada',
+      rejected: 'Rechazada',
+    };
+    const lines: string[] = [];
+    const now = new Date();
+    lines.push(`📊 RESUMEN WMM RESCATE`);
+    lines.push(`📅 ${now.toLocaleDateString('es-VE')} — ${now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' })}`);
+    lines.push(`📋 Filtradas: ${filteredMissions.length} de ${missions.length} misiones`);
+    lines.push('');
+    // Group by status
+    const groups = new Map<string, Mission[]>();
+    for (const m of filteredMissions) {
+      const arr = groups.get(m.status) ?? [];
+      arr.push(m);
+      groups.set(m.status, arr);
+    }
+    for (const [status, items] of groups) {
+      lines.push(`▸ ${statusLabels[status] ?? status}: ${items.length}`);
+      for (const m of items) {
+        const cost = m.cost ? ` $${m.cost}` : '';
+        const angel = m.angelName ? ` → ${m.angelName}` : '';
+        const cat = m.category ? ` [${m.category}]` : '';
+        lines.push(`  • ${m.hospital} — ${m.contactName} (${m.phone})${angel}${cost}${cat}`);
+      }
+      lines.push('');
+    }
+    // Total $ pending
+    const totalPending = filteredMissions
+      .filter(m => m.status === 'pending_funds' && m.cost)
+      .reduce((sum, m) => sum + Number(m.cost ?? 0), 0);
+    if (totalPending > 0) {
+      lines.push(`💰 Zelle pendiente: $${totalPending}`);
+    }
+    navigator.clipboard.writeText(lines.join('\n'));
+    showToast(`Resumen de ${filteredMissions.length} misiones copiado al portapapeles`);
+  };
+
   // Show pending actions badge in browser tab
   useTabBadge(totalActions, 'admin');
 
@@ -134,6 +182,10 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
               <ListTodo size={18}/>
               Acciones ({totalActions}) <Tooltip text="Centro de control rápido para atender SOS y Zelles pendientes." style="info"/>
               {totalActions > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 ring-2 ring-white text-[10px] animate-pulse">{totalActions}</span>}
+          </button>
+          <button onClick={exportSummary} className="bg-white border border-slate-200 text-slate-600 font-bold text-sm px-3 py-2 rounded-xl shadow-sm flex items-center gap-2 hover:bg-slate-50 transition-colors" title="Copiar resumen al portapapeles">
+              <ClipboardList size={16}/>
+              Resumen
           </button>
       </div>
 
@@ -201,7 +253,7 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
           Filtrado: {filteredMissions.length} de {missions.length} misiones
           {(searchQuery || statusFilter !== 'todos') && (
             <button
-              onClick={() => { setSearchQuery(''); setStatusFilter('todos'); }}
+              onClick={() => { setSearchQuery(''); setStatusFilter('todos'); setCategoryFilter('todas'); setDateFilter('all'); }}
               className="text-teal-600 font-bold hover:underline ml-1"
             >
               Limpiar filtros

@@ -1,22 +1,35 @@
-# STATUS — ClickUp Task Wikipedia Crawler
-Updated: 2026-07-02 21:00 by HERMES MAIN
-Branch: (cron - no branch)
+# STATUS — wmm-venezuela-rescate
+Updated: 2026-07-12 23:30 by HERMES MAIN (cron)
+Branch: main (no branch created — direct improvements on main)
 
 ## Build State
-- Crawl: ✓ completed one loop
-- Last commit: (cron — no code changes, only data + state)
+- typecheck: ✓ clean
+- build: ✓ clean
+- Last commit: (working tree — uncommitted changes from multiple cron sessions)
 
 ## What Was Done This Session
-- Crawled ClickUp List **901707653724** ("TP - Pre Onboarding", Folder: TP Folder, Space: Clients Lists)
-- Fetched 17 tasks from the pre-onboarding checklist
-- Classified all as WMM Internal → wmm-hub → Project Management → Chore
-- Appended tasks under a new **Initiative: Pre-Onboarding Checklist** section in WMM_Task_Wikipedia.md
-- Updated Last Updated timestamp to 2026-07-02T21:00:00Z
-- Updated _status/clickup_crawler_state.json: added list to processed_lists, updated last_crawl
+1. **Fixed suppliers.ts syntax error:** Removed premature `},` at line 2653 that closed the SUPPLIERS array early, orphaning 14 supplier entries on lines 2654-2989
+2. **Data Enrichment:** Added 10 verified Caracas medical suppliers covering 3 underserved hospital areas — Hospital Periférico de Coche (Farmapatria, Unimedical, Farmatodo), Hospital San Juan de Dios / La Candelaria (Farmacia interna, Farmapatria, Farmahorro), and 23 de Enero / Catia (Farmapatria, Danfra, Farmatodo, Locatel). All verified via Instagram, Infoguía, and company websites.
+3. **UX Fix (AdminView):** Fixed "Limpiar filtros" button — was only resetting searchQuery and statusFilter, now also resets categoryFilter and dateFilter
+4. **New Feature (AdminView):** Added "Resumen" (Export Summary) button — one-tap copies a WhatsApp-friendly formatted summary of all filtered missions to clipboard, grouped by status with hospital, contact, phone, angel, cost. Includes total pending Zelle amount. Designed for shift handoffs and WhatsApp group reporting.
 
-## Next Actions
-1. Continue crawling remaining unprocessed lists with tasks (next in line: 901708988089 "TP - Onboarding", 16 tasks)
-2. Move to next space "WMM - Weekly Work" when all Clients Lists are done
+## What Was Done in Prior Sessions (Uncommitted)
+- Fixed React hooks violation in AngelView (useMemo inside .map())
+- Fixed priority sort comparison bug in AngelView
+- Added "NUEVA" badge for realtime missions
+- Added memoized supplier-phone lookup
+- Added admin angel phone display + WhatsApp notify in pending-funds view
+- Added ~16+ verified suppliers near major hospitals
+- Added `lib/utils.ts` additions
+
+## Next 3 Actions
+1. Commit all accumulated changes and push to remote when Fran gives go
+2. Consider adding `last_seen_at` per-user to persist "new" state across sessions
+3. Add SMS push notification for Angels when a high-priority mission appears
 
 ## Open Blockers / §18 Risks
-- None
+- None known — all changes are local, no env vars, no DB schema, no keys
+- Uncommitted changes span multiple cron sessions — consider squashing before push
+
+## Codebase Memory
+- index_status: ⚠ stale — run `index_repository` after commit
