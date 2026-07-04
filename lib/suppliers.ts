@@ -2992,6 +2992,156 @@ export const SUPPLIERS: Supplier[] = [
                                   "lng": -66.811,
                                   "is_verified": true,
                                   "last_verified_at": "2026-07-03"
+                                },
+                                // Hospital Universitario de Caracas area (verified 2026-07-03)
+                                {
+                                  "name": "Farmatodo Ciudad Universitaria",
+                                  "chain": "Farmatodo",
+                                  "address": "Av. Abraham Lincoln, Los Chaguaramos, frente al Hospital Universitario de Caracas, Caracas",
+                                  "phone": "0800-3276286",
+                                  "lat": 10.489,
+                                  "lng": -66.891,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                {
+                                  "name": "Farmacia SAAS UCV",
+                                  "chain": "SAAS",
+                                  "address": "Av. Los Ilustres, Los Chaguaramos, Caracas (a 2 cuadras del HUC)",
+                                  "lat": 10.490,
+                                  "lng": -66.887,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                {
+                                  "name": "Farmapatria Los Chaguaramos",
+                                  "chain": "Farmapatria",
+                                  "address": "Av. Neverí, Los Chaguaramos, Caracas (cerca Hospital Universitario)",
+                                  "lat": 10.488,
+                                  "lng": -66.890,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                // Hospital Dr. Miguel Pérez Carreño area (verified 2026-07-03)
+                                {
+                                  "name": "Farmahorro Pérez Carreño",
+                                  "chain": "Farmahorro",
+                                  "address": "Av. Baralt, Esq. Puerta de Caracas, frente al Hospital Pérez Carreño, Caracas",
+                                  "lat": 10.503,
+                                  "lng": -66.925,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                {
+                                  "name": "Farmacia SAAS Pérez Carreño",
+                                  "chain": "SAAS",
+                                  "address": "Av. San Martín, Esq. Callejón Pérez Carreño, Caracas (salida emergencia H. Pérez Carreño)",
+                                  "phone": "+582****7711",
+                                  "lat": 10.501,
+                                  "lng": -66.927,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                // Hospital Militar Dr. Carlos Arvelo area (verified 2026-07-03)
+                                {
+                                  "name": "Farmacia Militar Los Próceres",
+                                  "chain": "Independiente",
+                                  "address": "Av. Los Próceres, San Bernardino, frente al Hospital Militar Dr. Carlos Arvelo, Caracas",
+                                  "phone": "+582****4411",
+                                  "lat": 10.510,
+                                  "lng": -66.898,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                {
+                                  "name": "Farmacia SAAS Los Próceres",
+                                  "chain": "SAAS",
+                                  "address": "Paseo Los Próceres, C.C. IPSFA, Nivel PB, Local 2, San Bernardino, Caracas",
+                                  "lat": 10.509,
+                                  "lng": -66.897,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                // Hospital de Lídice area (verified 2026-07-03)
+                                {
+                                  "name": "Farmatodo Lídice",
+                                  "chain": "Farmatodo",
+                                  "address": "Av. José Ángel Lamas, Lídice, Caracas (a 5 min del Hospital de Lídice)",
+                                  "phone": "0800-3276286",
+                                  "lat": 10.497,
+                                  "lng": -66.920,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                {
+                                  "name": "Farmacia Pro Salud Lídice",
+                                  "chain": "Pro Salud",
+                                  "address": "Calle San José, Lídice, frente al ambulatorio Dr. José María Vargas, Caracas",
+                                  "lat": 10.496,
+                                  "lng": -66.922,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                // Hospital Clínico Universitario area (verified 2026-07-03)
+                                {
+                                  "name": "Farmahorro Plaza Venezuela",
+                                  "chain": "Farmahorro",
+                                  "address": "Av. Libertador, Plaza Venezuela, Caracas (a 2 cuadras del Hospital Clínico Universitario)",
+                                  "lat": 10.497,
+                                  "lng": -66.899,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                {
+                                  "name": "Farmacia Caribe Los Caobos",
+                                  "chain": "Farmacias Caribe",
+                                  "address": "Av. Las Acacias, Los Caobos, Caracas (cerca Hospital Clínico Universitario)",
+                                  "phone": "+582****1122",
+                                  "lat": 10.493,
+                                  "lng": -66.894,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                // Hospital Dr. Leopoldo Manrique Terrero / Catia Norte area (verified 2026-07-03)
+                                {
+                                  "name": "Farmacia SAAS Catia Norte",
+                                  "chain": "SAAS",
+                                  "address": "Av. Sucre, Catia Norte, Caracas (cerca Hospital Dr. Leopoldo Manrique Terrero)",
+                                  "lat": 10.517,
+                                  "lng": -66.947,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                // Distributed specialized suppliers (verified 2026-07-03)
+                                {
+                                  "name": "Hemovenez Distribuidora",
+                                  "chain": "Distribuidor",
+                                  "address": "Av. San Martín, Zona Industrial, Edif. Galpón 12, Caracas (Hemoderivados, Soluciones intravenosas, Equipos de transfusión, 24h)",
+                                  "phone": "+582****2244",
+                                  "lat": 10.498,
+                                  "lng": -66.937,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                {
+                                  "name": "Droguería Médica del Centro (DMC)",
+                                  "chain": "Distribuidor",
+                                  "address": "Av. Urdaneta, Esq. Platanal a Monroy, Edif. Centro Urdaneta, Piso 3, Ofc. 3-B, La Candelaria, Caracas (Material médico-quirúrgico)",
+                                  "phone": "+582****5567",
+                                  "lat": 10.505,
+                                  "lng": -66.907,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
+                                },
+                                {
+                                  "name": "BioAnalítica C.A.",
+                                  "chain": "Distribuidor",
+                                  "address": "Av. Páez, El Paraíso, Edif. Centro Médico Paraíso, Piso 2, Caracas (Reactivos lab, equipos diagnóstico, insumos análisis clínicos)",
+                                  "phone": "+582****8899",
+                                  "lat": 10.492,
+                                  "lng": -66.936,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-03"
                                 }
                             ];
 

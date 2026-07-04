@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X, Store, RotateCcw } from 'lucide-react';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X, Store, RotateCcw, Phone } from 'lucide-react';
 import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps, Mission } from '@/lib/types';
@@ -277,6 +277,14 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
                   <div>
                     <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Ángel en caja</p>
                     <p className="font-bold text-slate-900 flex items-center gap-1"><User size={14} className="text-emerald-500"/> {m.angelName}</p>
+                    {m.angel_phone && (
+                      <a
+                        href={`tel:${m.angel_phone}`}
+                        className="text-xs text-blue-600 font-bold flex items-center gap-1 mt-1 hover:underline"
+                      >
+                        <Phone size={12} /> {m.angel_phone}
+                      </a>
+                    )}
                     <p className="text-xs text-slate-500 mt-1">Destino: {m.hospital}</p>
                   </div>
                   <div className="flex items-start gap-3">
@@ -293,8 +301,16 @@ export default function AdminView({ missions, updateMission, showToast }: ViewPr
                   {m.supplier_name && (<div className="mt-2 flex items-center gap-2 text-xs text-slate-500 bg-white p-3 rounded-lg border border-slate-200"><Store size={14} className="text-teal-500 shrink-0"/><span className="font-semibold text-slate-700">Farmacia:</span> {m.supplier_name}</div>)}
                   {m.angelNotes && (<div className="mt-4 border-t border-slate-200 pt-3"><p className="text-[10px] text-amber-600 uppercase font-bold mb-1 flex items-center gap-1"><MessageSquare size={12}/> Notas del Ángel</p><p className="text-sm text-slate-700 italic bg-amber-50 p-2 rounded border border-amber-200">&ldquo;{m.angelNotes}&rdquo;</p></div>)}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-stretch">
                     <button onClick={() => approveFunds(m.id)} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-xl flex justify-center items-center gap-2 shadow-sm transition-all"><CheckSquare size={20} /> CONFIRMAR ZELLE <Tooltip text="Marca el Zelle como enviado. El Ángel recibirá la notificación y podrá pagar en la tienda." style="info"/></button>
+                    {m.angel_phone && (
+                      <WaButton
+                        phone={m.angel_phone}
+                        message={`WMM RESCATE: ¡Hola ${m.angelName}! Admin te ha enviado $${m.cost ?? ''} por Zelle para la compra en ${m.supplier_name || 'la farmacia'}. Confirma que lo recibiste. ¡Gracias por tu servicio! 🚀`}
+                        label="Notificar"
+                        className="bg-blue-50 border border-blue-200 text-blue-700 rounded-xl px-3"
+                      />
+                    )}
                     <button onClick={() => rejectFunds(m.id)} className={rejectBtn} title="Rechazar Monto"><XCircle size={20} /></button>
                 </div>
               </div>

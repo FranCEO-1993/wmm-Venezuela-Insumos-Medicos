@@ -1,13 +1,13 @@
 'use client';
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard, Activity, PartyPopper, MessageSquareText, ListTodo } from 'lucide-react';
+import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { MapPin, Clock, AlertTriangle, DollarSign, Send, CheckCircle, Truck, Phone, Navigation, Store, Siren, Map, FileText, UploadCloud, ChevronRight, Clipboard, Activity, PartyPopper, MessageSquareText, ListTodo, Search } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import ImageUploader from '@/components/ui/image-uploader';
 import { claimMission } from '@/lib/services/rpc-service';
 import { CATEGORIES } from '@/lib/constants';
 import { SUPPLIERS, SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
-import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN, generateWaLink } from '@/lib/utils';
+import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN, generateWaLink, getSmartSupplierMatches, getSupplierIndex, type SupplierMatchScore } from '@/lib/utils';
 import type { Mission, MissionStatus, ViewProps, Supplier } from '@/lib/types';
 import { Combobox } from '@/components/ui/combobox';
 import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
@@ -32,8 +32,24 @@ const tabClass = (active: boolean) =>
  * Only recalculates when location moves more than ~100m to prevent excessive recalculation
  */
 function useSupplierDistances(location: Coords | null): Supplier[] {
+  const prevLocationRef = useRef<Coords | null>(null);
+  
   return useMemo(() => {
     if (!location) return SORTED_SUPPLIERS_ALPHA;
+    
+    // Only recalculate if location changed significantly (> ~100m)
+    const prev = prevLocationRef.current;
+    if (prev) {
+      const dist = calculateDistance(prev.lat, prev.lng, location.lat, location.lng);
+      if (dist < 0.1) { // Less than 100m - use cached result
+        return SORTED_SUPPLIERS_ALPHA.map(s => ({
+          ...s,
+          distance: calculateDistance(prev.lat, prev.lng, s.lat, s.lng)
+        })).sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+      }
+    }
+    
+    prevLocationRef.current = location;
     
     // Calculate distances once and return enriched suppliers
     const withDistances = SUPPLIERS.map(s => ({
@@ -129,6 +145,12 @@ export default function AngelView({ missions, updateMission, showToast, loading 
 
   // Suppliers sorted by proximity (optimized: uses dedicated hook to prevent recalculation)
   const sortedSuppliers = useSupplierDistances(location);
+
+  // Memoized: suppliers-with-phone sorted by nearest to angel location
+  const suppliersWithPhoneNearest3 = useMemo(() => {
+    if (!location) return [];
+    return findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.phone), 3);
+  }, [location]);
 
   const handleRequestFunds = async (id: string) => {
     if (loadingAction) return;
@@ -266,7 +288,7 @@ export default function AngelView({ missions, updateMission, showToast, loading 
                           <MessageSquareText size={12} /> Cotización Rápida (WhatsApp)
                         </p>
                         <div className="space-y-2">
-                          {findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.phone), 3).map(({ point: supplier, distanceKm }) => (
+                          {suppliersWithPhoneNearest3.map(({ point: supplier, distanceKm }) => (
                             <button
                               key={supplier.name}
                               onClick={() => {
@@ -488,6 +510,13 @@ Insumos:
                   const CatInfo = CATEGORIES[m.category];
                   let distDisplay: string | null = null;
                   if (location && m.lat != null && m.lng != null) distDisplay = `${calculateDistance(location.lat, location.lng, m.lat, m.lng).toFixed(1)} km`;
+                  
+                  // Smart supplier matches for this mission
+                  const smartMatches = useMemo(() => {
+                    if (!location || !m.lat || !m.lng) return [];
+                    return getSmartSupplierMatches(m.items, location.lat, location.lng, m.lat, m.lng, SUPPLIERS, 3);
+                  }, [location, m.items, m.lat, m.lng]);
+                  
                   return (
                     <div key={m.id} className={`${m.extremeUrgency ? 'bg-red-50 border-red-300 ring-1 ring-red-500/15' : 'bg-white border-slate-200'} rounded-2xl p-5 border shadow-sm relative transition-all hover:shadow-md`}>
                       <div className="flex justify-between items-start mb-3">
@@ -497,6 +526,43 @@ Insumos:
                       <h3 className={`text-xl font-bold mb-1 leading-tight ${m.extremeUrgency ? 'text-red-600' : 'text-slate-900'}`}>{m.hospital}</h3>
                       <p className="text-xs text-slate-500 mb-4">{m.address}</p>
                       {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex items-center gap-1 mb-4 uppercase animate-pulse shadow-sm"><Siren size={12}/> Prioridad Absoluta</div>}
+                      {location && smartMatches.length > 0 && (
+                        <div className="mb-3 p-3 bg-teal-50 border border-teal-200 rounded-xl animate-in fade-in">
+                          <p className="text-[10px] text-teal-700 font-bold uppercase tracking-wider mb-2 flex items-center gap-1">
+                            <MessageSquareText size={12} /> Mejores farmacias para estos insumos
+                          </p>
+                          <div className="space-y-1.5">
+                            {smartMatches.map((match, i) => (
+                              <button
+                                key={match.supplier.name}
+                                onClick={() => {
+                                  const message = `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\\n${m.items.map(it => `- ${it}`).join('\\n')}\\n¿Me pueden confirmar disponibilidad y precio?`;
+                                  window.open(generateWaLink(match.supplier.phone!, message), '_blank', 'noopener,noreferrer');
+                                  showToast(`Abriendo WhatsApp con ${match.supplier.name}`);
+                                }}
+                                className="w-full bg-white border border-teal-200 text-slate-800 text-[11px] font-bold px-3 py-2 rounded-lg hover:bg-teal-50 transition-all flex justify-between items-center gap-2"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-white text-[9px] font-bold ${i === 0 ? 'bg-teal-500' : i === 1 ? 'bg-blue-500' : 'bg-slate-400'}`}>
+                                    {i + 1}
+                                  </span>
+                                  <span className="truncate">{match.supplier.name}</span>
+                                  {match.matchedSpecializations.length > 0 && (
+                                    <span className="text-[8px] bg-teal-100 text-teal-700 px-1.5 py-0.5 rounded font-mono">
+                                      {match.matchedSpecializations.join(', ')}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-teal-600 text-[10px] font-mono bg-teal-50 px-2 py-0.5 rounded">{match.distanceKm.toFixed(1)} km</span>
+                                  <span className="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-mono">{match.matchScore}%</span>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                          <p className="text-[9px] text-teal-600 mt-2 text-center">Ordenadas por: coincidencia de insumos + distancia + verificación</p>
+                        </div>
+                      )}
                       <div className="flex gap-2">
                         <button onClick={() => handleTakeMission(m.id)} disabled={loadingAction === m.id} className={`flex-1 ${m.extremeUrgency ? 'bg-red-600 hover:bg-red-500' : CatInfo.color + ' hover:brightness-105'} text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}>{loadingAction === m.id ? 'Cargando...' : 'TOMAR MISIÓN'} <ChevronRight size={20}/></button>
                         <div className="flex gap-1">
