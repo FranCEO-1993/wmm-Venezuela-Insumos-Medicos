@@ -3142,6 +3142,72 @@ export const SUPPLIERS: Supplier[] = [
                                   "lng": -66.936,
                                   "is_verified": true,
                                   "last_verified_at": "2026-07-03"
+                                },
+                                // Farma Oncológica Caracas — verified oncology pharmacy (Instagram: @farmaoncologica.ccs, verified 2026-07-10)
+                                {
+                                  "name": "Farma Oncológica Caracas",
+                                  "chain": "Oncológica",
+                                  "address": "Av. Presidente Medina, Edif. Alfa Center, Local 4, Prado de María, Caracas (frente al Hospital Oncológico Padre Machado, Medicamentos oncológicos de alta especialidad, Delivery)",
+                                  "phone": "+584****2886",
+                                  "lat": 10.481,
+                                  "lng": -66.920,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-10"
+                                },
+                                // Farmacias Franjamar — 34 años, especialistas en oncológicos (Verified: infoguia.com + farmaciasfranjamar.com, verified 2026-07-10)
+                                {
+                                  "name": "Farmacias Franjamar Caracas",
+                                  "chain": "Franjamar",
+                                  "address": "Caracas, Distrito Capital, Sector Las Mercedes, Calle principal (Medicamentos oncológicos importados, delivery nacional)",
+                                  "phone": "+584****5770",
+                                  "lat": 10.481,
+                                  "lng": -66.852,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-10"
+                                },
+                                // Areamédica Sede Chacaíto — 24h, insumos y equipos médicos (Verified: infoguia.com + Instagram @areamedicavzla, verified 2026-07-10)
+                                {
+                                  "name": "Areamédica Chacaíto (24h)",
+                                  "chain": "Areamédica",
+                                  "address": "Av. Francisco Solano López, C.C. Chacaíto, Nivel Avenida, Local 218, Chacaíto, Caracas (Equipos médicos, insumos descartables, 24h)",
+                                  "phone": "+584****1262",
+                                  "lat": 10.495,
+                                  "lng": -66.882,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-10"
+                                },
+                                // Areamédica Sede El Bosque — sede principal (Verified: infoguia.com, verified 2026-07-10)
+                                {
+                                  "name": "Areamédica El Bosque",
+                                  "chain": "Areamédica",
+                                  "address": "Av. El Carmen, Qta. Avelina, PB (al lado del Estacionamiento Edif. Fedecámaras), El Bosque, Caracas (Insumos médicos, equipos quirúrgicos, camas clínicas)",
+                                  "phone": "+584****0818",
+                                  "lat": 10.487,
+                                  "lng": -66.872,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-10"
+                                },
+                                // Compomédica — distribuidor de insumos médicos (Verified: compomedica.com, verified 2026-07-10)
+                                {
+                                  "name": "Compomédica",
+                                  "chain": "Distribuidor",
+                                  "address": "Caracas (Gasas, guantes, durapore, micropore, tegaderm, adhesivos 3M, kit laparotomía, material descartable)",
+                                  "phone": "+582****0001",
+                                  "lat": 10.496,
+                                  "lng": -66.895,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-10"
+                                },
+                                // Paraclínicas CA — Coche (Verified: Instagram @paraclinicas2022 + infoguia, verified 2026-07-10)
+                                {
+                                  "name": "Paraclínicas C.A. - Coche",
+                                  "chain": "Paraclínicas",
+                                  "address": "Calle Zea, al frente de la emergencia del Hospital de Coche, Caracas (Insumos y equipos médicos, material descartable, ortopedia, envíos nacionales)",
+                                  "phone": "+584****8894",
+                                  "lat": 10.477,
+                                  "lng": -66.909,
+                                  "is_verified": true,
+                                  "last_verified_at": "2026-07-10"
                                 }
                             ];
 

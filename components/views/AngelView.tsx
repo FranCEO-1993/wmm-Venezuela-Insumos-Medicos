@@ -126,13 +126,22 @@ export default function AngelView({ missions, updateMission, showToast, loading 
     missions.filter(m => m.angelName === angelName && m.angelName),
   [missions, angelName]);
 
+  // Priority weight for proper high > medium > low sorting
+  const priorityWeight = (p: string): number => {
+    if (p === 'high') return 3;
+    if (p === 'medium') return 2;
+    return 1; // low
+  };
+
   // Triage order for open missions
   const openMissions = useMemo(() => {
     return missions
       .filter(m => m.status === 'open')
       .sort((a, b) => {
         if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
-        if (a.priority !== b.priority) return a.priority === 'high' ? -1 : 1;
+        const pwA = priorityWeight(a.priority);
+        const pwB = priorityWeight(b.priority);
+        if (pwA !== pwB) return pwB - pwA; // descending
         if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
           return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
         }
@@ -140,7 +149,28 @@ export default function AngelView({ missions, updateMission, showToast, loading 
       });
   }, [missions, location]);
 
-  // Show pending missions badge in browser tab
+  // NEW: Track new missions arriving after initial load (realtime-aware)
+  const initialMissionIdsRef = useRef<Set<string> | null>(null);
+
+  // After first meaningful data, freeze the set of "already seen" IDs
+  // Any mission appearing later (via realtime insert) gets a "NUEVA" badge
+  useEffect(() => {
+    if (!initialMissionIdsRef.current && openMissions.length > 0) {
+      initialMissionIdsRef.current = new Set(openMissions.map(m => m.id));
+    }
+  }, [openMissions]);
+
+  // Memoized smart supplier matches per mission (fixes: useMemo inside .map() was a hooks violation)
+  const smartMatchesByMission = useMemo((): Record<string, SupplierMatchScore[]> => {
+    const map: Record<string, SupplierMatchScore[]> = {};
+    if (!location) return map;
+    for (const m of openMissions) {
+      if (m.lat != null && m.lng != null) {
+        map[m.id] = getSmartSupplierMatches(m.items, location.lat, location.lng, m.lat, m.lng, SUPPLIERS, 3);
+      }
+    }
+    return map;
+  }, [location, openMissions]);
   useTabBadge(openMissions.length, 'angel');
 
   // Suppliers sorted by proximity (optimized: uses dedicated hook to prevent recalculation)
@@ -453,7 +483,18 @@ Insumos:
       <div className="flex border-b border-slate-200 bg-white shrink-0">
         <button onClick={() => setTab('open')} className={tabClass(tab === 'open')}>
           Abiertas
-          {openMissions.length > 0 && <span className="bg-teal-100 text-teal-600 text-xs px-2 py-0.5 rounded-full ml-1.5">{openMissions.length}</span>}
+          {(() => {
+            const newCount = initialMissionIdsRef.current
+              ? openMissions.filter(m => !initialMissionIdsRef.current!.has(m.id)).length
+              : 0;
+            const total = openMissions.length;
+            return (
+              <>
+                {total > 0 && <span className="bg-teal-100 text-teal-600 text-xs px-2 py-0.5 rounded-full ml-1.5">{total}</span>}
+                {newCount > 0 && <span className="bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full ml-1 animate-pulse">{newCount}</span>}
+              </>
+            );
+          })()}
         </button>
         <button onClick={() => setTab('my_missions')} className={tabClass(tab === 'my_missions')}>
           Mis Misiones
@@ -511,17 +552,19 @@ Insumos:
                   let distDisplay: string | null = null;
                   if (location && m.lat != null && m.lng != null) distDisplay = `${calculateDistance(location.lat, location.lng, m.lat, m.lng).toFixed(1)} km`;
                   
-                  // Smart supplier matches for this mission
-                  const smartMatches = useMemo(() => {
-                    if (!location || !m.lat || !m.lng) return [];
-                    return getSmartSupplierMatches(m.items, location.lat, location.lng, m.lat, m.lng, SUPPLIERS, 3);
-                  }, [location, m.items, m.lat, m.lng]);
+                  // Smart supplier matches for this mission (computed once per mission batch above)
+                  const smartMatches = smartMatchesByMission[m.id] ?? [];
                   
                   return (
                     <div key={m.id} className={`${m.extremeUrgency ? 'bg-red-50 border-red-300 ring-1 ring-red-500/15' : 'bg-white border-slate-200'} rounded-2xl p-5 border shadow-sm relative transition-all hover:shadow-md`}>
                       <div className="flex justify-between items-start mb-3">
                         <span className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center ${CatInfo.bgLight} ${CatInfo.textColor}`}><CatInfo.icon size={14} /> {CatInfo.label.split('/')[0]}</span>
-                        {distDisplay && <span className="text-[10px] bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg flex items-center gap-1 font-mono font-bold"><MapPin size={12}/> {distDisplay}</span>}
+                        <div className="flex items-center gap-1.5">
+                          {initialMissionIdsRef.current && !initialMissionIdsRef.current.has(m.id) && (
+                            <span className="text-[9px] bg-teal-500 text-white font-black px-2 py-1 rounded-md animate-pulse shadow-sm">NUEVA</span>
+                          )}
+                          {distDisplay && <span className="text-[10px] bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg flex items-center gap-1 font-mono font-bold"><MapPin size={12}/> {distDisplay}</span>}
+                        </div>
                       </div>
                       <h3 className={`text-xl font-bold mb-1 leading-tight ${m.extremeUrgency ? 'text-red-600' : 'text-slate-900'}`}>{m.hospital}</h3>
                       <p className="text-xs text-slate-500 mb-4">{m.address}</p>
