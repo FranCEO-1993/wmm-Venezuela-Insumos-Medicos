@@ -96,7 +96,7 @@ export const OpenMissionCard = memo(function OpenMissionCard({
                 key={match.supplier.name}
                 onClick={() => {
                   const message = `Hola, soy un Ángel de WMM Rescate. Necesito cotizar los siguientes insumos:\n${m.items
-                    .map((it) => `- ${it}`)
+                    .map((it) => `- ${it.quantity}x ${it.name}`)
                     .join('\n')}\n¿Me pueden confirmar disponibilidad y precio?`;
                   window.open(
                     generateWaLink(match.supplier.phone!, message),
@@ -266,7 +266,7 @@ export const MyMissionCard = memo(function MyMissionCard({
           {m.hospital} •{' '}
           <span className="font-normal text-slate-500">{m.address}</span>
         </p>
-        <p className="text-xs text-slate-500 mb-3">{m.items.join(', ')}</p>
+        <p className="text-xs text-slate-500 mb-3">{m.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}</p>
 
         {/* Celebration for delivery_confirmed */}
         {isConfirmed && (

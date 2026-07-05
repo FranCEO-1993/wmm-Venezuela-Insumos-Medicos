@@ -30,8 +30,9 @@ const INITIAL_STATE: Mission[] = INITIAL_MISSIONS.map(cloneMission);
 
 export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
   const [missions, setMissions] = useState<Mission[]>(INITIAL_STATE);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const isMounted = useRef(true);
+  const initDone = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -39,13 +40,27 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
     };
   }, []);
 
+  // Mark initial load complete on first render
+  useEffect(() => {
+    if (!initDone.current) {
+      // Small delay to simulate data fetch, then hide loading skeleton once
+      const timer = setTimeout(() => {
+        if (isMounted.current) {
+          initDone.current = true;
+          setLoading(false);
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   const updateMission = useCallback(async (
     id: string,
     data: Partial<Mission>,
     logMsg: string,
   ) => {
-    setLoading(true);
-    // Simulate a brief async hop so UI shows loading indicator
+    // Add a small async hop for state batching but DON'T set loading=true
+    // This prevents the loading skeleton from flickering on every status update
     await new Promise(r => setTimeout(r, 80));
 
     if (!isMounted.current) return;
@@ -104,8 +119,6 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
         });
       });
     });
-
-    setLoading(false);
   }, []);
 
   // Memoize result to keep reference stable for consumers

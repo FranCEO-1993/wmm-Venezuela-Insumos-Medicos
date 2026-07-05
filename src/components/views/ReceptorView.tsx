@@ -12,7 +12,7 @@ import ShareMission from '@/components/ui/ShareMission';
 import { HOSPITALS, SORTED_HOSPITALS } from '@/lib/hospitals';
 import { Combobox, ComboBoxOption } from '@/components/ui/combobox';
 
-import QuickRequest from '@/components/dashboard/doctor/QuickRequest';
+import QuickRequest from '@/components/dashboard/doctor/quick-request';
 
 const RECEPTOR_PHONE_KEY = 'wmm_receptor_phone';
 
@@ -122,11 +122,17 @@ export default function ReceptorView({ showToast }: ViewProps) {
       await updateMission(newId, {
         id: newId,
         category: sos.category,
-        items: sos.items.map((item, index) => ({
-          id: `${newId}-${index}`,
-          name: item,
-          quantity: 1
-        })),
+        items: sos.items.map((item, index) => {
+          // Support both simple string and MissionItem format
+          const parts = item.split(/[xX]\s*/);
+          const name = parts.length > 1 ? parts[1].trim() : item;
+          const qty = parts.length > 1 ? parseInt(parts[0]) || 1 : 1;
+          return {
+            id: `${newId}-${index}`,
+            name,
+            quantity: qty,
+          };
+        }),
         status: 'pending_verification',
         extremeUrgency: sos.urgency,
         priority: sos.urgency ? 'high' : 'medium',
@@ -246,7 +252,10 @@ export default function ReceptorView({ showToast }: ViewProps) {
           <>
             {step === 1 && (
                 <div className="space-y-3 animate-in fade-in">
-                  <QuickRequest />
+                  <QuickRequest onSuccess={(name) => {
+                    showToast(`Solicitud urgente enviada: ${name}`, 'success');
+                    setTab('my_requests');
+                  }} receptorPhone={trackedPhone} />
                   <div className="relative flex items-center gap-3 py-2">
                     <div className="flex-1 h-px bg-slate-200" />
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">O</span>
