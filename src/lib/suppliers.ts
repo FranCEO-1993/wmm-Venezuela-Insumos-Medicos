@@ -530,6 +530,36 @@ export const SUPPLIERS: Supplier[] = [
     "lng": -66.8245,
     "is_verified": false,
     "last_verified_at": null
+  },
+  {
+    "name": "Droguería Nena",
+    "chain": "Droguería Nena",
+    "address": "Av. Casanova, Edificio 127, Local 2, Bello Monte, Caracas",
+    "phone": "02127613333",
+    "lat": 10.493,
+    "lng": -66.884,
+    "is_verified": true,
+    "last_verified_at": "2026-07-06"
+  },
+  {
+    "name": "Farmacia Hollywood",
+    "chain": "Farmacia Hollywood",
+    "address": "Av. Urdaneta, Esquina de Pelota a Punceres, Edif. 26, La Candelaria, Caracas",
+    "phone": "02125643977",
+    "lat": 10.505,
+    "lng": -66.908,
+    "is_verified": true,
+    "last_verified_at": "2026-07-06"
+  },
+  {
+    "name": "Fundación Badan",
+    "chain": "Badan",
+    "address": "Av. Principal de Los Ruices, Edif. Badan, Los Ruices, Caracas",
+    "phone": "02122394622",
+    "lat": 10.495,
+    "lng": -66.837,
+    "is_verified": true,
+    "last_verified_at": "2026-07-06"
   }
 ];
 

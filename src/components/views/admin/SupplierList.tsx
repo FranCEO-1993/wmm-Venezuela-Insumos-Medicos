@@ -1,65 +1,50 @@
 'use client';
-
+import type { ViewProps } from '@/lib/types';
+import { SUPPLIERS } from '@/lib/suppliers';
 import { useState } from 'react';
-import type { Supplier } from '@/lib/types';
-import { Building, Phone, MapPin } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 
-interface SupplierListProps {
-  suppliers: Supplier[];
-}
+export default function SupplierList({ showToast }: ViewProps) {
+  const [searchQuery, setSearchQuery] = useState('');
 
-export default function SupplierList({ suppliers }: SupplierListProps) {
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const filteredSuppliers = suppliers.filter(supplier =>
-    supplier.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (supplier.chain || '').toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredSuppliers = SUPPLIERS.filter(s => 
+    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    s.chain?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.address?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
-    <div>
-      <div className="mb-8">
+    <div className="p-4">
+      <h1 className="text-2xl font-bold text-slate-900 mb-4">Gestión de Proveedores</h1>
+      
+      <div className="relative mb-4">
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
-          placeholder="Buscar por nombre o cadena..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full max-w-lg px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+          placeholder="Buscar por nombre, cadena, dirección..."
+          className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
         />
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery('')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+            aria-label="Limpiar búsqueda"
+          >
+            <X size={14} />
+          </button>
+        )}
       </div>
 
-      <div className="bg-white rounded-2xl shadow-md border border-slate-200">
-        <div className="p-6 border-b border-slate-200">
-          <h2 className="text-lg font-bold text-slate-700">
-            Mostrando {filteredSuppliers.length} de {suppliers.length} proveedores
-          </h2>
-        </div>
-        
-        {filteredSuppliers.length > 0 ? (
-          <ul className="divide-y divide-slate-100">
-            {filteredSuppliers.map((supplier, index) => (
-              <li key={`${supplier.name}-${index}`} className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-                <div className="font-bold text-slate-800 col-span-1 flex items-center gap-3">
-                    <Building className="w-5 h-5 text-slate-400" />
-                    <span>
-                        {supplier.name}
-                        <span className="ml-2 px-2 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 rounded-full">{supplier.chain}</span>
-                    </span>
-                </div>
-                <div className="text-slate-600 col-span-1 flex items-center gap-3 text-sm">
-                    <MapPin className="w-5 h-5 text-slate-400" />
-                    <span>{supplier.address}</span>
-                </div>
-                <div className="text-slate-600 col-span-1 flex items-center gap-3 text-sm font-mono">
-                    <Phone className="w-5 h-5 text-slate-400" />
-                    <span>{supplier.phone || 'N/A'}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="p-10 text-center text-slate-400">No se encontraron proveedores con ese criterio de búsqueda.</p>
-        )}
+      <div className="space-y-3">
+        {filteredSuppliers.map(supplier => (
+          <div key={supplier.name} className="bg-white border border-slate-200 rounded-lg p-4">
+            <h2 className="font-bold text-slate-800">{supplier.name}</h2>
+            <p className="text-sm text-slate-600">{supplier.address}</p>
+            <p className="text-xs text-slate-400 mt-1">{supplier.chain} - {supplier.phone}</p>
+          </div>
+        ))}
       </div>
     </div>
   );
