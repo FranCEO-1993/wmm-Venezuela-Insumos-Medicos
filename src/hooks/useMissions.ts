@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { INITIAL_MISSIONS } from '@/lib/constants';
+import { getMissions } from '@/lib/services/mission-service';
+import { supabase } from '@/lib/supabase/client';
 import type { Mission, MissionLog } from '@/lib/types';
 
 interface UseMissionsConfig {
@@ -10,11 +11,9 @@ interface UseMissionsReturn {
   missions: Mission[];
   updateMission: (id: string, data: Partial<Mission>, logMsg: string) => Promise<void>;
   loading: boolean;
+  error: Error | null;
 }
 
-/**
- * Deep-clone a mission to prevent accidental mutation of state/constants.
- */
 function cloneMission(m: Mission): Mission {
   return {
     ...m,
@@ -23,30 +22,40 @@ function cloneMission(m: Mission): Mission {
   };
 }
 
-/**
- * Stable initial missions — cloned once to avoid mutating the const array.
- */
-const INITIAL_STATE: Mission[] = INITIAL_MISSIONS.map(cloneMission);
-
 export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
-  const [missions, setMissions] = useState<Mission[]>(INITIAL_STATE);
-  const [loading, setLoading] = useState(false);
+  const [missions, setMissions] = useState<Mission[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
   const isMounted = useRef(true);
-  const initDone = useRef(false);
 
   useEffect(() => {
+    isMounted.current = true;
     return () => {
       isMounted.current = false;
     };
   }, []);
 
-  // Mark initial load complete on first render — no artificial delay
   useEffect(() => {
-    if (!initDone.current) {
-      initDone.current = true;
-      // Next tick to allow React to render once with loading=true (for skeleton)
-      setLoading(false);
-    }
+    const fetchMissions = async () => {
+      try {
+        setLoading(true);
+        const fetchedMissions = await getMissions(supabase);
+        if (isMounted.current) {
+          setMissions(fetchedMissions as Mission[]);
+        }
+      } catch (e) {
+        if (isMounted.current) {
+          setError(e as Error);
+        }
+        console.error(e);
+      } finally {
+        if (isMounted.current) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchMissions();
   }, []);
 
   const updateMission = useCallback(async (
@@ -54,7 +63,8 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
     data: Partial<Mission>,
     logMsg: string,
   ) => {
-    // No artificial delay — state batching handles it
+    // NOTE: This only updates local state. A real implementation
+    // would call a service to update the mission in the database.
     if (!isMounted.current) return;
 
     setMissions(prev => {
@@ -72,7 +82,7 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
       };
 
       if (!existing) {
-        // Create new mission if it doesn't exist (for SOS quick-create)
+        // This path is for creating a new mission, e.g., via SOS quick-create
         const newMission = cloneMission({
           id,
           category: 'medica',
@@ -103,10 +113,9 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
     });
   }, []);
 
-  // Memoize result to keep reference stable for consumers
   const result = useMemo<UseMissionsReturn>(
-    () => ({ missions, updateMission, loading }),
-    [missions, updateMission, loading],
+    () => ({ missions, updateMission, loading, error }),
+    [missions, updateMission, loading, error],
   );
 
   return result;

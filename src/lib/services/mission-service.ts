@@ -7,7 +7,32 @@ export async function getMissions(
 ) {
   let query = supabase
     .from('missions')
-    .select('*')
+    .select(
+      `
+      address,
+      priority,
+      urgencyType,
+      id,
+      status,
+      category,
+      logs,
+      hospital,
+      contactName,
+      contactRole,
+      phone,
+      angelName,
+      angel_phone,
+      items,
+      extremeUrgency,
+      cost,
+      angelZelle,
+      supplier_name,
+      angelNotes,
+      receipt_url,
+      delivery_photo_url,
+      created_at
+    `
+    )
     .order('created_at', { ascending: false });
 
   if (searchTerm) {

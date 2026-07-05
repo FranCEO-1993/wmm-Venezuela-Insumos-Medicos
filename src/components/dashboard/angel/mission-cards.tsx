@@ -153,7 +153,7 @@ export const OpenMissionCard = memo(function OpenMissionCard({
               : CatInfo.color + ' hover:brightness-105'
           } text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          {loadingAction === m.id ? 'Cargando...' : 'VER DETALLES'}
+          {loadingAction === m.id ? 'Cargando...' : 'RECLAMAR MISIÓN'}
           <ChevronRight
             size={20}
             className="group-hover:translate-x-0.5 transition-transform"

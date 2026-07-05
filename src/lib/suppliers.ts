@@ -560,6 +560,26 @@ export const SUPPLIERS: Supplier[] = [
     "lng": -66.837,
     "is_verified": true,
     "last_verified_at": "2026-07-06"
+  },
+  {
+    "name": "Droguería San Ignacio",
+    "chain": "Droguería San Ignacio",
+    "address": "C.C. San Ignacio, Nivel Jardín, Local J-30, La Castellana, Caracas",
+    "phone": "02122635339",
+    "lat": 10.493,
+    "lng": -66.86,
+    "is_verified": true,
+    "last_verified_at": "2026-07-05"
+  },
+  {
+    "name": "Locatel Chacao",
+    "chain": "Locatel",
+    "address": "Av. Francisco de Miranda, Edif. La Primera, Chacao, Caracas",
+    "phone": "02122631211",
+    "lat": 10.496,
+    "lng": -66.857,
+    "is_verified": true,
+    "last_verified_at": "2026-07-05"
   }
 ];
 

@@ -115,9 +115,13 @@ export default function AngelView({ showToast }: ViewProps) {
         const pwA = priorityWeight(a.priority);
         const pwB = priorityWeight(b.priority);
         if (pwA !== pwB) return pwB - pwA; // descending
+        
         if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
-          return calculateDistance(location.lat, location.lng, a.lat, a.lng) - calculateDistance(location.lat, location.lng, b.lat, b.lng);
+          const distA = calculateDistance(location.lat, location.lng, a.lat, a.lng);
+          const distB = calculateDistance(location.lat, location.lng, b.lat, b.lng);
+          return distA - distB;
         }
+        
         return 0;
       });
   }, [missions, location]);
