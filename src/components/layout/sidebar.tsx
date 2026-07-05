@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils/cn'; // Assuming a utility for class names
+import { cn } from '@/lib/utils';
 
 // Define navigation items
 const navItems = [

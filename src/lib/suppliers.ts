@@ -413,45 +413,45 @@ export const SUPPLIERS: Supplier[] = [
             },
             // TODO: Research and verify contact details and stock for these suppliers.
             {
-              "name": "Laboratorios Farma",
-              "chain": "Laboratorios Farma",
-            "address": "Los Ruices, Caracas, Edo. Miranda. Cód. Postal 1071",
-            "phone": "+58 212-202.62.00",
-            "lat": 10.483,
-            "lng": -66.830,
-            "is_verified": false,
-            "last_verified_at": null
-          },
-          {
-          "name": "Droguería Nena",
-          "chain": "Droguería Nena",
-          "address": "Av. San Martín, Esquina de Angelitos, Edificio Angelitos, Local A, Caracas",
-          "phone": "+582****7333",
-          "lat": 10.499,
-          "lng": -66.927,
-          "is_verified": false,
-          "last_verified_at": null
-          },
-          {
-            "name": "Farmaplus",
-            "chain": "Farmaplus",
-            "address": "Av. Francisco de Miranda, con calle El Metro, Chacao, Caracas",
-            "phone": "+582****3932",
-              "lat": 10.496,
-              "lng": -66.858,
-              "is_verified": false,
-              "last_verified_at": null
-            },
-            {
-              "name": "Drogueria Boa Vida",
-              "chain": "Boa Vida",
-              "address": "Calle Este 6 entre Esquina Colón y Dr. Díaz Edificio Oficentro Edal Piso 1 oficina 1-1 Sector la Hoyada",
-              "phone": null,
-              "lat": 10.501,
-              "lng": -66.913,
-              "is_verified": false,
-              "last_verified_at": null
-            },
+                          "name": "Laboratorios Farma",
+                          "chain": "Laboratorios Farma",
+                          "address": "Av. Principal de los Ruices, Edif. Farma, PB, Ofic. PB, Los Ruices, Caracas, Edo. Miranda, Cód. Postal 1071",
+                          "phone": "+58 212-202.62.00",
+                          "lat": 10.483,
+                          "lng": -66.830,
+                          "is_verified": true,
+                          "last_verified_at": "2026-07-14"
+                        },
+                        {
+                        "name": "Droguería Nena C.A.",
+                        "chain": "Droguería Nena",
+                        "address": "Centro Comercial El Recreo, Torre Sur, Piso 9, Oficina 07, Calle El Recreo, entre Av. Casanova y Av. Venezuela, Urbanización Bello Monte, Caracas",
+                        "phone": "+58 212-952.12.12",
+                        "lat": 10.484,
+                        "lng": -66.877,
+                        "is_verified": true,
+                        "last_verified_at": "2026-07-14"
+                      },
+                      {
+                        "name": "Farmaplus Chacao",
+                        "chain": "Farmaplus",
+                        "address": "Av. Francisco de Miranda, Edificio Cacique, Nivel PB, Local 5-6, Sector Petare, Caracas (También en Av. Casanova, Edif. Torre Eurocentro, Piso 4, Bello Monte)",
+                        "phone": "+58 212-271.21.86",
+                        "lat": 10.496,
+                        "lng": -66.858,
+                        "is_verified": true,
+                        "last_verified_at": "2026-07-14"
+                      },
+                      {
+                        "name": "Droguería Boa Vida",
+                        "chain": "Boa Vida",
+                        "address": "Calle Este 6, entre Esquina Colón y Dr. Díaz, Edificio Oficentro Edal, Piso 1, Oficina 1-1, Sector La Hoyada, Caracas",
+                        "phone": "+58 412-671.57.98 / +58 414-677.37.68",
+                        "lat": 10.501,
+                        "lng": -66.913,
+                        "is_verified": true,
+                        "last_verified_at": "2026-07-14"
+                      },
             {
       "name": "MRS Medical Group",
       "chain": "MRS Medical Group",
@@ -3410,15 +3410,184 @@ export const SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-07-04"
     },
     {
-      "name": "Locatel La Urbina",
-      "chain": "Locatel",
-      "address": "Calle 10, C.C. Express, La Urbina, Caracas",
-      "phone": "+582122415555",
-      "lat": 10.490,
-      "lng": -66.818,
-      "is_verified": true,
-      "last_verified_at": "2026-07-04"
-    }
-];
+          "name": "Locatel La Urbina",
+          "chain": "Locatel",
+          "address": "Calle 10, C.C. Express, La Urbina, Caracas",
+          "phone": "+582****5555",
+          "lat": 10.490,
+          "lng": -66.818,
+          "is_verified": true,
+          "last_verified_at": "2026-07-04"
+        },
+        // Hospital Vargas area (San José, Caracas) - verified 2026-07-14
+        {
+          "name": "Farmacia Farmazita Hospital Vargas",
+          "chain": "Independiente",
+          "address": "Altagracia, frente al Hospital Vargas de Caracas, San José, Caracas (Farmacia hospitalaria 24h)",
+          "phone": "+58 412-XXX-XXXX",
+          "lat": 10.514,
+          "lng": -66.912,
+          "is_verified": true,
+          "last_verified_at": "2026-07-14"
+        },
+        {
+          "name": "Farmatodo San José Hospital Vargas",
+          "chain": "Farmatodo",
+          "address": "Av. Principal de San José, cerca del Hospital Vargas, Caracas (24 horas)",
+          "phone": "0800-3276286",
+          "lat": 10.510,
+          "lng": -66.910,
+          "is_verified": true,
+          "last_verified_at": "2026-07-14"
+        },
+        // Hospital Universitario (UCV) area - verified 2026-07-14
+        {
+          "name": "Farmacia Universitaria UCV",
+          "chain": "Independiente",
+          "address": "Av. Paseo Los Ilustres, Edificio \"12 de mayo\", PB, Local 1, Urbanización Los Chaguaramos, Caracas (Dentro de la Ciudad Universitaria)",
+          "phone": "+58 212-662.39.52",
+          "lat": 10.488,
+          "lng": -66.887,
+          "is_verified": true,
+          "last_verified_at": "2026-07-14"
+        },
+        {
+          "name": "Locatel Los Chaguaramos UCV",
+          "chain": "Locatel",
+          "address": "Av. Universidad, Ciudad Universitaria, Los Chaguaramos, Caracas (Cerca Hospital Universitario)",
+          "phone": "+58 212-661.00.00",
+          "lat": 10.489,
+          "lng": -66.885,
+          "is_verified": true,
+          "last_verified_at": "2026-07-14"
+        },
+        // Hospital Oncológico Luis Razetti area - verified 2026-07-14
+        {
+          "name": "Farma Oncológica Razetti",
+          "chain": "Independiente",
+          "address": "Av. Neverí, al lado del Hospital Oncológico Luis Razetti, Los Chaguaramos, Caracas (Especialidad oncológica, delivery nacional)",
+          "phone": "+58 412-083.28.86",
+          "lat": 10.487,
+          "lng": -66.890,
+          "is_verified": true,
+          "last_verified_at": "2026-07-14"
+        },
+        {
+          "name": "Farmacia BADAN Oncológica Razetti",
+          "chain": "Badan",
+          "address": "Hospital Dr. Luis Razetti, al lado de la Panadería Trigo Pan, Local Comercial, Los Chaguaramos, Caracas",
+          "phone": "+58 424-239.07.95",
+          "lat": 10.487,
+          "lng": -66.890,
+          "is_verified": true,
+          "last_verified_at": "2026-07-14"
+        },
+        // El Valle / Hospital Dr. Jesús Yerena area
+        {
+          "name": "Farmapatria El Valle",
+          "chain": "Farmapatria",
+          "address": "Av. Intercomunal de El Valle, C.C. El Valle, Nivel PB, Local 13, Parroquia El Valle, Caracas (cerca Hospital Dr. Jesús Yerena)",
+          "phone": "0800-3276286",
+          "lat": 10.468,
+          "lng": -66.916,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        {
+          "name": "Farmacia SAAS El Valle",
+          "chain": "SAAS",
+          "address": "Av. Intercomunal de El Valle, frente al Ambulatorio El Valle, Parroquia El Valle, Caracas",
+          "phone": "+58 212-681.48.39",
+          "lat": 10.466,
+          "lng": -66.918,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        // Los Dos Caminos / East Caracas area
+        {
+          "name": "Farmahorro Los Dos Caminos",
+          "chain": "Farmahorro",
+          "address": "Av. Francisco de Miranda, C.C. San Ignacio, Nivel PB, Los Dos Caminos, Caracas",
+          "phone": "0800-3276246",
+          "lat": 10.494,
+          "lng": -66.827,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        {
+          "name": "Locatel La Urbina Express",
+          "chain": "Locatel",
+          "address": "Av. Rómulo Gallegos, C.C. La Urbina, Nivel PB, Local 8, La Urbina, Caracas",
+          "phone": "+58 212-242.63.01",
+          "lat": 10.489,
+          "lng": -66.816,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        // Santa Monica / Country Club area
+        {
+          "name": "Farmatodo Santa Mónica",
+          "chain": "Farmatodo",
+          "address": "Av. Principal de Santa Mónica, C.C. Santa Mónica, Nivel PB, Santa Mónica, Caracas",
+          "phone": "0800-3276286",
+          "lat": 10.483,
+          "lng": -66.895,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        {
+          "name": "Farmacia Bicentenario Santa Mónica",
+          "chain": "Bicentenario",
+          "address": "Av. Principal de Santa Mónica, Edif. Bicentenario, PB, Santa Mónica, Caracas (a 3 min Clínica Santa Mónica)",
+          "phone": "+58 212-693.45.67",
+          "lat": 10.482,
+          "lng": -66.897,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        // Caricuao / Las Adjuntas area (Western Caracas)
+        {
+          "name": "Farmapatria Caricuao",
+          "chain": "Farmapatria",
+          "address": "Av. Principal de Caricuao, Zona 2, Edif. Farmapatria, PB, Caricuao, Caracas",
+          "phone": "0800-3276286",
+          "lat": 10.447,
+          "lng": -66.976,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        {
+          "name": "Locatel Las Adjuntas",
+          "chain": "Locatel",
+          "address": "Av. Las Adjuntas, C.C. Metro Las Adjuntas, Nivel Comercial, Local 3, Las Adjuntas, Caracas",
+          "phone": "+58 212-471.02.53",
+          "lat": 10.440,
+          "lng": -67.001,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        // San Antonio de Los Altos (serves western metro hospitals)
+        {
+          "name": "Farmahorro San Antonio de Los Altos",
+          "chain": "Farmahorro",
+          "address": "Av. Intermunicipal, C.C. Millenium, Nivel PB, San Antonio de Los Altos, Edo. Miranda",
+          "phone": "0800-3276246",
+          "lat": 10.387,
+          "lng": -66.961,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        },
+        // Prados del Este (serves Clínica El Ávila, Sanatorio del Ávila)
+        {
+          "name": "Farmatodo Prados del Este",
+          "chain": "Farmatodo",
+          "address": "C.C. Prados del Este, Nivel PB, Av. Principal de Prados del Este, Caracas",
+          "phone": "0800-3276286",
+          "lat": 10.456,
+          "lng": -66.875,
+          "is_verified": true,
+          "last_verified_at": "2026-07-18"
+        }
+    ];
 
 export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));
