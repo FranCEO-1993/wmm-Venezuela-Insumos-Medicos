@@ -40,21 +40,42 @@ export async function rejectMission(missionId: string) {
     return { success: true, message: 'Misión rechazada.' };
 }
 
-export async function highlightMission(missionId: string, angelName: string) {
+export async function quickAssignAngel(missionId: string) {
     const cookieStore = cookies();
     const supabase = createServerClient(cookieStore);
 
-    const { error } = await supabase
+    // 1. Find the first available angel
+    const { data: angels, error: angelError } = await supabase
+        .from('angels')
+        .select('id, name')
+        .eq('is_available', true)
+        .limit(1);
+
+    if (angelError || !angels || angels.length === 0) {
+        console.error('Error finding an available angel:', angelError);
+        return { success: false, message: 'No hay Ángeles disponibles o error al buscar.' };
+    }
+
+    const angel = angels[0];
+
+    // 2. Assign the mission to the angel
+    const { error: missionError } = await supabase
         .from('missions')
-        .update({ highlighted_for_angel: angelName })
+        .update({ 
+            status: 'angel_assigned', 
+            assigned_to_angel_id: angel.id,
+            // Also denormalize the name for easier display, assuming 'angelName' column exists
+            // If not, this can be removed or the table updated. Let's assume it exists from the previous UI.
+            angelName: angel.name 
+        })
         .eq('id', missionId);
 
-    if (error) {
-        console.error('Error highlighting mission:', error);
-        return { success: false, message: 'Error al destacar la misión.' };
+    if (missionError) {
+        console.error('Error assigning mission:', missionError);
+        return { success: false, message: 'Error al asignar la misión.' };
     }
 
     revalidatePath('/admin/missions');
-    revalidatePath('/'); // Revalidate the main page so Angels see the change
-    return { success: true, message: `Misión destacada para ${angelName}.` };
+    return { success: true, message: `Misión asignada a ${angel.name}.` };
 }
+

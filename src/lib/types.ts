@@ -1,7 +1,16 @@
 import type { LucideIcon } from 'lucide-react';
 
-export type MissionStatus =
-  | 'pending_verification'
+export type Angel = {
+  id: string;
+  user_id: string;
+  name: string;
+  phone: string;
+  created_at: string;
+  is_available: boolean;
+};
+
+
+export type MissionStatus = 'pending_verification'
   | 'open'
   | 'angel_assigned'
   | 'active'
@@ -49,6 +58,7 @@ export interface Mission {
   status: MissionStatus;
   priority: mission_priority;
   cost?: string | null;
+  assigned_to_angel_id?: string | null;
   angelName?: string | null;
   angel_id?: string | null;
   angelZelle?: string | null;
