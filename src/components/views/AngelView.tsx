@@ -7,7 +7,7 @@ import ImageUploader from '@/components/ui/image-uploader';
 import { claimMission } from '@/lib/services/rpc-service';
 import { CATEGORIES } from '@/lib/constants';
 import { SUPPLIERS, SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
-import { calculateDistance, calculateETA, mapsDirectionsUrl, findNearestN, generateWaLink, getSmartSupplierMatches, getSupplierIndex, type SupplierMatchScore } from '@/lib/utils';
+import { calculateETA, mapsDirectionsUrl, calculateDistance, generateWaLink, getSmartSupplierMatches, getSupplierIndex, type SupplierMatchScore } from '@/lib/utils';
 import type { Mission, MissionStatus, ViewProps, Supplier } from '@/lib/types';
 import { Combobox } from '@/components/ui/combobox';
 import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
@@ -16,7 +16,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import ShareMission from '@/components/ui/ShareMission';
 import { OpenMissionCard, MyMissionCard } from '@/components/dashboard/angel/mission-cards';
-import { useSupplierDistances, useNearestSuppliersWithPhone, useSupplierOptions } from '@/hooks/useSupplierDistances';
+import { useSupplierDistances, useSupplierOptions } from '@/hooks/useSupplierDistances';
 import { useMissions } from '@/hooks/useMissions';
 
 interface Coords { lat: number; lng: number; }
@@ -150,9 +150,15 @@ export default function AngelView({ showToast }: ViewProps) {
   const sortedSuppliers = useSupplierDistances(location);
 
   const suppliersWithPhoneNearest3 = useMemo(() => {
-    if (!location) return [];
-    return findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.phone), 3);
-  }, [location]);
+    if (!location || !sortedSuppliers.length) return [];
+    return sortedSuppliers
+      .filter((s): s is (typeof s & { phone: string }) => !!s.phone)
+      .slice(0, 3)
+      .map(s => ({
+        point: s,
+        distanceKm: s.distance ?? calculateDistance(location.lat, location.lng, s.lat, s.lng),
+      }));
+  }, [location, sortedSuppliers]);
 
   const supplierOptions = useMemo(() => 
     sortedSuppliers.map(s => ({ value: s.name, label: s.name })),
@@ -348,6 +354,7 @@ export default function AngelView({ showToast }: ViewProps) {
                       destinationCoords={activeMission.lat != null && activeMission.lng != null ? { lat: activeMission.lat, lng: activeMission.lng } : null}
                       missionItems={activeMission.items.map(it => it.name)}
                       missionCoords={activeMission.lat != null && activeMission.lng != null ? { lat: activeMission.lat, lng: activeMission.lng } : null}
+                      cachedSortedSuppliers={sortedSuppliers}
                     />
                     <div>
                         <label className="text-xs font-bold text-slate-500 uppercase">1. Farmacia donde Compras <Tooltip text="Elige la farmacia donde harás la compra. Si no aparece, escribe 'Otra' y menciónala en las notas." style="help"/></label>

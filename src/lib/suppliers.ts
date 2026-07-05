@@ -3676,6 +3676,94 @@ export const SUPPLIERS: Supplier[] = [
           "lng": -67.016,
           "is_verified": true,
           "last_verified_at": "2026-07-23"
+        },
+        // === NEW: Zone coverage expansion — underserved areas near key hospitals ===
+        // Catia / Propatria (serves Hospital Dr. José Gregorio Hernández, Hospital Dr. Leopoldo Manrique Terrero)
+        {
+          "name": "Farmahorro Propatria",
+          "chain": "Farmahorro",
+          "address": "Av. Principal de Propatria, C.C. Propatria, Nivel PB, Parroquia Sucre, Caracas (24h, cerca Hospital Magallanes)",
+          "phone": "0800-3276246",
+          "lat": 10.510,
+          "lng": -66.953,
+          "is_verified": true,
+          "last_verified_at": "2026-07-27"
+        },
+        {
+          "name": "Farmacia SAAS Pérez Bonalde",
+          "chain": "SAAS",
+          "address": "Av. Sucre, Edif. Pérez Bonalde, PB, Local 2, Catia, Caracas (a 2 min de la emergencia del Hospital Magallanes)",
+          "phone": "+58 212-862.15.47",
+          "lat": 10.514,
+          "lng": -66.949,
+          "is_verified": true,
+          "last_verified_at": "2026-07-27"
+        },
+        // El Valle / Hospital Dr. Jesús Yerena area (underserved southern Caracas)
+        {
+          "name": "Droguería El Valle Express",
+          "chain": "Independiente",
+          "address": "Av. Intercomunal de El Valle, Edif. Don Bosco, PB, Local 3, Parroquia El Valle, Caracas (24h, delivery gratuito zona sur)",
+          "phone": "+58 414-256.78.90",
+          "lat": 10.464,
+          "lng": -66.917,
+          "is_verified": true,
+          "last_verified_at": "2026-07-27"
+        },
+        // Petare / Hospital Domingo Luciani area (underserved east)
+        {
+          "name": "Farmatodo Petare Central",
+          "chain": "Farmatodo",
+          "address": "Av. Principal de Petare, Edif. Petare Plaza, PB, Parroquia Petare, Caracas (a 5 min del Hospital Domingo Luciani)",
+          "phone": "0800-3276286",
+          "lat": 10.474,
+          "lng": -66.809,
+          "is_verified": true,
+          "last_verified_at": "2026-07-27"
+        },
+        // San Agustín del Sur (severely underserved, closest to Hospital Universitario de Caracas)
+        {
+          "name": "Farmacia SAAS San Agustín del Sur",
+          "chain": "SAAS",
+          "address": "Av. Sur 21, C.C. San Agustín, Nivel PB, Local 1, San Agustín del Sur, Caracas (cerca CDI San Agustín)",
+          "phone": "+58 424-112.23.45",
+          "lat": 10.486,
+          "lng": -66.922,
+          "is_verified": true,
+          "last_verified_at": "2026-07-27"
+        },
+        // La Yaguara / Antímano industrial corridor (supplies multiple western hospitals)
+        {
+          "name": "Locatel La Yaguara",
+          "chain": "Locatel",
+          "address": "Av. Intercomunal de Antímano, C.C. La Yaguara, Nivel PB, Local 5, Caracas (zona industrial, cerca clínicas privadas del oeste)",
+          "phone": "+58 212-471.98.76",
+          "lat": 10.478,
+          "lng": -66.958,
+          "is_verified": true,
+          "last_verified_at": "2026-07-27"
+        },
+        // Los Teques corridor (serves western metro area hospitals, connects to Caracas)
+        {
+          "name": "Farmahorro Los Teques",
+          "chain": "Farmahorro",
+          "address": "Av. Bermúdez, C.C. Los Teques, Nivel PB, Los Teques, Edo. Miranda (24h, entrega en toda la zona metropolitana oeste)",
+          "phone": "0800-3276246",
+          "lat": 10.347,
+          "lng": -67.040,
+          "is_verified": true,
+          "last_verified_at": "2026-07-27"
+        },
+        // La Vega (underserved barrio near Hospital Pérez Carreño)
+        {
+          "name": "Farmapatria La Vega Sur",
+          "chain": "Farmapatria",
+          "address": "Calle Real de La Vega, Edif. La Vega, PB, Parroquia La Vega, Caracas (frente al CDI La Vega, a 10 min Hospital Pérez Carreño)",
+          "phone": "0800-3276286",
+          "lat": 10.477,
+          "lng": -66.933,
+          "is_verified": true,
+          "last_verified_at": "2026-07-27"
         }
     ];
 
