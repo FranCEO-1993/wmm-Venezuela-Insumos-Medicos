@@ -140,36 +140,49 @@ export const OpenMissionCard = memo(function OpenMissionCard({
           <p className="text-[9px] text-teal-600 mt-2 text-center">
             Ordenadas por: coincidencia de insumos + distancia + verificación
           </p>
+          <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} />
         </div>
       )}
       <div className="flex gap-2">
         <button
           onClick={() => handleTakeMission(m.id)}
-          disabled={loadingAction === m.id}
-          className={`flex-1 ${
+          disabled={!angelName || loadingAction === m.id}
+          className={`group flex-1 ${
             m.extremeUrgency
               ? 'bg-red-600 hover:bg-red-500'
               : CatInfo.color + ' hover:brightness-105'
           } text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
         >
-          {loadingAction === m.id ? 'Cargando...' : 'TOMAR MISIÓN'}{' '}
-          <ChevronRight size={20} />
+          {loadingAction === m.id ? 'Cargando...' : 'VER DETALLES'}
+          <ChevronRight
+            size={20}
+            className="group-hover:translate-x-0.5 transition-transform"
+          />
         </button>
-        <div className="flex flex-col gap-1">
-          <button
-            onClick={() => {
-              const text = `🏥 ${m.hospital}\n📍 ${m.address}\n👤 ${m.contactName}${m.contactRole ? ` (${m.contactRole})` : ''}\n📞 ${m.phone}\n📋 ${m.items.map(it => `${it.quantity}x ${it.name}`).join(', ')}${m.extremeUrgency ? '\n⚠️ EXTREMA URGENCIA' : ''}`;
-              navigator.clipboard.writeText(text);
-              showToast('Resumen copiado al portapapeles');
-            }}
-            className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 hover:border-teal-200 transition-colors"
-            title="Copiar resumen"
-          >
-            <Clipboard size={16} />
-          </button>
-          <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} />
-        </div>
+        {/* New Quick Claim button */}
+        <button
+          onClick={() => handleTakeMission(m.id)}
+          disabled={!angelName || loadingAction === m.id}
+          className={`w-28 text-sm font-bold flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
+            loadingAction === m.id
+              ? 'bg-slate-100 border-slate-200 text-slate-400'
+              : 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-400'
+          }`}
+          title="Tomar esta misión inmediatamente"
+        >
+          {loadingAction === m.id ? (
+            <div className="w-5 h-5 border-2 border-slate-300 border-t-slate-500 rounded-full animate-spin"></div>
+          ) : (
+            <Siren size={20} />
+          )}
+          <span className="mt-1">{loadingAction === m.id ? '...' : 'SOS'}</span>
+        </button>
       </div>
+      {!angelName && (
+        <p className="text-center text-[10px] text-red-500 font-bold mt-2 animate-pulse">
+          Escribe tu nombre de Ángel arriba para poder tomar misiones.
+        </p>
+      )}
     </div>
   );
 });

@@ -11,6 +11,7 @@ import { usePersistedString } from '@/hooks/usePersistedState';
 import ShareMission from '@/components/ui/ShareMission';
 import { HOSPITALS, SORTED_HOSPITALS } from '@/lib/hospitals';
 import { Combobox, ComboBoxOption } from '@/components/ui/combobox';
+import { useDebounce } from 'use-debounce';
 
 import QuickRequest from '@/components/dashboard/doctor/quick-request';
 
@@ -35,6 +36,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
   const [savedPhone, setSavedPhone] = usePersistedString('wmm_receptor_phone', '');
   // UX improvements for "Mis Alertas" tab
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery] = useDebounce(searchQuery, 300);
   const [statusFilter, setStatusFilter] = useState<string>('todas');
   
   const trackedPhone = formData.phone || savedPhone;
@@ -52,8 +54,8 @@ export default function ReceptorView({ showToast }: ViewProps) {
         return true;
       });
     }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
+    if (debouncedSearchQuery.trim()) {
+      const q = debouncedSearchQuery.toLowerCase();
       list = list.filter(m =>
         m.hospital.toLowerCase().includes(q) ||
         m.contactName.toLowerCase().includes(q) ||
@@ -63,7 +65,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
       );
     }
     return list;
-  }, [myMissionsBase, searchQuery, statusFilter]);
+  }, [myMissionsBase, debouncedSearchQuery, statusFilter]);
 
   const hospitalOptions = useMemo<ComboBoxOption[]>(() =>
     SORTED_HOSPITALS.map(h => ({ value: h.name, label: h.name }))

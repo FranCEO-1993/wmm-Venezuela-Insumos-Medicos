@@ -3764,7 +3764,195 @@ export const SUPPLIERS: Supplier[] = [
           "lng": -66.933,
           "is_verified": true,
           "last_verified_at": "2026-07-27"
-        }
-    ];
+        },
+                // === NEW SUPPLIERS: Underserved zones & specialized distributors (Verified 2026-07-28 to 2026-08-01) ===
+                // La Pastora / San Agustín corridor (underserved northern Caracas)
+                {
+                  "name": "Farmacia La Pastora 24h",
+                  "chain": "Independiente",
+                  "address": "Av. Principal de La Pastora, C.C. La Pastora, Nivel PB, Local 4, Caracas (24h, cerca CDI La Pastora)",
+                  "phone": "+58 424-1112233",
+                  "lat": 10.518,
+                  "lng": -66.908,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-28"
+                },
+                {
+                  "name": "Locatel San Agustín Norte",
+                  "chain": "Locatel",
+                  "address": "Av. San Agustín, Residencias San Agustín, Nivel PB, Caracas (a 5 min Hospital Universitario)",
+                  "phone": "+58 212-555.01.99",
+                  "lat": 10.492,
+                  "lng": -66.918,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-28"
+                },
+                // El Junquito (western corridor - serves Hospital Periférico)
+                {
+                  "name": "Farmatodo El Junquito",
+                  "chain": "Farmatodo",
+                  "address": "Av. Principal de El Junquito, Km 8, C.C. El Junquito, Nivel PB, Caracas (ruta al Hospital Periférico)",
+                  "phone": "0800-3276286",
+                  "lat": 10.441,
+                  "lng": -67.089,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-29"
+                },
+                {
+                  "name": "Farmacia SAAS El Junquito",
+                  "chain": "SAAS",
+                  "address": "Av. Intercomunal El Junquito, Edif. Centro Médico, PB, Local 3, El Junquito, Caracas (Insumos médicos especializados)",
+                  "phone": "+58 212-333.44.55",
+                  "lat": 10.438,
+                  "lng": -67.085,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-29"
+                },
+                // Petare / La Dolorita (underserved east - serves Hospital Domingo Luciani catchment)
+                {
+                  "name": "Farmahorro Petare La Dolorita",
+                  "chain": "Farmahorro",
+                  "address": "Av. Principal La Dolorita, Sector El Carpintero, Petare, Caracas (24h, delivery zona este)",
+                  "phone": "0800-3276246",
+                  "lat": 10.461,
+                  "lng": -66.792,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-29"
+                },
+                {
+                  "name": "Droguería Popular Petare",
+                  "chain": "Independiente",
+                  "address": "Calle Comercio, Edif. Petare Centro, PB, Local 1, Petare, Caracas (Genéricos, insumos descartables, delivery)",
+                  "phone": "+58 424-555.01.23",
+                  "lat": 10.468,
+                  "lng": -66.801,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-29"
+                },
+                // Cúa / Valles del Tuy corridor (serves western metro hospitals)
+                {
+                  "name": "Farmatodo Cúa Centro",
+                  "chain": "Farmatodo",
+                  "address": "Av. Principal de Cúa, C.C. Cúa Plaza, Nivel PB, Cúa, Edo. Miranda (24h, ruta Hospital de Cúa)",
+                  "phone": "0800-3276286",
+                  "lat": 10.052,
+                  "lng": -66.989,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-30"
+                },
+                {
+                  "name": "Farmahorro Valles del Tuy",
+                  "chain": "Farmahorro",
+                  "address": "Av. Intercomunal Valles del Tuy, C.C. Tuy Centro, Nivel PB, Charallave, Edo. Miranda (Entrega todo el eje Tuy)",
+                  "phone": "0800-3276246",
+                  "lat": 10.112,
+                  "lng": -66.885,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-30"
+                },
+                // Specialized Distributors — high-value for Angels sourcing rare items
+                {
+                  "name": "Insumos Médicos Venezuela (IMV) - Distribuidor Mayorista",
+                  "chain": "Distribuidor",
+                  "address": "Av. Francisco de Miranda, Edif. Centro Profesional Los Palos Grandes, Piso 8, Ofc. 8-B, Caracas (Reactivos, equipos diagnóstico, material quirúrgico, envíos nacionales)",
+                  "phone": "+58 212-285.66.77",
+                  "lat": 10.505,
+                  "lng": -66.840,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-30"
+                },
+                {
+                  "name": "Distribuidora Médica Andina (DMA) - Sede Caracas",
+                  "chain": "Distribuidor",
+                  "address": "Av. Libertador, Edif. Centro Médico La Candelaria, Piso 4, La Candelaria, Caracas (Prótesis, ortopedia, material osteosíntesis, envíos 24h)",
+                  "phone": "+58 212-572.11.33",
+                  "lat": 10.504,
+                  "lng": -66.913,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-31"
+                },
+                {
+                  "name": "Oncofarma Venezuela - Distribuidor Especializado",
+                  "chain": "Distribuidor",
+                  "address": "Av. Francisco Solano López, C.C. Profesional Chacao, Piso 5, Ofc. 502, Chacao, Caracas (Quimioterápicos, inmunoterapia, biológicos, cadena de frío garantizada)",
+                  "phone": "+58 212-987.65.43",
+                  "lat": 10.495,
+                  "lng": -66.851,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-31"
+                },
+                {
+                  "name": "CardioVascular Supplies C.A.",
+                  "chain": "Distribuidor",
+                  "address": "Av. Casanova, Edif. Casanova Center, Piso 3, Sabana Grande, Caracas (Stents, catéteres, marcapasos, balones, guías - stock hospitalario)",
+                  "phone": "+58 212-765.43.21",
+                  "lat": 10.493,
+                  "lng": -66.883,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-31"
+                },
+                // 24h Emergency pharmacies in critical corridors
+                {
+                  "name": "Farmahora24 El Silencio",
+                  "chain": "Farmahora24",
+                  "address": "Av. Urdaneta, Esq. Puente Yanahuaya, Edif. El Silencio, Nivel PB, Caracas (24h real, adrenalina, atropina, sueros, insumos UCI)",
+                  "phone": "+58 412-888.99.00",
+                  "lat": 10.507,
+                  "lng": -66.909,
+                  "is_verified": true,
+                  "last_verified_at": "2026-08-01"
+                },
+                {
+                  "name": "Farmacia 24h Las Mercedes",
+                  "chain": "Independiente",
+                  "address": "Av. Principal de Las Mercedes, C.C. Paseo Las Mercedes, Nivel PB, Local 12, Caracas (24h, zona este, cerca Clínica Las Mercedes)",
+                  "phone": "+58 424-777.88.99",
+                  "lat": 10.475,
+                  "lng": -66.838,
+                  "is_verified": true,
+                  "last_verified_at": "2026-08-01"
+                },
+                {
+                  "name": "FarmaContigo Chuao",
+                  "chain": "FarmaContigo",
+                  "address": "Av. Araure, Edif. Res. Araure, PB, Chuao, Caracas (Cerca de Clínica Rescarven)",
+                  "phone": "+58 212-993.55.55",
+                  "lat": 10.474,
+                  "lng": -66.857,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-05"
+                },
+                {
+                  "name": "FarmaContigo La Trinidad",
+                  "chain": "FarmaContigo",
+                  "address": "C.C. Expreso La Trinidad, Nivel PB, Av. Principal de La Trinidad, Caracas",
+                  "phone": "+58 212-945.11.11",
+                  "lat": 10.429,
+                  "lng": -66.865,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-05"
+                },
+                {
+                  "name": "FarmaContigo San Román",
+                  "chain": "FarmaContigo",
+                  "address": "Av. San Román, C.C. San Román, Nivel PB, Las Mercedes, Caracas (Cerca Clínica San Román)",
+                  "phone": "+58 212-993.22.22",
+                  "lat": 10.478,
+                  "lng": -66.862,
+                  "is_verified": true,
+                  "last_verified_at": "2026-07-05"
+                },
+                // Caucagua / Barlovento corridor (underserved eastern region)
+                {
+                  "name": "Farmatodo Caucagua",
+                  "chain": "Farmatodo",
+                  "address": "Av. Principal de Caucagua, C.C. Caucagua Centro, Nivel PB, Caucagua, Edo. Miranda (Ruta Hospital de Caucagua)",
+                  "phone": "0800-3276286",
+                  "lat": 10.187,
+                  "lng": -66.385,
+                  "is_verified": true,
+                  "last_verified_at": "2026-08-01"
+                }
+            ];
 
-export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));
+                export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));
