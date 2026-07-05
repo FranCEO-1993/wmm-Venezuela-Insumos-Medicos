@@ -38,8 +38,10 @@ export default function AngelView({ showToast }: ViewProps) {
   
   // Check if the doctor has acknowledged the angel assignment
   const isAcknowledged = activeMission?.angel_acknowledged_at != null;
+  // Persisted notes comes before notesInput because we use it for initial value
+  const [persistedNotes, setPersistedNotes] = usePersistedString('wmm_angel_notes', '');
   const [costInput, setCostInput] = useState('');
-  const [notesInput, setNotesInput] = useState('');
+  const [notesInput, setNotesInput] = useState(persistedNotes);
   const [selectedSupplier, setSelectedSupplier] = useState('');
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
@@ -383,7 +385,7 @@ export default function AngelView({ showToast }: ViewProps) {
                     </div>
                     <div>
                         <label className="text-xs font-bold text-slate-500 uppercase flex items-center gap-1">4. Notas para Miami <span className="text-slate-400 font-normal normal-case">(Opcional)</span> <Tooltip text="Ej: 'Faltó gasas, compré suero en su lugar' o 'Farmatodo no tenía, fui a Locatel'." style="help"/></label>
-                        <input type="text" value={notesInput} onChange={e => setNotesInput(e.target.value)} placeholder="Ej: Faltó gasas, pero compré más suero..." className={`${inputClass} text-sm`} />
+                        <input type="text" value={notesInput} onChange={e => { setNotesInput(e.target.value); setPersistedNotes(e.target.value); }} placeholder="Ej: Faltó gasas, pero compré más suero..." className={`${inputClass} text-sm`} />
                     </div>
                 </div>
                 <button onClick={() => handleRequestFunds(activeMission.id)} disabled={!costInput || !zelleInput || loadingAction === activeMission.id} className="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg py-4 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed mt-6 shadow-sm transition-all flex justify-center items-center gap-2"><Send size={20}/> {loadingAction === activeMission.id ? 'Enviando...' : 'ENVIAR COTIZACIÓN A MIAMI'}</button>

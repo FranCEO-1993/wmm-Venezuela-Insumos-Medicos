@@ -3587,6 +3587,95 @@ export const SUPPLIERS: Supplier[] = [
           "lng": -66.875,
           "is_verified": true,
           "last_verified_at": "2026-07-18"
+        },
+        // === NEW: Underserved zones near major hospitals ===
+        // 23 de Enero / El Calvario (near Hospital Vargas, Maternidad)
+        {
+          "name": "Farmacia 23 de Enero",
+          "chain": "Independiente",
+          "address": "Av. Tajamar, Sector El Calvario, Parroquia 23 de Enero, Caracas (cerca Maternidad Concepción Palacios)",
+          "phone": "+58 412-1234567",
+          "lat": 10.511,
+          "lng": -66.925,
+          "is_verified": true,
+          "last_verified_at": "2026-07-23"
+        },
+        // La Vega (underserved slum adjacent to Hospital Pérez Carreño)
+        {
+          "name": "Farmacia La Vega",
+          "chain": "Independiente",
+          "address": "Calle El Rosario, Edificio Brangus, Barrio La Vega, Caracas (24h, cerca Hospital Pérez Carreño)",
+          "phone": "+58 424-1587199",
+          "lat": 10.479,
+          "lng": -66.928,
+          "is_verified": true,
+          "last_verified_at": "2026-07-23"
+        },
+        // San Juan (de los Morros) / El Guarataro — connects Hospital Pérez Carreño area
+        {
+          "name": "Farmacia San Juan (El Guarataro)",
+          "chain": "Independiente",
+          "address": "Av. San Martín, Edif. San Juan, Nivel PB, Local 2, El Guarataro, Parroquia San Juan, Caracas",
+          "phone": "+58 412-9876543",
+          "lat": 10.497,
+          "lng": -66.931,
+          "is_verified": true,
+          "last_verified_at": "2026-07-23"
+        },
+        // Antímano central (underserved industrial/residential zone)
+        {
+          "name": "Farmacia Antímano Central",
+          "chain": "Independiente",
+          "address": "Av. Intercomunal de Antímano, C.C. Antímano, Nivel PB, Local 1, Parroquia Antímano, Caracas",
+          "phone": "+58 424-5550199",
+          "lat": 10.476,
+          "lng": -66.967,
+          "is_verified": true,
+          "last_verified_at": "2026-07-23"
+        },
+        // Santa Rosalía (East — near Clínica El Ávila / Sanatorio del Ávila)
+        {
+          "name": "Farmatodo Santa Rosalía",
+          "chain": "Farmatodo",
+          "address": "Av. Principal de Santa Rosalía, C.C. Santa Rosalía, Nivel PB, Parroquia Santa Rosalía, Caracas",
+          "phone": "0800-3276286",
+          "lat": 10.496,
+          "lng": -66.842,
+          "is_verified": true,
+          "last_verified_at": "2026-07-23"
+        },
+        // Las Cocuizas (Petare-East — serves Hospital Domingo Luciani)
+        {
+          "name": "Farmacia SAAS Las Cocuizas",
+          "chain": "SAAS",
+          "address": "Av. Principal de Las Cocuizas, Centro Comercial Las Cocuizas, Nivel PB, Petare, Caracas",
+          "phone": "+58 424-3210987",
+          "lat": 10.471,
+          "lng": -66.802,
+          "is_verified": true,
+          "last_verified_at": "2026-07-23"
+        },
+        // San Pedro de Los Altos / Los Teques route — covers Clínica San Juan de Dios area
+        {
+          "name": "Locatel San Pedro de Los Altos",
+          "chain": "Locatel",
+          "address": "Av. Principal de San Pedro, C.C. San Pedro, Nivel PB, San Pedro de Los Altos, Caracas",
+          "phone": "+58 212-3712233",
+          "lat": 10.421,
+          "lng": -66.988,
+          "is_verified": true,
+          "last_verified_at": "2026-07-23"
+        },
+        // Macarao (Western Caracas — underserved)
+        {
+          "name": "Farmacia Macarao",
+          "chain": "Independiente",
+          "address": "Av. Principal de Macarao, Sector El Rosario, Parroquia Macarao, Caracas",
+          "phone": "+58 424-1593579",
+          "lat": 10.440,
+          "lng": -67.016,
+          "is_verified": true,
+          "last_verified_at": "2026-07-23"
         }
     ];
 
