@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Phone, Navigation, MessageSquareText, MapPin, ChevronRight, Store, Crosshair, Target } from 'lucide-react';
 import { SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
 import { calculateDistance, mapsDirectionsUrl, generateWaLink, getSmartSupplierMatches, type SupplierMatchScore } from '@/lib/utils';
@@ -28,7 +28,7 @@ interface EnrichedSupplier extends Supplier {
   rank?: number;
 }
 
-export default function SupplierNearby({ location, onSelect, destinationCoords, missionItems, missionCoords, cachedSortedSuppliers }: SupplierNearbyProps) {
+export default React.memo(function SupplierNearby({ location, onSelect, destinationCoords, missionItems, missionCoords, cachedSortedSuppliers }: SupplierNearbyProps) {
   const [showAll, setShowAll] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('proximity');
   
@@ -217,4 +217,4 @@ export default function SupplierNearby({ location, onSelect, destinationCoords, 
       )}
     </div>
   );
-}
+})

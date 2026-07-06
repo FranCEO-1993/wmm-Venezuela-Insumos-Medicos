@@ -28,7 +28,7 @@ export default function TemplateManager({ selectedItems, onLoadTemplate }: Templ
   const handleSaveTemplate = async () => {
     if (!templateName || selectedItems.length === 0) return;
     setIsSaving(true);
-    const newTemplate = { name: templateName, items: selectedItems };
+    const newTemplate = { name: templateName, items: selectedItems.map(i => ({...i, id: parseInt(i.id)})) };
     const result = await createTemplate(newTemplate);
     if (result.success && result.data) {
       setTemplates([...templates, result.data]);
@@ -56,7 +56,7 @@ export default function TemplateManager({ selectedItems, onLoadTemplate }: Templ
           <div>
             {templates.map(template => (
               <div key={template.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50">
-                <button onClick={() => onLoadTemplate(template.items)} className="flex-1 text-left text-sm text-slate-800 font-medium">
+                <button onClick={() => onLoadTemplate(template.items.map(i => ({...i, id: i.id.toString()})))} className="flex-1 text-left text-sm text-slate-800 font-medium">
                   {template.name}
                 </button>
                 <button onClick={() => handleDeleteTemplate(template.id!)} className="text-slate-400 hover:text-red-500">

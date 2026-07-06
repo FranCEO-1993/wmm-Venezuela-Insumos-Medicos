@@ -8,6 +8,7 @@ interface ImageUploaderProps {
   proofType: 'receipt' | 'delivery';
   label: string;
   onUploadSuccess: (url: string) => void;
+  existingImageUrl?: string | null;
 }
 
 export default function ImageUploader({ missionId, proofType, label, onUploadSuccess }: ImageUploaderProps) {

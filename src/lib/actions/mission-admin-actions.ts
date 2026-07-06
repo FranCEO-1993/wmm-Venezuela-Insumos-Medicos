@@ -79,3 +79,33 @@ export async function quickAssignAngel(missionId: string) {
     return { success: true, message: `Misión asignada a ${angel.name}.` };
 }
 
+export async function reportStockOut(formData: FormData) {
+  const cookieStore = cookies();
+  const supabase = createServerClient(cookieStore);
+
+  const missionId = formData.get("mission_id") as string;
+  const angelName = formData.get("angel_name") as string;
+  const supplierName = formData.get("supplier_name") as string;
+  // In a real app, you might want to get the specific item name
+  const itemName = "General Stock";
+
+  if (!missionId || !angelName || !supplierName) {
+    throw new Error("Missing required form data for stock out report.");
+  }
+
+  const { data, error } = await supabase.from("supplier_stock_reports").insert({
+    mission_id: missionId,
+    angel_name: angelName,
+    item_name: itemName,
+    supplier_name: supplierName,
+  });
+
+  if (error) {
+    console.error("Error reporting stock out:", error);
+    throw new Error(error.message);
+  }
+
+  revalidatePath(`/angel/missions/${missionId}`);
+  return data;
+}
+

@@ -45,43 +45,44 @@ export interface MissionItem {
 }
 
 export interface Mission {
-  id: string;
-  category: CategoryId;
-  urgencyType?: string;
-  extremeUrgency: boolean;
-  hospital: string;
-  address: string;
-  contactName: string;
-  contactRole?: string;
-  phone: string;
-  items: MissionItem[];
-  status: MissionStatus;
-  priority: mission_priority;
-  cost?: string | null;
-  assigned_to_angel_id?: string | null;
-  angelName?: string | null;
-  angel_id?: string | null;
-  angelZelle?: string | null;
-  angelNotes?: string | null;
-  adminFeedback?: string | null;
-  lat?: number;
-  lng?: number;
-  eta?: number;
-  logs: MissionLog[];
-  receipt_url?: string;
-  delivery_photo_url?: string;
-  supplier_id?: string | null;
-  supplier_name?: string | null;
-  angel_phone?: string | null;            // who delivered (contact)
-  funds_sent_at?: string | null;          // ISO — when admin dispatched Zelle
-  zelle_proof_url?: string | null;        // optional Zelle screenshot
-  delivery_confirmed_at?: string | null;  // ISO — when receptor confirmed receipt
-  angel_assigned_at?: string | null;      // ISO — when angel claimed mission
-  angel_acknowledged_at?: string | null;  // ISO — when doctor acknowledged angel
-  doctor?: {
-    full_name: string;
-    phone?: string;
-  };
+    id: string;
+    created_at: string;
+    category: CategoryId;
+    urgencyType?: string;
+    extremeUrgency: boolean;
+    hospital: string;
+    address: string;
+    contactName: string;
+    contactRole?: string;
+    phone: string;
+    items: MissionItem[];
+    status: MissionStatus;
+    priority: mission_priority;
+    cost?: string | null;
+    assigned_to_angel_id?: string | null;
+    angelName?: string | null;
+    angel_id?: string | null;
+    angelZelle?: string | null;
+    angelNotes?: string | null;
+    adminFeedback?: string | null;
+    lat?: number;
+    lng?: number;
+    eta?: number;
+    logs: MissionLog[];
+    receipt_url?: string | null;
+    delivery_photo_url?: string | null;
+    supplier_id?: string | null;
+    supplier_name?: string | null;
+    angel_phone?: string | null;            // who delivered (contact)
+    funds_sent_at?: string | null;          // ISO — when admin dispatched Zelle
+    zelle_proof_url?: string | null;        // optional Zelle screenshot
+    delivery_confirmed_at?: string | null;  // ISO — when receptor confirmed receipt
+    angel_assigned_at?: string | null;      // ISO — when angel claimed mission
+    angel_acknowledged_at?: string | null;  // ISO — when doctor acknowledged angel
+    doctor?: {
+      full_name: string;
+      phone?: string;
+    };
 }
 
 export interface CategoryConfig {
@@ -121,4 +122,3 @@ export interface Supplier {
   is_verified?: boolean;
   last_verified_at?: string | null; // ISO 8601 date string
 }
-

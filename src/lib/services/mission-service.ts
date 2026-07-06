@@ -1,66 +1,59 @@
-import { createServerClient } from '../supabase/server';
+import { createServerClient } from '@/lib/supabase/server';
 import { SupabaseClient } from '@supabase/supabase-js';
 
-export async function getMissions(
+export const reportStockOut = async (
   supabase: SupabaseClient,
-  searchTerm?: string | null
-) {
-  let query = supabase
-    .from('missions')
-    .select(
-      `
-      address,
-      priority,
-      urgencyType,
-      id,
-      status,
-      category,
-      logs,
-      hospital,
-      contactName,
-      contactRole,
-      phone,
-      angelName,
-      angel_phone,
-      items,
-      extremeUrgency,
-      cost,
-      angelZelle,
-      supplier_name,
-      angelNotes,
-      receipt_url,
-      delivery_photo_url,
-      created_at
-    `
-    )
-    .order('created_at', { ascending: false });
-
-  if (searchTerm) {
-    query = query.ilike('hospital', `%${searchTerm}%`);
-  }
-
-  // Basic pagination to prevent loading thousands of records
-  query = query.range(0, 100);
-
-  const { data: missions, error } = await query;
+  missionId: string,
+  angelName: string,
+  itemName: string,
+  supplierName: string
+) => {
+  const { data, error } = await supabase
+    .from('supplier_stock_reports')
+    .insert({
+      mission_id: missionId,
+      angel_name: angelName,
+      item_name: itemName,
+      supplier_name: supplierName,
+    });
 
   if (error) {
-    console.error('Error fetching missions:', error);
+    console.error('Error reporting stock out:', error);
     throw new Error(error.message);
   }
 
-  return missions;
-}
+  return data;
+};
 
 export async function getMissionStats(supabase: SupabaseClient) {
-  const { data, error } = await supabase.rpc('get_mission_stats');
+    const { data, error } = await supabase.rpc('get_mission_stats');
 
-  if (error) {
-    console.error('Error fetching mission stats:', error);
-    throw new Error(error.message);
-  }
-  
-  // The RPC function is expected to return a single row with the stats
-  return data && data.length > 0 ? data[0] : { total: 0, pending: 0, active: 0, completed: 0 };
+    if (error) {
+        console.error('Error fetching mission stats:', error);
+        return {
+            total_missions: 0,
+            pending_missions: 0,
+            active_missions: 0,
+            completed_missions: 0,
+        };
+    }
+
+    return data[0];
 }
 
+export async function getMissions(supabase: SupabaseClient) {
+    const { data, error } = await supabase
+        .from('missions')
+        .select(`
+            *,
+            doctor:doctor_id ( full_name, phone ),
+            items:mission_items ( id, name, quantity, notes )
+        `);
+
+    if (error) {
+        console.error('Error fetching missions:', error);
+        throw new Error(error.message);
+    }
+
+    return data;
+}

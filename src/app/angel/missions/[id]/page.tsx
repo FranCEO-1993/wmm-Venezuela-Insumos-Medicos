@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { createServerClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -6,15 +5,24 @@ import { Mission, MissionItem } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { User, MapPin, Phone, Hospital, Package } from 'lucide-react';
 import { SUPPLIERS } from '@/lib/suppliers';
+import { Button } from '@/components/ui/button';
+import { reportStockOut } from '@/lib/services/mission-service';
 
-// A simplified map component for demonstration
-const StaticMap = ({ lat, lng }: { lat: number; lng: number }) => {
+
+const InteractiveMap = ({ lat, lng, name }: { lat: number; lng: number; name: string }) => {
     const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
     if (!GOOGLE_MAPS_API_KEY) {
         return <div className="bg-slate-200 rounded-lg flex items-center justify-center h-64 text-slate-500">Map requires Google Maps API Key</div>;
     }
-    const mapUrl = `https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=15&size=600x300&maptype=roadmap&markers=color:red%7C${lat},${lng}&key=${GOOGLE_MAPS_API_KEY}`;
-    return <img src={mapUrl} alt="Map of supplier location" className="rounded-lg w-full" />;
+    const mapUrl = `https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${encodeURIComponent(name)},${lat},${lng}`;
+    return (
+        <iframe
+            className="w-full h-64 rounded-lg border border-slate-200"
+            loading="lazy"
+            allowFullScreen
+            src={mapUrl}
+        ></iframe>
+    );
 };
 
 
@@ -23,6 +31,12 @@ interface AngelMissionPageProps {
     id: string;
   }>;
 }
+
+// Define a more specific type for the mission data
+type MissionWithDoctorAndItems = Mission & {
+  doctor: { full_name: string; phone: string } | null;
+  items: MissionItem[];
+};
 
 export default async function AngelMissionPage({ params }: AngelMissionPageProps) {
     const { id } = await params;
@@ -43,10 +57,12 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
         `)
         .eq('id', id)
         .single();
-
+    
     if (error || !mission) {
         notFound();
     }
+    
+    const typedMission = mission as unknown as MissionWithDoctorAndItems;
 
     // Security: Ensure the logged-in user is the assigned angel for this mission
     if (mission.angel_id !== session.user.id) {
@@ -55,6 +71,10 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
     }
 
     const supplier = SUPPLIERS.find(s => s.name === mission.supplier_name);
+    const doctor = typedMission.doctor;
+    const angelName = session.user.user_metadata?.full_name ?? 'Ángel Anónimo';
+    const missionItems = typedMission.items;
+
 
     return (
         <div className="min-h-screen bg-gray-50 p-4 sm:p-8">
@@ -72,8 +92,8 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
                             <div>
                                 <h2 className="text-lg font-bold text-gray-700 flex items-center gap-2"><Hospital size={20} /> Contacto Médico</h2>
                                 <div className="mt-2 p-4 bg-slate-50 rounded-lg border">
-                                    <p className="font-semibold text-gray-800 flex items-center gap-2"><User size={16} /> {mission.doctor.full_name}</p>
-                                    <p className="text-gray-600 flex items-center gap-2"><Phone size={16} /> {mission.doctor.phone || 'No disponible'}</p>
+                                    <p className="font-semibold text-gray-800 flex items-center gap-2"><User size={16} /> {doctor?.full_name || 'No disponible'}</p>
+                                    <p className="text-gray-600 flex items-center gap-2"><Phone size={16} /> {doctor?.phone || 'No disponible'}</p>
                                 </div>
                             </div>
                             <div>
@@ -83,6 +103,19 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
                                         <p className="font-bold text-gray-800">{supplier.name}</p>
                                         <p className="text-sm text-gray-600">{supplier.address}</p>
                                         <p className="text-sm text-gray-600 mt-1">{supplier.phone || 'No disponible'}</p>
+                                        <form action={async () => {
+                                                'use server';
+                                                const cookieStore = cookies();
+                                                const supabase = createServerClient(cookieStore);
+                                                for (const item of missionItems) {
+                                                    await reportStockOut(supabase, mission.id, angelName, item.name, supplier.name);
+                                                }
+                                            }}>
+                                            <input type="hidden" name="mission_id" value={mission.id} />
+                                            <input type="hidden" name="angel_name" value={angelName} />
+                                            <input type="hidden" name="supplier_name" value={supplier.name} />
+                                            <Button variant="outline" className="mt-2 text-xs">Reportar Sin Stock</Button>
+                                        </form>
                                     </div>
                                 ) : (
                                     <p className="text-gray-500">Proveedor no encontrado.</p>
@@ -92,7 +125,7 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
                         <div>
                              <h2 className="text-lg font-bold text-gray-700 mb-2 flex items-center gap-2"><Package size={20} /> Insumos Requeridos</h2>
                              <ul className="divide-y divide-gray-200 border rounded-lg bg-white">
-                                {mission.items.map((item: MissionItem) => (
+                                {missionItems.map((item: MissionItem) => (
                                     <li key={item.id} className="p-3">
                                         <div className="flex justify-between items-center">
                                             <span className="font-semibold text-gray-800">{item.name}</span>
@@ -108,7 +141,7 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
                     {supplier && supplier.lat && supplier.lng && (
                         <div className="mt-8">
                              <h2 className="text-lg font-bold text-gray-700 mb-2">Ubicación del Proveedor</h2>
-                             <StaticMap lat={supplier.lat} lng={supplier.lng} />
+                             <InteractiveMap lat={supplier.lat} lng={supplier.lng} name={supplier.name} />
                         </div>
                     )}
                 </div>

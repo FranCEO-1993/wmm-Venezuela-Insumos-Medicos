@@ -9,7 +9,7 @@ interface UseMissionsConfig {
 
 interface UseMissionsReturn {
   missions: Mission[];
-  updateMission: (id: string, data: Partial<Mission>, logMsg: string) => Promise<void>;
+  updateMission: (id: string, updates: Partial<Mission>, feedback?: string) => Promise<void>;
   loading: boolean;
   error: Error | null;
 }
@@ -61,11 +61,12 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
   const updateMission = useCallback(async (
     id: string,
     data: Partial<Mission>,
-    logMsg: string,
+    feedback?: string,
   ) => {
     // NOTE: This only updates local state. A real implementation
     // would call a service to update the mission in the database.
     if (!isMounted.current) return;
+    const logMsg = feedback || 'Actualización de misión';
 
     setMissions(prev => {
       const existing = prev.find(m => m.id === id);

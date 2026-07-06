@@ -1,16 +1,25 @@
 "use client";
-import React, { useState } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useMissions } from '@/hooks/useMissions';
 import { getTimestamp } from '@/lib/utils';
 import MedicinePicker, { SelectedItem } from '@/components/dashboard/doctor/medicine-picker';
 
-const QuickRequestPage = () => {
+function QuickRequestForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { updateMission } = useMissions();
   const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
+
+  // Handle pre-fill from URL parameter (e.g., ?medicine=Adrenalina 1mg/ml)
+  useEffect(() => {
+    const prefillMedicine = searchParams.get('medicine');
+    if (prefillMedicine) {
+      console.log('Pre-fill requested for:', prefillMedicine);
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +47,7 @@ const QuickRequestPage = () => {
         extremeUrgency: true,
         cost: null,
         angelName: null,
-        lat: 10.4805, // Caracas center
+        lat: 10.4805,
         lng: -66.9036,
         logs: [{ time: getTimestamp(), msg: 'Solicitud Rápida Creada' }],
       }, 'Solicitud Rápida Creada');
@@ -68,6 +77,14 @@ const QuickRequestPage = () => {
         </Button>
       </form>
     </div>
+  );
+}
+
+const QuickRequestPage = () => {
+  return (
+    <Suspense fallback={<div className="p-4 max-w-2xl mx-auto animate-pulse"><div className="h-8 bg-slate-100 rounded w-1/3 mb-4"></div><div className="h-4 bg-slate-100 rounded w-2/3 mb-6"></div><div className="h-64 bg-slate-100 rounded"></div></div>}>
+      <QuickRequestForm />
+    </Suspense>
   );
 };
 

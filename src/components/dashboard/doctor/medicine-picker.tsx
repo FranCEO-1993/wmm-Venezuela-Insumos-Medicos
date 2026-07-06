@@ -8,7 +8,7 @@ import { addMedicineToTemplate } from '@/lib/actions/doctor-actions';
 import { useDebounce } from 'use-debounce';
 
 export interface SelectedItem {
-  id: number;
+  id: string;
   name: string;
   quantity: number;
 }
@@ -65,17 +65,15 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
     }, {} as GroupedMedicines);
   }, [debouncedSearchTerm, medicines]);
 
-
-
   const handleSelect = (medicine: Medicine, isSelected: boolean) => {
     if (isSelected) {
-      onSelectionChange([...selectedItems, { id: medicine.id, name: medicine.nombre_generico, quantity: 1 }]);
+      onSelectionChange([...selectedItems, { id: medicine.id.toString(), name: medicine.nombre_generico, quantity: 1 }]);
     } else {
-      onSelectionChange(selectedItems.filter(item => item.id !== medicine.id));
+      onSelectionChange(selectedItems.filter(item => item.id !== medicine.id.toString()));
     }
   };
   
-  const handleQuantityChange = (id: number, quantity: number) => {
+  const handleQuantityChange = (id: string, quantity: number) => {
     const newQuantity = Math.max(1, quantity);
     onSelectionChange(selectedItems.map(item => item.id === id ? { ...item, quantity: newQuantity } : item));
   };
@@ -98,6 +96,9 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
 
   const visibleCategories = debouncedSearchTerm ? Object.keys(filteredMedicines) : categories;
 
+  // Stable reference for checking if item is selected
+  const isItemSelected = useCallback((id: number) => selectedItems.some(item => item.id === id.toString()), [selectedItems]);
+
   const flattenedMedicines = useMemo(() => {
     const cats = debouncedSearchTerm ? visibleCategories : (activeCategory ? [activeCategory] : []);
     const source = debouncedSearchTerm ? filteredMedicines : medicines;
@@ -107,10 +108,10 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const renderMedicineItem = useCallback((med: Medicine) => (
     <MedicineListItem
         med={med}
-        isSelected={selectedItems.some(item => item.id === med.id)}
+        isSelected={isItemSelected(med.id)}
         onSelect={handleSelect}
     />
-  ), [selectedItems, handleSelect]);
+  ), [handleSelect, isItemSelected]);
 
   return (
     <div>
@@ -144,7 +145,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
                   <Plus size={14} />
                 </button>
               </div>
-              <button type="button" onClick={() => handleSelect({id: item.id} as Medicine, false)} className="text-slate-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-50 transition-colors">
+              <button type="button" onClick={() => handleSelect({id: parseInt(item.id)} as Medicine, false)} className="text-slate-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-50 transition-colors">
                 <X size={16} />
               </button>
             </div>
@@ -196,7 +197,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
           ))}
         </div>
       )}
-      
+     
       {/* Item Checklist */}
       <div className="bg-white rounded-2xl border border-slate-200">
         {flattenedMedicines.length > 0 && (
