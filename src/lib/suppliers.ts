@@ -1,4 +1,4 @@
-import type { Supplier } from './types';
+import type { Supplier, SupplierHours } from './types';
 
 export const SUPPLIERS: Supplier[] = [
   {
@@ -9,7 +9,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.428,
     "lng": -66.866,
     "is_verified": true,
-    "last_verified_at": "2026-07-02"
+    "last_verified_at": "2026-07-02",
+      "hours": "business"
   },
   {
     "name": "Farma-Ayuda Express",
@@ -19,7 +20,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.458,
     "lng": -66.925,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "BADAN Credicard",
@@ -29,7 +31,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.498,
     "lng": -66.88,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "BADAN El Paraiso (24 Horas)",
@@ -39,7 +42,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.493,
     "lng": -66.938,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "24h"
   },
   {
     "name": "BADAN Galerías Ávila",
@@ -49,7 +53,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.505,
     "lng": -66.905,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "BADAN La Trinidad",
@@ -59,7 +64,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.428,
     "lng": -66.866,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "BADAN Los Cortijos",
@@ -69,7 +75,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.495,
     "lng": -66.837,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "BADAN Los Palos Grandes (24 Horas)",
@@ -79,7 +86,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.498,
     "lng": -66.853,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "24h"
   },
   {
     "name": "BADAN Santa Paula (24 Horas)",
@@ -89,7 +97,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.455,
     "lng": -66.84,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "24h"
   },
   {
     "name": "Central Madeirense Bello Monte",
@@ -99,7 +108,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.484,
     "lng": -66.877,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Central Madeirense La Alameda",
@@ -109,7 +119,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.47,
     "lng": -66.89,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Central Madeirense Los Ruices",
@@ -119,7 +130,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.495,
     "lng": -66.837,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Central Madeirense Manzanares",
@@ -129,7 +141,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.435,
     "lng": -66.85,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Compomédica",
@@ -139,7 +152,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.505,
     "lng": -66.903,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Corporación BioMed",
@@ -149,7 +163,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.483,
     "lng": -66.831,
     "is_verified": true,
-    "last_verified_at": "2026-07-02"
+    "last_verified_at": "2026-07-02",
+      "hours": "business"
   },
   {
     "name": "Drogueria Global de Suministros",
@@ -159,7 +174,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.457,
     "lng": -66.88,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Drogueria VAAMED",
@@ -169,7 +185,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.4947,
     "lng": -66.8642,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Drogueria del Oeste",
@@ -179,7 +196,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.478,
     "lng": -66.965,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "EPA Baruta",
@@ -189,7 +207,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.421,
     "lng": -66.862,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "EPA Los Ruices",
@@ -199,7 +218,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.494,
     "lng": -66.834,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "EPA San Martín",
@@ -209,7 +229,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.496,
     "lng": -66.942,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Excelsior Gama La Castellana",
@@ -219,7 +240,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.501,
     "lng": -66.854,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Excelsior Gama Plus La Trinidad",
@@ -229,7 +251,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.43,
     "lng": -66.87,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Excelsior Gama Santa Fe",
@@ -239,7 +262,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.455,
     "lng": -66.86,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Excelsior Gama Vizcaya",
@@ -249,7 +273,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.46,
     "lng": -66.84,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Farma Express Los Palos Grandes",
@@ -259,7 +284,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.495,
     "lng": -66.845,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "FarmaGo El Rosal",
@@ -268,8 +294,9 @@ export const SUPPLIERS: Supplier[] = [
     "phone": "N/A",
     "lat": 10.4947,
     "lng": -66.8642,
-    "is_verified": false,
-    "last_verified_at": null
+    "is_verified": true,
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "FarmaGo Santa Rosa",
@@ -279,7 +306,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.4724,
     "lng": -66.8521,
     "is_verified": false,
-    "last_verified_at": null
+    "last_verified_at": null,
+      "hours": "unknown"
   },
   {
     "name": "Farmahorro Fuerzas Armadas",
@@ -289,7 +317,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.511,
     "lng": -66.911,
     "is_verified": false,
-    "last_verified_at": null
+    "last_verified_at": null,
+      "hours": "unknown"
   },
   {
     "name": "Farmahorro Montalbán",
@@ -298,8 +327,9 @@ export const SUPPLIERS: Supplier[] = [
     "phone": "N/A",
     "lat": 10.478,
     "lng": -66.965,
-    "is_verified": false,
-    "last_verified_at": null
+    "is_verified": true,
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmahorro Universidad",
@@ -309,7 +339,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.503,
     "lng": -66.913,
     "is_verified": false,
-    "last_verified_at": null
+    "last_verified_at": null,
+      "hours": "unknown"
   },
   {
     "name": "Farmabox Candelaria",
@@ -319,7 +350,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.505,
     "lng": -66.905,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Farmabox Catia",
@@ -329,7 +361,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.516,
     "lng": -66.945,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Farmabox San Martín",
@@ -339,7 +372,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.498,
     "lng": -66.935,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Farmacia Pro Salud (Catia)",
@@ -349,7 +383,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.512,
     "lng": -66.947,
     "is_verified": false,
-    "last_verified_at": null
+    "last_verified_at": null,
+      "hours": "unknown"
   },
   {
     "name": "Farmacia Pro Salud (Coche)",
@@ -359,7 +394,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.46,
     "lng": -66.926,
     "is_verified": false,
-    "last_verified_at": null
+    "last_verified_at": null,
+      "hours": "unknown"
   },
   {
     "name": "Farmacia SAAS Chennai Care",
@@ -369,7 +405,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.471,
     "lng": -66.858,
     "is_verified": false,
-    "last_verified_at": null
+    "last_verified_at": null,
+      "hours": "unknown"
   },
   {
     "name": "Farmacia SAAS La Candelaria",
@@ -379,7 +416,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.506,
     "lng": -66.904,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Farmacia SAAS Mesvol",
@@ -389,7 +427,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.505,
     "lng": -66.918,
     "is_verified": false,
-    "last_verified_at": null
+    "last_verified_at": null,
+      "hours": "unknown"
   },
   {
     "name": "Farmatodo Chuao",
@@ -399,7 +438,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.473,
     "lng": -66.856,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "24h"
   },
   {
     "name": "Farmatodo El Paraiso",
@@ -409,7 +449,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.493,
     "lng": -66.938,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "24h"
   },
   {
     "name": "Farmatodo La Carlota",
@@ -419,7 +460,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.49,
     "lng": -66.83,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "24h"
   },
   {
     "name": "Farmatodo La Castellana",
@@ -429,7 +471,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.498,
     "lng": -66.853,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "24h"
   },
   {
     "name": "Farmatodo Las Mercedes",
@@ -439,7 +482,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.48,
     "lng": -66.86,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "24h"
   },
   {
     "name": "Ferretotal Bello Monte",
@@ -449,7 +493,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.485,
     "lng": -66.875,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Ferretotal La Trinidad",
@@ -459,7 +504,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.427,
     "lng": -66.86,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Grupo Cavimed",
@@ -469,7 +515,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.491,
     "lng": -66.807,
     "is_verified": true,
-    "last_verified_at": "2026-07-02"
+    "last_verified_at": "2026-07-02",
+      "hours": "business"
   },
   {
     "name": "Grupo Cosfarma",
@@ -479,7 +526,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.428,
     "lng": -66.866,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Locatel Alto Prado",
@@ -489,7 +537,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.45,
     "lng": -66.87,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Locatel El Marqués",
@@ -499,7 +548,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.501,
     "lng": -66.832,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Locatel La Trinidad",
@@ -509,7 +559,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.428,
     "lng": -66.866,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "Locatel Las Mercedes",
@@ -519,7 +570,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.482,
     "lng": -66.858,
     "is_verified": true,
-    "last_verified_at": "2026-07-04"
+    "last_verified_at": "2026-07-04",
+      "hours": "business"
   },
   {
     "name": "MRS Medical Group",
@@ -529,7 +581,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.481,
     "lng": -66.967,
     "is_verified": true,
-    "last_verified_at": "2026-07-02"
+    "last_verified_at": "2026-07-02",
+      "hours": "business"
   },
   {
     "name": "Redvital Urban Market La California",
@@ -539,7 +592,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.4908,
     "lng": -66.8245,
     "is_verified": false,
-    "last_verified_at": null
+    "last_verified_at": null,
+      "hours": "unknown"
   },
   {
     "name": "Droguería Nena",
@@ -549,7 +603,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.493,
     "lng": -66.884,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmacia Hollywood",
@@ -559,7 +614,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.505,
     "lng": -66.908,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Fundación Badan",
@@ -569,7 +625,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.495,
     "lng": -66.837,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Droguería San Ignacio",
@@ -579,7 +636,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.493,
     "lng": -66.86,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "Locatel Chacao",
@@ -589,7 +647,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.496,
     "lng": -66.857,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   // ── Newly verified Caracas suppliers (July 2026) ──
   {
@@ -600,7 +659,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.514,
     "lng": -66.923,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "Droguería Central de Venezuela",
@@ -610,7 +670,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.461,
     "lng": -66.918,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "Farmacia IDEC Sabana Grande",
@@ -620,7 +681,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.496,
     "lng": -66.873,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "Farmacia IDEC Catia",
@@ -630,7 +692,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.516,
     "lng": -66.945,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "Farmacia Virginia Bello Monte",
@@ -640,7 +703,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.486,
     "lng": -66.88,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "Farmacia Virginia Las Mercedes",
@@ -650,7 +714,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.482,
     "lng": -66.855,
     "is_verified": true,
-    "last_verified_at": "2026-07-05"
+    "last_verified_at": "2026-07-05",
+      "hours": "business"
   },
   {
     "name": "Distribuidora Médica Suministros Caracas",
@@ -660,7 +725,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.481,
     "lng": -66.968,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmacia San José",
@@ -670,7 +736,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.495,
     "lng": -66.933,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmahorro Los Chaguaramos",
@@ -680,7 +747,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.488,
     "lng": -66.886,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmacia Santa Eduvigis",
@@ -690,7 +758,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.491,
     "lng": -66.826,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Locatel Centro",
@@ -700,7 +769,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.507,
     "lng": -66.915,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Droguería Miguel Ángel",
@@ -710,7 +780,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.486,
     "lng": -66.883,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   // ── Newly verified Caracas suppliers II (July 2026) ──
   {
@@ -721,7 +792,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.495,
     "lng": -66.874,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "24h"
   },
   {
     "name": "Farmatodo Santa Mónica",
@@ -731,7 +803,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.479,
     "lng": -66.899,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "24h"
   },
   {
     "name": "Farmatodo Los Dos Caminos",
@@ -741,7 +814,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.494,
     "lng": -66.828,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "24h"
   },
   {
     "name": "Farmacia SAAS El Rosal",
@@ -751,7 +825,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.4947,
     "lng": -66.8642,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmacia SAAS Santa Mónica",
@@ -761,7 +836,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.478,
     "lng": -66.897,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmahorro San Bernardino",
@@ -771,7 +847,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.508,
     "lng": -66.895,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmacia 24 Horas Santa Mónica",
@@ -781,7 +858,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.477,
     "lng": -66.898,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "24h"
   },
   {
     "name": "Farmacia Altamira",
@@ -791,7 +869,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.499,
     "lng": -66.849,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Distribuidora Dispharm C.A.",
@@ -801,7 +880,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.481,
     "lng": -66.967,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Droguería Médica del Este C.A.",
@@ -811,7 +891,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.495,
     "lng": -66.837,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmacia San Agustín del Sur",
@@ -821,7 +902,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.493,
     "lng": -66.929,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
   {
     "name": "Farmacia Virginia Los Palos Grandes",
@@ -831,7 +913,8 @@ export const SUPPLIERS: Supplier[] = [
     "lat": 10.496,
     "lng": -66.85,
     "is_verified": true,
-    "last_verified_at": "2026-07-06"
+    "last_verified_at": "2026-07-06",
+      "hours": "business"
   },
 ];
 
