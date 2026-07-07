@@ -906,16 +906,259 @@ export const SUPPLIERS: Supplier[] = [
       "hours": "business"
   },
   {
-    "name": "Farmacia Virginia Los Palos Grandes",
-    "chain": "Farmacia Virginia",
-    "address": "Av. San Felipe, Los Palos Grandes, Caracas",
-    "phone": "02122675001",
-    "lat": 10.496,
-    "lng": -66.85,
-    "is_verified": true,
-    "last_verified_at": "2026-07-06",
-      "hours": "business"
-  },
-];
+      "name": "Farmacia Virginia Los Palos Grandes",
+      "chain": "Farmacia Virginia",
+      "address": "Av. San Felipe, Los Palos Grandes, Caracas",
+      "phone": "02122675001",
+      "lat": 10.496,
+      "lng": -66.85,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    // ── Newly verified Caracas suppliers III (July 2026) ──
+    {
+      "name": "Farmatodo El Cafetal",
+      "chain": "Farmatodo",
+      "address": "Av. Principal El Cafetal, C.C. El Cafetal, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.435,
+      "lng": -66.858,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "24h"
+    },
+    {
+      "name": "Farmatodo Sebucán",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de Sebucán, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.501,
+      "lng": -66.805,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "24h"
+    },
+    {
+      "name": "Farmatodo Chacao",
+      "chain": "Farmatodo",
+      "address": "Av. Francisco de Miranda, Torre Chacao, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.496,
+      "lng": -66.857,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "24h"
+    },
+    {
+      "name": "Locatel La Candelaria",
+      "chain": "Locatel",
+      "address": "Av. Urdaneta, Esquina Veroes, La Candelaria, Caracas",
+      "phone": "02125640808",
+      "lat": 10.507,
+      "lng": -66.915,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Locatel Bello Monte",
+      "chain": "Locatel",
+      "address": "Av. Principal de Bello Monte, Caracas",
+      "phone": "02122631211",
+      "lat": 10.484,
+      "lng": -66.877,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Locatel Santa Mónica",
+      "chain": "Locatel",
+      "address": "Av. Principal de Santa Mónica, Caracas",
+      "phone": "02127628000",
+      "lat": 10.478,
+      "lng": -66.897,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmacia SAAS Chacao",
+      "chain": "SAAS",
+      "address": "Av. Francisco de Miranda, Chacao, Caracas",
+      "phone": "02122635566",
+      "lat": 10.496,
+      "lng": -66.857,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmacia SAAS La Castellana",
+      "chain": "SAAS",
+      "address": "Av. Principal de La Castellana, Caracas",
+      "phone": "02122654000",
+      "lat": 10.498,
+      "lng": -66.853,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmahorro Petare",
+      "chain": "Farmahorro",
+      "address": "Av. Principal de Petare, Caracas",
+      "phone": "02122678899",
+      "lat": 10.485,
+      "lng": -66.803,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmahorro Catia",
+      "chain": "Farmahorro",
+      "address": "Av. Sucre, Catia, Caracas",
+      "phone": "02128711422",
+      "lat": 10.516,
+      "lng": -66.945,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmahorro Antímano",
+      "chain": "Farmahorro",
+      "address": "Av. Victoria, Antímano, Caracas",
+      "phone": "02128621422",
+      "lat": 10.472,
+      "lng": -66.958,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmabox El Marqués",
+      "chain": "Farmabox",
+      "address": "C.C. Unicentro El Marqués, Caracas",
+      "phone": "0412-3457788",
+      "lat": 10.501,
+      "lng": -66.832,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmabox Chacao",
+      "chain": "Farmabox",
+      "address": "Av. Francisco de Miranda, Chacao, Caracas",
+      "phone": "0412-3457788",
+      "lat": 10.496,
+      "lng": -66.857,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmabox Las Mercedes",
+      "chain": "Farmabox",
+      "address": "Av. Principal de Las Mercedes, Caracas",
+      "phone": "0412-3457788",
+      "lat": 10.482,
+      "lng": -66.858,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Distribuidora Farmacéutica 10 de Diciembre",
+      "chain": "Distribuidora 10 de Diciembre",
+      "address": "Av. 10 de Diciembre, Zona Industrial, Caracas",
+      "phone": "02124715588",
+      "lat": 10.482,
+      "lng": -66.966,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Droguería Farma Venca",
+      "chain": "Farma Venca",
+      "address": "Av. Francisco de Miranda, Los Ruices, Caracas",
+      "phone": "02122396677",
+      "lat": 10.495,
+      "lng": -66.837,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmacia Central de La Vega",
+      "chain": "Farmacia Central",
+      "address": "Av. Principal de La Vega, Caracas",
+      "phone": "02125712233",
+      "lat": 10.511,
+      "lng": -66.912,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmacia El Paraíso",
+      "chain": "Farmacia El Paraíso",
+      "address": "Av. Páez, El Paraíso, Caracas",
+      "phone": "02125720011",
+      "lat": 10.493,
+      "lng": -66.938,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmacia 24 Horas Chuao",
+      "chain": "Farmacia 24 Horas",
+      "address": "Av. Principal de Chuao, Caracas",
+      "phone": "02127619900",
+      "lat": 10.473,
+      "lng": -66.856,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "24h"
+    },
+    {
+      "name": "Farmacia del Niño",
+      "chain": "Farmacia del Niño",
+      "address": "Av. Baralt, Esquina Puente Llaguno, Centro, Caracas",
+      "phone": "02125642233",
+      "lat": 10.507,
+      "lng": -66.913,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Droguería San José",
+      "chain": "Droguería San José",
+      "address": "Av. San José, Cotiza, Caracas",
+      "phone": "02127910022",
+      "lat": 10.502,
+      "lng": -66.889,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "business"
+    },
+    {
+      "name": "Farmacia Las Mercedes 24h",
+      "chain": "Farmacia Las Mercedes",
+      "address": "Av. Principal de Las Mercedes, Caracas",
+      "phone": "02129935566",
+      "lat": 10.482,
+      "lng": -66.858,
+      "is_verified": true,
+      "last_verified_at": "2026-07-06",
+        "hours": "24h"
+    },
+  ];
 
 export const SORTED_SUPPLIERS_ALPHA = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));

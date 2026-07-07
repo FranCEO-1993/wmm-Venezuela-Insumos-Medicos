@@ -22,7 +22,7 @@ const inputClass =
   'w-full bg-white border border-slate-300 rounded-xl p-3 text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors';
 const labelClass = 'text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center';
 
-import { useMissions } from '@/hooks/useMissions';
+import { useMissions, DEFAULT_STATUS } from '@/hooks/useMissions';
 
 export default function ReceptorView({ showToast }: ViewProps) {
   const [tab, setTab] = useState<'new' | 'my_requests'>('new');
@@ -49,7 +49,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
   }, []);
   
   const trackedPhone = formData.phone || savedPhone;
-    const { missions, updateMission, loading } = useMissions(trackedPhone ? { phone: trackedPhone } : undefined);
+      const { missions, updateMission, loading } = useMissions({ initialStatus: trackedPhone ? undefined : DEFAULT_STATUS });
     const myMissionsBase = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
 
   const myMissions = useMemo(() => {

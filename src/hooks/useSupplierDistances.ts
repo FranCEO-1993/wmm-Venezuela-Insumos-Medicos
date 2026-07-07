@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useCallback } from 'react';
 import { calculateDistance } from '@/lib/utils';
 import { SUPPLIERS, SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
 import type { Supplier, Coords } from '@/lib/types';
@@ -14,6 +14,19 @@ export function useSupplierDistances(location: Coords | null): (Supplier & { dis
   const prevLocationRef = useRef<Coords | null>(null);
   const cachedSuppliersRef = useRef<(Supplier & { distance?: number })[] | null>(null);
   const lastLocationHashRef = useRef<string>('');
+
+  // Memoized distance calculation to avoid recreating function
+  const calculateDistances = useCallback((loc: Coords) => {
+    return SUPPLIERS.map(s => ({
+      ...s,
+      distance: calculateDistance(loc.lat, loc.lng, s.lat, s.lng)
+    }));
+  }, []);
+
+  // Memoized sorting
+  const sortByDistance = useCallback((suppliers: (Supplier & { distance?: number })[]) => {
+    return [...suppliers].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+  }, []);
 
   return useMemo(() => {
     if (!location) return SORTED_SUPPLIERS_ALPHA;
@@ -33,18 +46,14 @@ export function useSupplierDistances(location: Coords | null): (Supplier & { dis
     lastLocationHashRef.current = locationHash;
 
     // Calculate distances once and return enriched suppliers
-    const withDistances = SUPPLIERS.map(s => ({
-      ...s,
-      distance: calculateDistance(location.lat, location.lng, s.lat, s.lng)
-    }));
-
-    const sorted = withDistances.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+    const withDistances = calculateDistances(location);
+    const sorted = sortByDistance(withDistances);
 
     // Cache the result
     cachedSuppliersRef.current = sorted;
 
     return sorted;
-  }, [location]);
+  }, [location, calculateDistances, sortByDistance]);
 }
 
 /**
@@ -70,4 +79,39 @@ export function useSupplierOptions(location: Coords | null) {
     sortedSuppliers.map(s => ({ value: s.name, label: s.name })),
     [sortedSuppliers]
   );
+}
+
+/**
+ * Hook to find suppliers near a specific coordinate (for angel missions)
+ * Returns suppliers with distance info
+ */
+export function useNearbySuppliers(location: Coords | null, maxDistanceKm: number = 10) {
+  const sortedSuppliers = useSupplierDistances(location);
+
+  return useMemo(() => {
+    if (!location) return [];
+    return sortedSuppliers
+      .filter(s => (s.distance ?? 0) <= maxDistanceKm)
+      .map(s => ({
+        ...s,
+        distanceKm: s.distance?.toFixed(1)
+      }));
+  }, [sortedSuppliers, maxDistanceKm]);
+}
+
+/**
+ * Hook to get 24h pharmacies near a location
+ */
+export function use24hPharmacies(location: Coords | null, maxDistanceKm: number = 15) {
+  const sortedSuppliers = useSupplierDistances(location);
+
+  return useMemo(() => {
+    if (!location) return [];
+    return sortedSuppliers
+      .filter(s => s.hours === '24h' && (s.distance ?? 0) <= maxDistanceKm)
+      .map(s => ({
+        ...s,
+        distanceKm: s.distance?.toFixed(1)
+      }));
+  }, [sortedSuppliers, maxDistanceKm]);
 }

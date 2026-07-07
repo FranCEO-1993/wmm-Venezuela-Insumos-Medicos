@@ -3,9 +3,11 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { getGroupedMedicines, GroupedMedicines, Medicine } from '@/lib/actions/medicine-actions';
 import TemplateManager from './template-manager';
 import { VirtualizedList } from '@/components/ui/VirtualizedList';
-import { PlusCircle, Search, X, Minus, Plus } from 'lucide-react';
+import { PlusCircle, Search, X, Minus, Plus, MapPin, Phone, Store, Truck } from 'lucide-react';
 import { addMedicineToTemplate } from '@/lib/actions/doctor-actions';
 import { useDebounce } from 'use-debounce';
+import { useSupplierDistances } from '@/hooks/useSupplierDistances';
+import { SUPPLIERS } from '@/lib/suppliers';
 
 export interface SelectedItem {
   id: string;
@@ -35,7 +37,15 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const [searchTerm, setSearchTerm] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showSuppliers, setShowSuppliers] = useState<string | null>(null);
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
+
+  // Calculate nearest suppliers with phone for the selected items
+  const nearestSuppliers = useSupplierDistances(null); // We don't have location here, will show all sorted alphabetically
+  const suppliersWithPhone = useMemo(() => 
+    nearestSuppliers.filter(s => s.phone && s.is_verified).slice(0, 10), 
+    [nearestSuppliers]
+  );
 
   useEffect(() => {
     setIsSearching(searchTerm !== debouncedSearchTerm);
@@ -113,6 +123,10 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
     />
   ), [handleSelect, isItemSelected]);
 
+  const toggleSuppliers = (itemName: string) => {
+    setShowSuppliers(prev => prev === itemName ? null : itemName);
+  };
+
   return (
     <div>
       <p className="text-[10px] text-slate-400 uppercase font-bold mb-2 tracking-widest">Insumos Requeridos</p>
@@ -125,33 +139,85 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
           selectedItems.map(item => (
             <div key={item.id} className="flex items-center justify-between bg-white p-2 rounded-lg border border-slate-200">
               <span className="text-sm text-slate-800 font-medium flex-1">{item.name}</span>
-              <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
-                <button 
+              <div className="flex items-center gap-2">
+                <button
                   type="button"
-                  onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
-                  className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-red-500 transition-colors disabled:opacity-30"
-                  disabled={item.quantity <= 1}
+                  onClick={() => toggleSuppliers(item.name)}
+                  className={`flex items-center gap-1 px-2 py-1.5 text-xs font-bold rounded-lg transition-colors ${
+                    showSuppliers === item.name 
+                      ? 'bg-teal-100 text-teal-700' 
+                      : 'bg-white text-slate-500 hover:bg-teal-50 hover:text-teal-700 border border-slate-200'
+                  }`}
+                  title="Ver proveedores cercanos"
                 >
-                  <Minus size={14} />
+                  <MapPin size={12} />
+                  <span className="hidden sm:inline">Proveedores</span>
                 </button>
-                <span className="w-8 text-center text-sm font-bold text-slate-800 select-none">
-                  {item.quantity}
-                </span>
-                <button 
-                  type="button"
-                  onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
-                  className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-500 transition-colors"
-                >
-                  <Plus size={14} />
+                <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                  <button 
+                    type="button"
+                    onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
+                    className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-red-500 transition-colors disabled:opacity-30"
+                    disabled={item.quantity <= 1}
+                  >
+                    <Minus size={14} />
+                  </button>
+                  <span className="w-8 text-center text-sm font-bold text-slate-800 select-none">
+                    {item.quantity}
+                  </span>
+                  <button 
+                    type="button"
+                    onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
+                    className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-500 transition-colors"
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
+                <button type="button" onClick={() => handleSelect({id: parseInt(item.id)} as Medicine, false)} className="text-slate-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-50 transition-colors">
+                  <X size={16} />
                 </button>
               </div>
-              <button type="button" onClick={() => handleSelect({id: parseInt(item.id)} as Medicine, false)} className="text-slate-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-50 transition-colors">
-                <X size={16} />
-              </button>
             </div>
           ))
         )}
       </div>
+
+      {/* Supplier finder for selected items */}
+      {showSuppliers && suppliersWithPhone.length > 0 && (
+        <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-3 animate-in slide-in-from-top-2">
+          <div className="flex items-center justify-between mb-2">
+            <h4 className="text-sm font-bold text-teal-800 flex items-center gap-1">
+              <Store size={14} /> Proveedores con stock potencial para: <span className="font-mono">{showSuppliers}</span>
+            </h4>
+            <button onClick={() => setShowSuppliers(null)} className="text-teal-500 hover:text-teal-700 p-1">
+              <X size={16} />
+            </button>
+          </div>
+          <div className="space-y-2 max-h-48 overflow-y-auto">
+            {suppliersWithPhone.map((supplier, idx) => (
+              <button
+                key={supplier.name}
+                type="button"
+                className="w-full text-left p-2 bg-white rounded-lg border border-teal-100 hover:border-teal-300 hover:bg-teal-50 transition-colors flex items-center gap-2"
+              >
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-teal-900 truncate">{supplier.name}</p>
+                  <p className="text-[10px] text-teal-600 truncate">{supplier.address}</p>
+                  <p className="text-[10px] text-teal-500 flex items-center gap-1">
+                    <Phone size={10} /> {supplier.phone}
+                  </p>
+                </div>
+                <span className="text-[10px] text-teal-500 bg-teal-100 px-1.5 py-0.5 rounded whitespace-nowrap">
+                  {supplier.hours === '24h' ? '24h' : 'Horario laboral'}
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="text-[10px] text-teal-600 mt-2 text-center">
+            Llama antes para confirmar disponibilidad. Los Ángeles pueden usar esta lista para compras rápidas.
+          </p>
+        </div>
+      )}
 
       {selectedItems.length > 0 && (
         <div className="flex justify-end mb-3">
@@ -197,7 +263,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
           ))}
         </div>
       )}
-     
+    
       {/* Item Checklist */}
       <div className="bg-white rounded-2xl border border-slate-200">
         {flattenedMedicines.length > 0 && (
