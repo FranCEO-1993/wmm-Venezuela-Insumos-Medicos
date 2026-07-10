@@ -498,7 +498,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
                     <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : needsAcknowledgment ? 'bg-teal-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
                       <div className="flex justify-between items-start">
                         <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
-                        <ShareMission missionId={m.id} />
+                        <ShareMission mission={m} onCopy={() => showToast('Resumen copiado al portapapeles')} />
                       </div>
                     </div>
                     <div className="p-4">
@@ -548,12 +548,12 @@ export default function ReceptorView({ showToast }: ViewProps) {
                         </div>
                         {m.angelName && (
                            <div>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ángel Asignado</p>
-                            <p className="font-bold text-slate-800">{m.angelName}</p>
-                            {isEnRoute && <Callout type="info">El Ángel te contactará por WhatsApp para coordinar la entrega.</Callout>}
-                          </div>
-                        )}
-                      </div>
+                             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ángel Asignado</p>
+                             <p className="font-bold text-slate-800">{m.angelName}</p>
+                             {isEnRoute && <Callout variant="info">El Ángel te contactará por WhatsApp para coordinar la entrega.</Callout>}
+                           </div>
+                           )}
+                           </div>
 
                       <div className="flex items-center gap-2">
                         {isCompleted && !isConfirmed && (
@@ -569,8 +569,11 @@ export default function ReceptorView({ showToast }: ViewProps) {
                         )}
                         {isRejected && (
                           <div className="mt-4 w-full">
-                            <Callout type="error" title="Razón del Rechazo">
-                              {m.adminFeedback || 'El administrador no dejó una nota.'}
+                            <Callout variant="warning">
+                              <>
+                                <p className="font-bold mb-1">Razón del Rechazo</p>
+                                {m.adminFeedback || 'El administrador no dejó una nota.'}
+                              </>
                             </Callout>
                             <button onClick={() => handleEditResend(m)} className="mt-2 text-sm text-teal-600 font-bold flex items-center gap-1"><Send size={14}/> Corregir y Reenviar</button>
                           </div>

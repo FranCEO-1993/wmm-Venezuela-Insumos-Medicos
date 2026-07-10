@@ -1,7 +1,8 @@
 'use client';
-import type { ViewProps } from '@/lib/types';
+import type { ViewProps, Supplier } from '@/lib/types';
 import { SUPPLIERS } from '@/lib/suppliers';
 import { useState, useMemo } from 'react';
+import { VirtualizedList } from '@/components/ui/VirtualizedList';
 import { Search, X, Store, CheckCircle, ShieldCheck } from 'lucide-react';
 
 export default function SupplierList({ showToast }: ViewProps) {
@@ -26,6 +27,30 @@ export default function SupplierList({ showToast }: ViewProps) {
     const chains = new Set(SUPPLIERS.map(s => s.chain).filter(Boolean));
     return chains.size;
   }, []);
+
+  const renderSupplier = (supplier: Supplier) => (
+    <div key={supplier.name} className={`bg-white border rounded-lg p-4 h-full flex flex-col justify-center ${supplier.is_verified ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
+        <div className="flex items-start justify-between">
+          <div className="flex-1 min-w-0">
+            <h2 className="font-bold text-slate-800 flex items-center gap-2">
+              {supplier.is_verified ? (
+                <CheckCircle size={14} className="text-emerald-500 shrink-0" />
+              ) : (
+                <ShieldCheck size={14} className="text-slate-300 shrink-0" />
+              )}
+              <span className="truncate">{supplier.name}</span>
+            </h2>
+            <p className="text-sm text-slate-600 mt-1">{supplier.address}</p>
+            <div className="flex flex-wrap gap-2 mt-2">
+              <span className="text-[10px] bg-slate-50 text-slate-500 font-medium px-2 py-0.5 rounded border border-slate-200">{supplier.chain}</span>
+              {supplier.phone && supplier.phone !== 'N/A' && (
+                <span className="text-[10px] bg-blue-50 text-blue-600 font-medium px-2 py-0.5 rounded border border-blue-200">{supplier.phone}</span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+  );
 
   return (
     <div className="p-4">
@@ -66,39 +91,19 @@ export default function SupplierList({ showToast }: ViewProps) {
         )}
       </div>
 
-      <div className="space-y-3">
-        {filteredSuppliers.length === 0 && (
-          <div className="text-center py-10 text-slate-400 text-sm">
-            No se encontraron proveedores con &ldquo;{searchQuery}&rdquo;
-          </div>
-        )}
-        {filteredSuppliers.map(supplier => (
-          <div key={supplier.name} className={`bg-white border rounded-lg p-4 hover:shadow-sm transition-shadow ${supplier.is_verified ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
-            <div className="flex items-start justify-between">
-              <div className="flex-1 min-w-0">
-                <h2 className="font-bold text-slate-800 flex items-center gap-2">
-                  {supplier.is_verified ? (
-                    <CheckCircle size={14} className="text-emerald-500 shrink-0" />
-                  ) : (
-                    <ShieldCheck size={14} className="text-slate-300 shrink-0" />
-                  )}
-                  <span className="truncate">{supplier.name}</span>
-                </h2>
-                <p className="text-sm text-slate-600 mt-1">{supplier.address}</p>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  <span className="text-[10px] bg-slate-50 text-slate-500 font-medium px-2 py-0.5 rounded border border-slate-200">{supplier.chain}</span>
-                  {supplier.phone && supplier.phone !== 'N/A' && (
-                    <span className="text-[10px] bg-blue-50 text-blue-600 font-medium px-2 py-0.5 rounded border border-blue-200">{supplier.phone}</span>
-                  )}
-                  {supplier.is_verified && supplier.last_verified_at && (
-                    <span className="text-[10px] bg-emerald-50 text-emerald-600 font-medium px-2 py-0.5 rounded border border-emerald-200">Verif: {supplier.last_verified_at}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      {filteredSuppliers.length === 0 && (
+        <div className="text-center py-10 text-slate-400 text-sm">
+          No se encontraron proveedores con &ldquo;{searchQuery}&rdquo;
+        </div>
+      )}
+      <VirtualizedList
+        items={filteredSuppliers}
+        renderItem={renderSupplier}
+        itemHeight={112}
+        containerHeight={800}
+        itemKey={(item) => item.name}
+        className="space-y-3"
+      />
     </div>
   );
 }

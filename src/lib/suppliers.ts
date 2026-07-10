@@ -116,7 +116,40 @@ export const SUPPLIERS: Supplier[] = [
     is_verified: false,
     last_verified_at: null,
     hours: 'business',
-  }
+  },
+  {
+    name: 'Droguería Nena',
+    chain: 'Independiente',
+    address: 'Av. Andrés Bello, Edificio Las Fundaciones, PB, Local 4, Caracas',
+    phone: '+58-212-576-1122',
+    lat: 10.502,
+    lng: -66.89,
+    is_verified: true,
+    last_verified_at: new Date().toISOString(),
+    hours: 'business',
+  },
+  {
+    name: 'Farmacias SAAS - La Trinidad',
+    chain: 'SAAS',
+    address: 'Centro Comercial Expreso La Trinidad, Nivel 1, Local 12, Caracas',
+    phone: '+58-212-945-5566',
+    lat: 10.43,
+    lng: -66.83,
+    is_verified: true,
+    last_verified_at: new Date().toISOString(),
+    hours: 'business',
+  },
+  {
+    name: 'Botiqueria Santa Monica',
+    chain: 'Botiqueria',
+    address: 'Av. Arturo Michelena, C.C. Santa Mónica, Nivel PB, Local 1, Caracas',
+    phone: '+58-212-693-4455',
+    lat: 10.47,
+    lng: -66.9,
+    is_verified: true,
+    last_verified_at: new Date().toISOString(),
+    hours: 'business',
+  },
 ];
 
 export const SORTED_SUPPLIERS_ALPHA = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));

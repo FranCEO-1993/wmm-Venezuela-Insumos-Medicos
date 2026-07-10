@@ -2,6 +2,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import ShareRequestLink from '@/components/features/ShareRequestLink';
 
 interface QuickRequestProps {
   recentItems: string[];
@@ -45,6 +46,12 @@ const QuickRequest = ({ recentItems, onRecentItemClick }: QuickRequestProps) => 
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         Tiempo estimado: 15-30 min
       </p>
+      <div className="flex items-center justify-between mb-3">
+        <ShareRequestLink
+          items={recentItems.length > 0 ? recentItems : undefined}
+        />
+        <p className="text-[10px] text-slate-400">Comparte esta solicitud con tu asistente</p>
+      </div>
       <Button
         onClick={handleQuickRequest}
         className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3.5 rounded-xl shadow-sm transition-all"
