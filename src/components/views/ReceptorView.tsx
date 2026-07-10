@@ -49,32 +49,33 @@ export default function ReceptorView({ showToast }: ViewProps) {
   }, []);
   
   const trackedPhone = formData.phone || savedPhone;
-      const { missions, updateMission, loading } = useMissions({ initialStatus: trackedPhone ? undefined : DEFAULT_STATUS });
-    const myMissionsBase = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
+  const { missions, updateMission, loading } = useMissions({ initialStatus: trackedPhone ? undefined : DEFAULT_STATUS });
+  const myMissionsBase = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
+
+  const missionsByStatus = useMemo(() => {
+    if (statusFilter === 'todas') return myMissionsBase;
+
+    return myMissionsBase.filter(m => {
+      if (statusFilter === 'abiertas') return ['open', 'pending_verification', 'angel_assigned'].includes(m.status);
+      if (statusFilter === 'en_proceso') return ['active', 'pending_funds', 'funded', 'en_route'].includes(m.status);
+      if (statusFilter === 'completadas') return ['completed', 'delivery_confirmed'].includes(m.status);
+      if (statusFilter === 'rechazadas') return m.status === 'rejected';
+      return true;
+    });
+  }, [myMissionsBase, statusFilter]);
 
   const myMissions = useMemo(() => {
-    let list = myMissionsBase;
-    if (statusFilter !== 'todas') {
-      list = list.filter(m => {
-        if (statusFilter === 'abiertas') return ['open', 'pending_verification', 'angel_assigned'].includes(m.status);
-        if (statusFilter === 'en_proceso') return ['active', 'pending_funds', 'funded', 'en_route'].includes(m.status);
-        if (statusFilter === 'completadas') return ['completed', 'delivery_confirmed'].includes(m.status);
-        if (statusFilter === 'rechazadas') return m.status === 'rejected';
-        return true;
-      });
-    }
-    if (debouncedSearchQuery.trim()) {
-      const q = debouncedSearchQuery.toLowerCase();
-      list = list.filter(m =>
-        m.hospital.toLowerCase().includes(q) ||
-        m.contactName.toLowerCase().includes(q) ||
-        m.phone.includes(q) ||
-        (m.angelName || '').toLowerCase().includes(q) ||
-        m.items.some(item => item.name.toLowerCase().includes(q))
-      );
-    }
-    return list;
-  }, [myMissionsBase, debouncedSearchQuery, statusFilter]);
+    if (!debouncedSearchQuery.trim()) return missionsByStatus;
+
+    const q = debouncedSearchQuery.toLowerCase();
+    return missionsByStatus.filter(m =>
+      m.hospital.toLowerCase().includes(q) ||
+      m.contactName.toLowerCase().includes(q) ||
+      m.phone.includes(q) ||
+      (m.angelName || '').toLowerCase().includes(q) ||
+      m.items.some(item => item.name.toLowerCase().includes(q))
+    );
+  }, [missionsByStatus, debouncedSearchQuery]);
 
   const hospitalOptions = useMemo<ComboBoxOption[]>(() =>
     SORTED_HOSPITALS.map(h => ({ value: h.name, label: h.name }))
@@ -497,58 +498,82 @@ export default function ReceptorView({ showToast }: ViewProps) {
                     <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : needsAcknowledgment ? 'bg-teal-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
                       <div className="flex justify-between items-start">
                         <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
-                        {isEnRoute && m.eta && (<div className="bg-blue-600 text-white px-3 py-1 rounded-lg text-center"><p className="text-xs font-bold uppercase">Llega en</p><p className="text-xl font-black">{m.eta}m</p></div>)}
+                        <ShareMission missionId={m.id} />
                       </div>
                     </div>
-                    <div className="p-4"><div className="flex items-start justify-between"><p className="text-sm font-bold text-slate-900">{m.hospital} • <span className="font-normal text-slate-500">{m.items.length} Insumos</span></p><ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
-                      {m.supplier_name && !isCompleted && (
-                        <div className="mt-2 bg-teal-50 border border-teal-200 p-3 rounded-xl flex items-center gap-2">
-                          <Store size={14} className="text-teal-600 shrink-0" />
-                          <span className="text-xs text-teal-800"><span className="font-bold">Compra en:</span> {m.supplier_name}</span>
-                        </div>
-                      )}
-                      {needsAcknowledgment && m.angelName && (
-                        <div className="mt-4 pt-4 border-t border-slate-100 bg-teal-50 p-4 rounded-xl border border-teal-200">
-                          <p className="text-sm font-bold text-teal-900 mb-2 flex items-center gap-2">
-                            <CheckCircle size={18} className="text-teal-600" />
-                            {m.angelName} ha aceptado tu misión.
-                          </p>
-                          <p className="text-xs text-teal-700 mb-3">
-                            Confirma que conoces al Ángel asignado para que pueda comenzar la compra.
-                          </p>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => {
-                                updateMission(m.id, { status: 'active', angel_acknowledged_at: new Date().toISOString() }, `Doctor confirma a ${m.angelName}`);
-                                showToast('Ángel confirmado. Compra en marcha.');
-                              }}
-                              className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-2.5 rounded-lg text-sm transition-all"
-                            >
-                              Confirmar Ángel
-                            </button>
-                            <WaButton
-                              phone={m.angel_phone || ''}
-                              message={`¡Hola ${m.angelName}! Soy de la misión #${m.id.slice(-4)} (${m.hospital}). ¿Todo bien para la compra?`}
-                              label="Contactar"
-                            />
+                    <div className="p-4">
+                      {m.extremeUrgency && <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3"><Siren size={20} className="text-red-500 shrink-0" /><p className="text-xs text-red-700 font-bold">Esta es una alerta de RIESGO VITAL INMINENTE y tiene prioridad sobre todas las demás.</p></div>}
+                      
+                      {needsAcknowledgment && (
+                        <div className="mb-3 p-3 bg-teal-50 border border-teal-200 rounded-xl flex items-center gap-3">
+                          <Zap size={20} className="text-teal-600 shrink-0" />
+                          <div className="flex-1">
+                            <p className="text-xs text-teal-800 font-bold">Ángel <span className="underline">{m.angelName}</span> ha aceptado tu misión.</p>
+                            <p className="text-xs text-teal-600">Revisa tu WhatsApp para coordinar.</p>
                           </div>
+                           <button onClick={() => updateMission(m.id, { angel_acknowledged_at: new Date().toISOString() }, 'Receptor notificado')} className="bg-teal-500 text-white text-xs font-bold px-3 py-2 rounded-lg hover:bg-teal-600 transition-colors">Entendido</button>
                         </div>
                       )}
-                      {isCompleted && !isConfirmed && (
-                        <div className="mt-4 pt-4 border-t border-slate-100 bg-emerald-50 p-4 rounded-xl border border-emerald-200 flex items-center gap-4">
-                          <p className="text-sm font-bold text-emerald-900 flex-1">¿Recibiste los insumos?</p>
-                          <button onClick={() => updateMission(m.id, { status: 'delivery_confirmed' }, 'Receptor confirma entrega')} className="bg-emerald-600 text-white font-bold px-4 py-2 rounded-lg text-sm">Confirmar Entrega</button>
+
+                      <div className="flex items-start gap-4">
+                        <div className="flex-1 pr-4">
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Insumos Solicitados</p>
+                          <ul className="list-disc list-inside text-sm text-slate-600 mt-1">
+                            {m.items.map(i => <li key={i.id}><span className="font-bold">{i.quantity}x</span> {i.name}</li>)}
+                          </ul>
                         </div>
-                      )}
-                      <div className="mt-3 text-xs text-slate-400">
-                        <span>ID: #{m.id.slice(-4)}</span> • <span>{new Date(m.created_at).toLocaleString()}</span>
+                        <div className="w-28 shrink-0 flex flex-col items-center justify-center bg-slate-50 rounded-lg p-2">
+                          {(() => {
+                            const category = CATEGORIES[m.category as CategoryId];
+                            const CategoryIcon = category?.icon;
+                            return (
+                              <>
+                                <span className={`${category?.color} text-white p-3 rounded-xl mb-2`}>
+                                  {CategoryIcon && <CategoryIcon size={24} />}
+                                </span>
+                                <p className="text-xs text-center text-slate-500 font-bold">{category?.label}</p>
+                              </>
+                            );
+                          })()}
+                        </div>
                       </div>
-                      <div className="mt-3 flex items-center gap-4">
-                        {(isRejected || isCompleted) && (
-                          <button onClick={() => handleReRequest(m)} className="text-xs font-bold text-teal-600 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-200 hover:bg-teal-100 transition-colors">Re-Solicitar</button>
+                      
+                      <div className="h-px bg-slate-200 my-4" />
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Destino</p>
+                          <p className="font-bold text-slate-800">{m.hospital}</p>
+                          <p className="text-xs text-slate-500">{m.address}</p>
+                        </div>
+                        {m.angelName && (
+                           <div>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ángel Asignado</p>
+                            <p className="font-bold text-slate-800">{m.angelName}</p>
+                            {isEnRoute && <Callout type="info">El Ángel te contactará por WhatsApp para coordinar la entrega.</Callout>}
+                          </div>
                         )}
-                        {isPending && (
-                          <button onClick={() => handleEditResend(m)} className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-200 transition-colors">Editar</button>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {isCompleted && !isConfirmed && (
+                           <button 
+                           onClick={async () => {
+                             await updateMission(m.id, { status: 'delivery_confirmed' }, 'Entrega confirmada por receptor');
+                             showToast('¡Gracias por confirmar!', 'success');
+                           }}
+                           className="mt-4 w-full bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2"
+                         >
+                           <CheckCircle size={16} /> Confirmar Entrega
+                         </button>
+                        )}
+                        {isRejected && (
+                          <div className="mt-4 w-full">
+                            <Callout type="error" title="Razón del Rechazo">
+                              {m.adminFeedback || 'El administrador no dejó una nota.'}
+                            </Callout>
+                            <button onClick={() => handleEditResend(m)} className="mt-2 text-sm text-teal-600 font-bold flex items-center gap-1"><Send size={14}/> Corregir y Reenviar</button>
+                          </div>
                         )}
                       </div>
                     </div>

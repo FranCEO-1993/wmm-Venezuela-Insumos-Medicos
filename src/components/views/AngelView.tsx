@@ -1,14 +1,15 @@
 'use client';
-import { useMemo, useState, useEffect, useRef } from 'react';
-import { MapPin, AlertTriangle, Search } from 'lucide-react';
+import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { MapPin, AlertTriangle, Search, Store } from 'lucide-react';
 import type { Mission, MissionStatus, ViewProps } from '@/lib/types';
+import { SUPPLIERS } from '@/lib/suppliers';
 import { usePersistedString } from '@/hooks/usePersistedState';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import { useMissions } from '@/hooks/useMissions';
 import { claimMission } from '@/lib/services/rpc-service';
 import { calculateDistance } from '@/lib/utils';
-import { OpenMissionCard } from '@/components/dashboard/angel/mission-cards';
+import { OpenMissionCard, MissionHistoryCard } from '@/components/dashboard/angel/mission-cards';
 import ActiveMissionWorkflow from '@/components/dashboard/angel/ActiveMissionWorkflow';
 
 interface Coords { lat: number; lng: number; }
@@ -16,9 +17,38 @@ interface Coords { lat: number; lng: number; }
 const tabClass = (active: boolean) =>
   'flex-1 py-3.5 text-sm font-bold transition-all border-b-2 ' + (active ? 'text-teal-600 border-teal-500' : 'text-slate-400 border-transparent hover:text-slate-600');
 
+function MissionCardSkeleton() {
+  return (
+    <div className="bg-white border-slate-200 rounded-2xl p-5 border shadow-sm">
+      <div className="flex justify-between items-start mb-3">
+        <div className="h-6 w-24 bg-slate-100 rounded-lg"></div>
+        <div className="h-6 w-20 bg-slate-100 rounded-lg"></div>
+      </div>
+      <div className="h-7 w-2/3 bg-slate-200 rounded mb-2"></div>
+      <div className="h-4 w-full bg-slate-100 rounded mb-4"></div>
+      <div className="flex gap-2">
+        <div className="h-14 flex-1 bg-slate-200 rounded-xl"></div>
+        <div className="h-14 w-28 bg-slate-100 rounded-xl"></div>
+      </div>
+    </div>
+  );
+}
+
+const SupplierCard = ({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
+  <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+    <div className="flex items-center mb-2">
+      <Store className="w-5 h-5 text-slate-500 mr-3" />
+      <h3 className="font-bold text-slate-800">{supplier.name}</h3>
+    </div>
+    <p className="text-sm text-slate-600 pl-8">{supplier.address}</p>
+    <p className="text-sm text-slate-600 pl-8 mt-1">{supplier.phone}</p>
+  </div>
+);
+
+
 export default function AngelView({ showToast }: ViewProps) {
   const { missions, updateMission, loading } = useMissions();
-  const [tab, setTab] = useState<'open' | 'my_missions'>('open');
+  const [tab, setTab] = useState<'open' | 'my_missions' | 'suppliers'>('open');
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
 
   const [rawLocation, setRawLocation] = useState<Coords | null>(null);
@@ -58,7 +88,8 @@ export default function AngelView({ showToast }: ViewProps) {
   const activeMission = useMemo(() => missions.find(m => (['angel_assigned', 'active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);
 
   const angelMissions = useMemo(() => 
-    missions.filter(m => m.angelName === angelName && m.angelName),
+    missions.filter(m => m.angelName === angelName && m.angelName)
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
   [missions, angelName]);
 
   const priorityWeight = (p: string): number => {
@@ -94,7 +125,7 @@ export default function AngelView({ showToast }: ViewProps) {
 
   useTabBadge(openMissions.length, 'angel');
 
-  const handleTakeMission = async (missionId: string) => {
+  const handleTakeMission = useCallback(async (missionId: string) => {
     if (loadingAction) return;
     setLoadingAction(missionId);
     const name = angelName || 'Ángel Anónimo';
@@ -111,22 +142,16 @@ export default function AngelView({ showToast }: ViewProps) {
       showToast('Error al tomar la misión. Revisa la consola.', 'error');
     }
     setLoadingAction(null);
-  };
+  }, [loadingAction, angelName, angelPhone, updateMission, showToast]);
   
-  if (loading && !activeMission) {
+  if (loading && missions.length === 0) {
     return (
       <div className="p-4 space-y-4 animate-pulse">
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="h-4 bg-slate-100 rounded w-1/3 mb-2"></div>
           <div className="h-6 bg-slate-100 rounded w-1/2"></div>
         </div>
-        {[1,2,3].map(i => (
-          <div key={i} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-            <div className="h-4 bg-slate-100 rounded w-1/4"></div>
-            <div className="h-6 bg-slate-100 rounded w-2/3"></div>
-            <div className="h-3 bg-slate-100 rounded w-1/2"></div>
-          </div>
-        ))}
+        {[1,2,3].map(i => <MissionCardSkeleton key={i} />)}
         <p className="text-center text-xs text-slate-400">Cargando misiones...</p>
       </div>
     );
@@ -150,7 +175,7 @@ export default function AngelView({ showToast }: ViewProps) {
     );
   }
 
-  // --- Default view: No active mission, show open missions ---
+  // --- Default view: No active mission, show tabs ---
   return (
     <div className="h-full flex flex-col">
       <div className="shrink-0 p-4 pb-0 bg-white z-10">
@@ -161,33 +186,65 @@ export default function AngelView({ showToast }: ViewProps) {
             <input type="text" placeholder="Tu Nombre y Apellido" onChange={e => saveAngelName(e.target.value)} className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
           </div>
         )}
-        <div className="flex items-center gap-2 text-xs text-slate-400">
+        <div className="flex items-center gap-2 text-xs text-slate-400 mb-4">
           <MapPin size={16} className={location ? 'text-teal-500' : 'text-slate-400'} />
           <span>{location ? `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}` : 'Obteniendo GPS...'}</span>
           {gpsError && <span className="font-bold text-red-500 bg-red-100 px-2 py-1 rounded-md">{gpsError}</span>}
         </div>
+
+        <div className="border-b border-slate-200">
+          <nav className="-mb-px flex text-center" aria-label="Tabs">
+            <button className={tabClass(tab === 'open')} onClick={() => setTab('open')}>Misiones Abiertas</button>
+            <button className={tabClass(tab === 'my_missions')} onClick={() => setTab('my_missions')}>Mis Misiones</button>
+            <button className={tabClass(tab === 'suppliers')} onClick={() => setTab('suppliers')}>Proveedores</button>
+          </nav>
+        </div>
       </div>
+      
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
-        {openMissions.length === 0 && !loading && (
-          <div className="pt-20 text-center">
-            <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><Search className="text-slate-400" /></div>
-            <h3 className="text-lg font-bold text-slate-700">No hay misiones disponibles</h3>
-            <p className="text-sm text-slate-500">Vuelve a revisar más tarde. ¡Gracias por tu disposición!</p>
-          </div>
+        {tab === 'open' && (
+          <>
+            {openMissions.length === 0 && !loading && (
+              <div className="pt-20 text-center">
+                <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><Search className="text-slate-400" /></div>
+                <h3 className="text-lg font-bold text-slate-700">No hay misiones disponibles</h3>
+                <p className="text-sm text-slate-500">Vuelve a revisar más tarde. ¡Gracias por tu disposición!</p>
+              </div>
+            )}
+            {openMissions.map((mission) => (
+              <OpenMissionCard
+                key={mission.id}
+                mission={mission}
+                location={location}
+                smartMatches={[]}
+                isNew={initialMissionIdsRef.current ? !initialMissionIdsRef.current.has(mission.id) : false}
+                loadingAction={loadingAction}
+                angelName={angelName}
+                handleTakeMission={handleTakeMission}
+                showToast={showToast}
+              />
+            ))}
+          </>
         )}
-        {openMissions.map((mission) => (
-          <OpenMissionCard
-                      key={mission.id}
-                      mission={mission}
-                      location={location}
-                      smartMatches={[]}
-                      isNew={initialMissionIdsRef.current ? !initialMissionIdsRef.current.has(mission.id) : false}
-                      loadingAction={loadingAction}
-                      angelName={angelName}
-                      handleTakeMission={handleTakeMission}
-                      showToast={showToast}
-                    />
-        ))}
+        
+        {tab === 'my_missions' && (
+          <>
+            {angelMissions.length === 0 && (
+               <div className="pt-20 text-center">
+                <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><Search className="text-slate-400" /></div>
+                <h3 className="text-lg font-bold text-slate-700">No tienes misiones</h3>
+                <p className="text-sm text-slate-500">Toma una misión de la pestaña "Misiones Abiertas".</p>
+              </div>
+            )}
+            {angelMissions.map(mission => <MissionHistoryCard key={mission.id} mission={mission} />)}
+          </>
+        )}
+
+        {tab === 'suppliers' && (
+                  <>
+                    {SUPPLIERS.map(supplier => <SupplierCard key={supplier.name} supplier={supplier} />)}
+                  </>
+                )}
       </div>
     </div>
   );

@@ -11,8 +11,8 @@ import {
 import Tooltip from '@/components/ui/Tooltip';
 import ShareMission from '@/components/ui/ShareMission';
 import { CATEGORIES } from '@/lib/constants';
-import { calculateDistance, generateWaLink } from '@/lib/utils';
-import type { Mission } from '@/lib/types';
+import { calculateDistance, generateWaLink, cn } from '@/lib/utils';
+import type { Mission, MissionStatus } from '@/lib/types';
 import type { SupplierMatchScore } from '@/lib/utils';
 
 // ── Open Mission Card (missions an Angel can take) ──
@@ -46,11 +46,12 @@ export const OpenMissionCard = memo(function OpenMissionCard({
   return (
     <div
       key={m.id}
-      className={`${
+      className={cn(
+        'rounded-2xl p-5 border shadow-sm relative transition-all hover:shadow-md',
         m.extremeUrgency
           ? 'bg-red-50 border-red-300 ring-1 ring-red-500/15'
           : 'bg-white border-slate-200'
-      } rounded-2xl p-5 border shadow-sm relative transition-all hover:shadow-md`}
+      )}
     >
       <div className="flex justify-between items-start mb-3">
         <span
@@ -72,9 +73,10 @@ export const OpenMissionCard = memo(function OpenMissionCard({
         </div>
       </div>
       <h3
-        className={`text-xl font-bold mb-1 leading-tight ${
+        className={cn(
+          'text-xl font-bold mb-1 leading-tight',
           m.extremeUrgency ? 'text-red-600' : 'text-slate-900'
-        }`}
+        )}
       >
         {m.hospital}
       </h3>
@@ -88,11 +90,12 @@ export const OpenMissionCard = memo(function OpenMissionCard({
         <button
           onClick={() => handleTakeMission(m.id)}
           disabled={!angelName || loadingAction === m.id}
-          className={`group flex-1 ${
+          className={cn(
+            'group flex-1 text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed',
             m.extremeUrgency
               ? 'bg-red-600 hover:bg-red-500'
               : CatInfo.color + ' hover:brightness-105'
-          } text-white font-black text-lg py-4 rounded-xl shadow-sm transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
+          )}
         >
           {loadingAction === m.id ? 'Cargando...' : 'RECLAMAR MISIÓN'}
           <ChevronRight
@@ -100,29 +103,63 @@ export const OpenMissionCard = memo(function OpenMissionCard({
             className="group-hover:translate-x-0.5 transition-transform"
           />
         </button>
-        <button
-          onClick={() => handleTakeMission(m.id)}
-          disabled={!angelName || loadingAction === m.id}
-          className={`w-28 text-sm font-bold flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
-            loadingAction === m.id
-              ? 'bg-slate-100 border-slate-200 text-slate-400'
-              : 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-400'
-          }`}
-          title="Tomar esta misión inmediatamente"
-        >
-          {loadingAction === m.id ? (
-            <div className="w-5 h-5 border-2 border-slate-300 border-t-slate-500 rounded-full animate-spin"></div>
-          ) : (
-            <Siren size={20} />
-          )}
-          <span className="mt-1">{loadingAction === m.id ? '...' : 'SOS'}</span>
-        </button>
       </div>
       {!angelName && (
         <p className="text-center text-[10px] text-red-500 font-bold mt-2 animate-pulse">
           Escribe tu nombre de Ángel arriba para poder tomar misiones.
         </p>
       )}
+    </div>
+  );
+});
+
+// ── Mission History Card (missions an Angel has taken) ──
+
+interface MissionHistoryCardProps {
+  mission: Mission;
+}
+
+const statusConfig: Record<MissionStatus, { text: string; icon: React.ElementType; color: string }> = {
+  angel_assigned: { text: 'Asignada a ti', icon: Activity, color: 'text-amber-600 bg-amber-50 border-amber-200' },
+  active: { text: 'Confirmada por Doctor', icon: CheckCircle, color: 'text-sky-600 bg-sky-50 border-sky-200' },
+  pending_funds: { text: 'Pendiente de Fondos', icon: Clipboard, color: 'text-slate-600 bg-slate-100 border-slate-200' },
+  funded: { text: 'Fondos Recibidos', icon: Clipboard, color: 'text-blue-600 bg-blue-50 border-blue-200' },
+  en_route: { text: 'En Camino', icon: Siren, color: 'text-fuchsia-600 bg-fuchsia-50 border-fuchsia-200' },
+  delivery_confirmed: { text: 'Entregada', icon: PartyPopper, color: 'text-violet-600 bg-violet-50 border-violet-200' },
+  completed: { text: 'Completada', icon: CheckCircle, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
+  open: { text: 'Abierta', icon: Activity, color: 'text-slate-600 bg-slate-100 border-slate-200' },
+  pending_verification: { text: 'Verificando', icon: Activity, color: 'text-slate-600 bg-slate-100 border-slate-200' },
+  rejected: { text: 'Rechazada', icon: MessageSquareText, color: 'text-red-600 bg-red-50 border-red-200' },
+};
+
+export const MissionHistoryCard = memo(function MissionHistoryCard({ mission: m }: MissionHistoryCardProps) {
+  const CatInfo = CATEGORIES[m.category];
+  const StatusInfo = statusConfig[m.status] || statusConfig.open;
+  const StatusIcon = StatusInfo.icon;
+  
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+      <div className="flex justify-between items-start mb-3">
+        <span className={cn('text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-2 border', StatusInfo.color)}>
+          <StatusIcon size={14} />
+          {StatusInfo.text}
+        </span>
+        <span className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center ${CatInfo.bgLight} ${CatInfo.textColor}`}>
+          <CatInfo.icon size={14} /> {CatInfo.label.split('/')[0]}
+        </span>
+      </div>
+      <h3 className="font-bold text-slate-800">{m.hospital}</h3>
+      <p className="text-xs text-slate-500">{m.address}</p>
+      <div className="mt-3 pt-3 border-t border-slate-100">
+        <ul className="text-sm text-slate-700 space-y-1">
+          {m.items.map(item => (
+            <li key={item.id} className="flex justify-between">
+              <span>{item.name}</span>
+              <span className="font-bold">{item.quantity}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 });

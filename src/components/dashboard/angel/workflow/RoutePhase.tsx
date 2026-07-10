@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Navigation, Phone, UploadCloud } from 'lucide-react';
+import { Navigation, Phone, MapPin } from 'lucide-react';
 import ImageUploader from '@/components/ui/image-uploader';
 import Tooltip from '@/components/ui/Tooltip';
+import CopyButton from '@/components/ui/CopyButton';
 import WaButton from '@/components/ui/WaButton';
 import { calculateETA, calculateDistance } from '@/lib/utils';
 import type { Mission, ViewProps } from '@/lib/types';
@@ -63,10 +64,18 @@ export default function RoutePhase({ mission, location, updateMission, showToast
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-3">Receptor Verificado</p>
             <div className="flex justify-between items-center mb-4">
-                <div><p className="text-xl font-bold text-slate-900">{mission.contactName}</p><p className="text-sm text-slate-500">{mission.contactRole}</p></div>
+                <div>
+                    <p className="text-xl font-bold text-slate-900">{mission.contactName}</p>
+                    <p className="text-sm text-slate-500">{mission.contactRole}</p>
+                    <div className="flex items-center gap-2 mt-2 text-sm text-slate-600">
+                        <MapPin size={14} className="text-slate-400 shrink-0" />
+                        <span>{mission.address}</span>
+                    </div>
+                </div>
             </div>
             <div className="flex gap-2">
                 <a href={`tel:${mission.phone}`} className="flex-1 bg-slate-50 border border-slate-200 py-3 rounded-xl font-mono text-blue-600 flex justify-center items-center gap-2 hover:bg-slate-100 transition-colors"><Phone size={18}/> Llamar</a>
+                <CopyButton textToCopy={mission.address || ''} />
                 <WaButton phone={mission.phone} message={`WMM RESCATE: ¡Hola ${mission.contactName}! Soy el Ángel asignado. Ya compré los insumos y voy en camino al hospital. Llego en aprox ${mission.eta || 20} minutos.`} label="Avisar Ruta" className="flex-1 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl" />
             </div>
         </div>

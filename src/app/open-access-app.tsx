@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { LogOut, Activity } from 'lucide-react';
 import RoleSelector from '@/components/views/RoleSelector';
+import LoadingView from '@/components/views/LoadingView';
 import AngelView from '@/components/views/AngelView';
 import ReceptorView from '@/components/views/ReceptorView';
 import AdminView from '@/components/views/AdminView';
@@ -46,9 +47,11 @@ export default function OpenAccessApp() {
         </header>
 
         <div className="flex-1 overflow-y-auto scrollbar-hide bg-slate-50 relative">
-          {role === 'angel' && <AngelView showToast={showToast} />}
-          {role === 'receptor' && <ReceptorView showToast={showToast} />}
-          {role === 'admin' && <AdminView showToast={showToast} />}
+          <Suspense fallback={<LoadingView />}>
+            {role === 'angel' && <AngelView showToast={showToast} />}
+            {role === 'receptor' && <ReceptorView showToast={showToast} />}
+            {role === 'admin' && <AdminView showToast={showToast} />}
+          </Suspense>
         </div>
       </div>
     </div>

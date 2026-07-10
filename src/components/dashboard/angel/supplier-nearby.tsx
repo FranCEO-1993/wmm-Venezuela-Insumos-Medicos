@@ -6,6 +6,8 @@ import { SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
 import { calculateDistance, mapsDirectionsUrl, generateWaLink, getSmartSupplierMatches, type SupplierMatchScore } from '@/lib/utils';
 import type { Supplier } from '@/lib/types';
 
+import { timeAgo } from '@/lib/helpers';
+
 interface Coords { lat: number; lng: number; }
 
 interface SupplierNearbyProps {
@@ -135,6 +137,17 @@ export default React.memo(function SupplierNearby({ location, onSelect, destinat
                       {s.chain && s.address ? ' · ' : ''}
                       {s.address}
                     </p>
+                    <div className="mt-1.5">
+                      {s.is_verified ? (
+                        <span className="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-1 rounded-full">
+                          Verificado hace {timeAgo(s.last_verified_at)}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] bg-yellow-100 text-yellow-700 font-bold px-2 py-1 rounded-full">
+                          No verificado
+                        </span>
+                      )}
+                    </div>
                     {sortMode === 'smart' && s.matchScore !== undefined && (
                       <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
                         <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold px-2 py-1 rounded-lg">

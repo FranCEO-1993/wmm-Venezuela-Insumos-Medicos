@@ -1,10 +1,10 @@
-import { z } from 'zod'
+import { z } from 'zod';
 
 /**
- * Deal Status Enum
- * Matches the public.deal_status enum in the database.
+ * Deal Stage Enum
+ * Matches the public.deal_stage enum in the database.
  */
-export const dealStatusSchema = z.enum([
+export const dealStageSchema = z.enum([
   'lead',
   'quote',
   'deposit',
@@ -12,39 +12,32 @@ export const dealStatusSchema = z.enum([
   'sea_trial',
   'pdi',
   'delivery',
-  'archived',
-])
+]);
 
 /**
  * Deal Schema
- * Sales pipeline for marine vessels.
+ * As defined in the Brokerage OS Blueprint.
  */
 export const dealSchema = z.object({
   id: z.string().uuid(),
   brokerage_id: z.string().uuid(),
-  boat_id: z.string().uuid().nullable(),
-  buyer_contact_id: z.string().uuid().nullable(),
-  broker_id: z.string().uuid().nullable(),
-  status: dealStatusSchema,
-  price_cents: z.number().int().nonnegative().nullable(),
-  notes: z.string().nullable(),
+  contact_id: z.string().uuid(),
+  inventory_id: z.string().uuid(),
+  stage: dealStageSchema,
+  value_cents: z.number().int().nonnegative(),
   created_at: z.string().datetime(),
-  updated_at: z.string().datetime(),
-  archived_at: z.string().datetime().nullable(),
-})
+});
 
 export const insertDealSchema = dealSchema.omit({
   id: true,
   created_at: true,
-  updated_at: true,
-  archived_at: true,
-})
+});
 
 export const updateDealSchema = dealSchema
   .partial()
-  .required({ id: true })
+  .required({ id: true });
 
-export type DealStatus = z.infer<typeof dealStatusSchema>
-export type Deal = z.infer<typeof dealSchema>
-export type InsertDeal = z.infer<typeof insertDealSchema>
-export type UpdateDeal = z.infer<typeof updateDealSchema>
+export type DealStage = z.infer<typeof dealStageSchema>;
+export type Deal = z.infer<typeof dealSchema>;
+export type InsertDeal = z.infer<typeof insertDealSchema>;
+export type UpdateDeal = z.infer<typeof updateDealSchema>;
