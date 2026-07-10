@@ -28,7 +28,7 @@ export interface MissionTemplate {
     id?: number;
     name: string;
     items: {
-        id: number;
+        id: number | string;
         name: string;
         quantity: number;
     }[];

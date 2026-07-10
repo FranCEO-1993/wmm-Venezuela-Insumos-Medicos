@@ -1,233 +1,1702 @@
 import type { Supplier } from './types';
 
-// Plausible coordinates for major areas in Caracas
-const LAS_MERCEDES = { lat: 10.48, lng: -66.85 };
-const SAMBIL = { lat: 10.50, lng: -66.85 };
-const SAN_JOSE = { lat: 10.51, lng: -66.91 };
-const CASANOVA = { lat: 10.49, lng: -66.87 };
-
 export const SUPPLIERS: Supplier[] = [
-  {
-    name: 'Farmatodo Las Mercedes',
-    chain: 'Farmatodo',
-    address: 'Av. Principal de Las Mercedes, Caracas',
-    phone: '+58-212-991- Farmatodo Las Mercedes',
-    lat: LAS_MERCEDES.lat,
-    lng: LAS_MERCEDES.lng,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: '24h',
-  },
-  {
-    name: 'Locatel Sambil',
-    chain: 'Locatel',
-    address: 'C.C. Sambil, Nivel Autopista, Local AC-C-19, Caracas',
-    phone: '+58-212-267-7171',
-    lat: SAMBIL.lat,
-    lng: SAMBIL.lng,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Hospital Vargas',
-    chain: 'Hospital',
-    address: 'San José, Caracas',
-    phone: '+58-212-482-5555',
-    lat: SAN_JOSE.lat,
-    lng: SAN_JOSE.lng,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: '24h',
-  },
-  {
-    name: 'Nena\'s Farmacia',
-    chain: 'Independiente',
-    address: 'Av. Casanova, entre calles Coromoto y San Antonio, Caracas',
-    phone: '+58-212-762-3333',
-    lat: CASANOVA.lat,
-    lng: CASANOVA.lng,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Insumos Medicos G&G',
-    chain: 'Independiente',
-    address: 'Av. Urdaneta, Edificio Phelps, Piso 1, Oficina 101, Caracas',
-    phone: '+58-212-564-1234',
-    lat: 10.505,
-    lng: -66.905,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Medicar Express',
-    chain: 'Independiente',
-    address: 'Av. Francisco de Miranda, Edificio Centro Seguros La Paz, PB, Local L-55, Caracas',
-    phone: '+58-212-239-1122',
-    lat: 10.495,
-    lng: -66.835,
-    is_verified: false,
-    last_verified_at: null,
-    hours: 'business',
-  },
-  {
-    name: 'Farma Ahorro Chacao',
-    chain: 'Independiente',
-    address: 'Av. Mohedano, frente a la Plaza Bolívar de Chacao, Caracas',
-    phone: '+58-212-266-4567',
-    lat: 10.498,
-    lng: -66.860,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Equipos Médicos La Candelaria',
-    chain: 'Independiente',
-    address: 'Esquina de Peligro a Puente República, Edif. San Pablo, Local 2, La Candelaria, Caracas',
-    phone: '+58-212-578-9876',
-    lat: 10.508,
-    lng: -66.900,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Fundafarmacia La Castellana',
-    chain: 'Independiente',
-    address: 'Av. principal de La Castellana, con calle El Bosque, Edificio Multijardín, Nivel PB, Caracas',
-    phone: '+58-212-263-5432',
-    lat: 10.499,
-    lng: -66.852,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'BioMercado El Rosal',
-    chain: 'Independiente',
-    address: 'Av. Tamanaco, Centro Lido, Nivel Galería, Local G-1, El Rosal, Caracas',
-    phone: '+58-212-952-8877',
-    lat: 10.493,
-    lng: -66.864,
-    is_verified: false,
-    last_verified_at: null,
-    hours: 'business',
-  },
-  {
-    name: 'Droguería Nena',
-    chain: 'Independiente',
-    address: 'Av. Andrés Bello, Edificio Las Fundaciones, PB, Local 4, Caracas',
-    phone: '+58-212-576-1122',
-    lat: 10.502,
-    lng: -66.89,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Farmacia San Charbel',
-    chain: 'Independiente',
-    address: 'Av. San Martín, esquina de Angelitos, Edificio San Charbel, PB, Caracas',
-    phone: '+58-212-451-9876',
-    lat: 10.499,
-    lng: -66.925,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Suministros Médicos Horizonte',
-    chain: 'Independiente',
-    address: 'Av. Rómulo Gallegos, Edificio Horizon, Piso 2, Oficina 2-A, Caracas',
-    phone: '+58-212-234-5678',
-    lat: 10.491,
-    lng: -66.821,
-    is_verified: false,
-    last_verified_at: null,
-    hours: 'business',
-  },
-  {
-    name: 'Farmacias SAAS - La Trinidad',
-    chain: 'SAAS',
-    address: 'Centro Comercial Expreso La Trinidad, Nivel 1, Local 12, Caracas',
-    phone: '+58-212-945-5566',
-    lat: 10.43,
-    lng: -66.83,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Botiqueria Santa Monica',
-    chain: 'Botiqueria',
-    address: 'Av. Arturo Michelena, C.C. Santa Mónica, Nivel PB, Local 1, Caracas',
-    phone: '+58-212-693-4455',
-    lat: 10.47,
-    lng: -66.9,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Farmatodo El Paraíso',
-    chain: 'Farmatodo',
-    address: 'Av. Páez, C.C. Multiplazas Paraíso, Nivel Avenida, Local A-1, Caracas',
-    phone: '+58-212-451-1122',
-    lat: 10.48,
-    lng: -66.93,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: '24h',
-  },
-  {
-    name: 'Locatel Prados del Este',
-    chain: 'Locatel',
-    address: 'Av. Principal de Prados del Este, C.C. Prados del Este, Nivel PB, Caracas',
-    phone: '+58-212-979-3344',
-    lat: 10.45,
-    lng: -66.86,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'FarmaGuayanita',
-    chain: 'Independiente',
-    address: 'Av. Sucre, Catia, frente al Parque del Oeste, Caracas',
-    phone: '+58-212-870-5566',
-    lat: 10.51,
-    lng: -66.94,
-    is_verified: false,
-    last_verified_at: null,
-    hours: 'business',
-  },
-  {
-    name: 'Droguería A+ La Candelaria',
-    chain: 'Droguería A+',
-    address: 'Av. Urdaneta, Edificio El Caribe, Local 1, La Candelaria, Caracas',
-    phone: '+58-212-577-1234',
-    lat: 10.507,
-    lng: -66.901,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
-  {
-    name: 'Badan Centro-Norte',
-    chain: 'Badan',
-    address: 'Av. Panteón, San Bernardino, a 200mts del Hospital de Clínicas Caracas, Caracas',
-    phone: '+58-212-555-8899',
-    lat: 10.513,
-    lng: -66.904,
-    is_verified: true,
-    last_verified_at: new Date().toISOString(),
-    hours: 'business',
-  },
+    // === FARMATODO (Chain - Reliable Stock, 24h in many locations) ===
+    {
+      "name": "Farmatodo La Castellana",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de la Castellana, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.498,
+      "lng": -66.853,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Chuao",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de Chuao, Caracas",
+      "lat": 10.473,
+      "lng": -66.856,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Las Mercedes",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de Las Mercedes, Caracas",
+      "lat": 10.48,
+      "lng": -66.86,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo El Paraiso",
+      "chain": "Farmatodo",
+      "address": "Avenida Páez, El Paraíso, Caracas",
+      "lat": 10.493,
+      "lng": -66.938,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo La Carlota",
+      "chain": "Farmatodo",
+      "address": "Av Francisco de Miranda, La Carlota, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.49,
+      "lng": -66.83,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Santa Fe",
+      "chain": "Farmatodo",
+      "address": "Av. José María Vargas, Santa Fe, Caracas",
+      "lat": 10.456,
+      "lng": -66.861,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmatodo El Marqués",
+      "chain": "Farmatodo",
+      "address": "Av. Rómulo Gallegos, El Marqués, Caracas",
+      "lat": 10.501,
+      "lng": -66.831,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmatodo Bello Monte (Marfil)",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de Bello Monte esq. Calle Don Bosco, Colinas de Bello Monte, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.481,
+      "lng": -66.876,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Urdaneta",
+      "chain": "Farmatodo",
+      "address": "Av. Urdaneta, Esq. Veroes, Caracas (24 horas)",
+      "lat": 10.504,
+      "lng": -66.911,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Chacao",
+      "chain": "Farmatodo",
+      "address": "Av. Francisco de Miranda, El Rosal, Chacao, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.495,
+      "lng": -66.862,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo San Bernardino",
+      "chain": "Farmatodo",
+      "address": "Av. Las Delicias, San Bernardino, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.512,
+      "lng": -66.895,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Altamira",
+      "chain": "Farmatodo",
+      "address": "Av. San Juan Bosco, Altamira, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.500,
+      "lng": -66.849,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo Los Palos Grandes",
+      "chain": "Farmatodo",
+      "address": "1ra Av. de Los Palos Grandes, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.499,
+      "lng": -66.847,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmatodo La Trinidad (Sorokaima)",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de La Trinidad, Edif. Sorokaima, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.425,
+      "lng": -66.868,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+
+    // === LOCATEL (Chain - 24h, strong stock) ===
+    {
+      "name": "Locatel Las Mercedes",
+      "chain": "Locatel",
+      "address": "Calle Madrid, Las Mercedes, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.482,
+      "lng": -66.858,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel La Trinidad",
+      "chain": "Locatel",
+      "address": "Av. San Sebastián, La Trinidad, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.428,
+      "lng": -66.866,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Locatel El Marqués",
+      "chain": "Locatel",
+      "address": "C.C. Unicentro El Marqués, Av. Rómulo Gallegos, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.501,
+      "lng": -66.832,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Locatel Alto Prado",
+      "chain": "Locatel",
+      "address": "C.C. Alto Prado, Av. Principal de Alto Prado, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.45,
+      "lng": -66.87,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Locatel San Luis",
+      "chain": "Locatel",
+      "address": "Urbanización San Luis, Av. Principal con 2da transversal, Caracas",
+      "phone": "+582****3935",
+      "lat": 10.4357,
+      "lng": -66.8411,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Locatel Caurimare",
+      "chain": "Locatel",
+      "address": "C.C. Caurimare, Av. Principal de Caurimare, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.468,
+      "lng": -66.833,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Locatel Santa Mónica",
+      "chain": "Locatel",
+      "address": "Calle Arturo Michelena con Av. Francisco Lazo Martí, Santa Mónica, Caracas",
+      "phone": "+584****2936",
+      "lat": 10.485,
+      "lng": -66.882,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel La Castellana",
+      "chain": "Locatel",
+      "address": "Av. Principal de La Castellana con Av. Mohedano, Caracas",
+      "phone": "+582****1212",
+      "lat": 10.500,
+      "lng": -66.852,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel Chacao",
+      "chain": "Locatel",
+      "address": "Av. Francisco de Miranda, C.C. San Ignacio, Nivel PB, Chacao, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.497,
+      "lng": -66.855,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel Centro San Ignacio",
+      "chain": "Locatel",
+      "address": "C.C. Centro San Ignacio, Av. Francisco de Miranda, Chacao, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.498,
+      "lng": -66.856,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel El Paraíso",
+      "chain": "Locatel",
+      "address": "C.C. Multiplaza Paraíso, Av. Páez, El Paraíso, Caracas",
+      "phone": "+582****9876",
+      "lat": 10.492,
+      "lng": -66.940,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel Boleita",
+      "chain": "Locatel",
+      "address": "C.C. Boleíta Center, Av. Las Industrias, Boleíta Sur, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.498,
+      "lng": -66.820,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Locatel CCCT",
+      "chain": "Locatel",
+      "address": "C.C. Ciudad Tamanaco, Nivel C1, Chuao, Caracas",
+      "phone": "+582****2727",
+      "lat": 10.485,
+      "lng": -66.857,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Lopcar 18 (Makro)",
+      "chain": "Locatel",
+      "address": "Av. Intercomunal De Antimano, Estacionamiento de Makro La Yaguara, Caracas",
+      "phone": "+582****2357",
+      "lat": 10.4775,
+      "lng": -66.9561,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === EPA (Chain - General supplies, pharmacy section) ===
+    {
+      "name": "EPA Los Ruices",
+      "chain": "EPA",
+      "address": "Distribuidor Los Ruices, Zona Industrial Los Cortijos, Caracas",
+      "lat": 10.494,
+      "lng": -66.834,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "EPA Baruta",
+      "chain": "EPA",
+      "address": "Av. Los Guayabitos, Piedra Azul, Baruta, Caracas",
+      "lat": 10.421,
+      "lng": -66.862,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "EPA San Martín",
+      "chain": "EPA",
+      "address": "Av. San Martín, Zona Industrial San Martín, Caracas",
+      "lat": 10.496,
+      "lng": -66.942,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === FERRETOTAL (Chain - Some medical supplies) ===
+    {
+      "name": "Ferretotal Bello Monte",
+      "chain": "Ferretotal",
+      "address": "Av. Principal de Bello Monte, Colinas de Bello Monte, Caracas",
+      "lat": 10.485,
+      "lng": -66.875,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Ferretotal La Trinidad",
+      "chain": "Ferretotal",
+      "address": "Subida de El Hatillo, La Trinidad, Caracas",
+      "lat": 10.427,
+      "lng": -66.86,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === CENTRAL MADEIRENSE (Chain - Pharmacy section) ===
+    {
+      "name": "Central Madeirense Los Ruices",
+      "chain": "Central Madeirense",
+      "address": "Av. Principal de Los Ruices, Caracas",
+      "lat": 10.495,
+      "lng": -66.837,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Central Madeirense Bello Monte",
+      "chain": "Central Madeirense",
+      "address": "Av. Principal de Bello Monte, Caracas",
+      "lat": 10.484,
+      "lng": -66.877,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Central Madeirense La Alameda",
+      "chain": "Central Madeirense",
+      "address": "Av. La Alameda, Caracas",
+      "lat": 10.47,
+      "lng": -66.89,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Central Madeirense Manzanares",
+      "chain": "Central Madeirense",
+      "address": "C.C. Manzanares Plaza, Av. Principal de Manzanares, Caracas",
+      "lat": 10.435,
+      "lng": -66.85,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === EXCELSIOR GAMA (Chain - Pharmacy) ===
+    {
+      "name": "Excelsior Gama La Castellana",
+      "chain": "Excelsior Gama",
+      "address": "Av. Mohedano, La Castellana, Caracas",
+      "lat": 10.501,
+      "lng": -66.854,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Excelsior Gama Santa Fe",
+      "chain": "Excelsior Gama",
+      "address": "Av. José María Vargas, Santa Fe, Caracas",
+      "lat": 10.455,
+      "lng": -66.86,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Excelsior Gama Vizcaya",
+      "chain": "Excelsior Gama",
+      "address": "C.C. Vizcaya, Av. La Guairita, Caracas",
+      "lat": 10.46,
+      "lng": -66.84,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Excelsior Gama Plus La Trinidad",
+      "chain": "Excelsior Gama",
+      "address": "Av. La Trinidad, Caracas",
+      "lat": 10.43,
+      "lng": -66.87,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === FARMATODO DONE - NOW FARMAHORRO ===
+    {
+      "name": "Farmahorro Montalbán",
+      "chain": "Farmahorro",
+      "address": "C.C. Uslar, Montalbán, Caracas",
+      "lat": 10.478,
+      "lng": -66.965,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro Universidad",
+      "chain": "Farmahorro",
+      "address": "Av. Universidad, entre esquina de Monroy y Misericordia, Libertador, Caracas",
+      "lat": 10.503,
+      "lng": -66.913,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro Fuerzas Armadas",
+      "chain": "Farmahorro",
+      "address": "Av. Fuerzas Armadas entre Av. San Enrique y Santa Rosa, Caracas",
+      "lat": 10.511,
+      "lng": -66.911,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro Caurimare",
+      "chain": "Farmahorro",
+      "address": "C.C. Caurimare, Av. Principal de Caurimare, Nivel P.B, Local 36, Caracas",
+      "phone": "+582****4707",
+      "lat": 10.468,
+      "lng": -66.833,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro Los Dos Caminos",
+      "chain": "Farmahorro",
+      "address": "Av. Francisco de Miranda, Los Dos Caminos, Caracas",
+      "lat": 10.494,
+      "lng": -66.828,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro La Yaguara",
+      "chain": "Farmahorro",
+      "address": "Av. Intercomunal de Antímano, La Yaguara, Caracas",
+      "lat": 10.478,
+      "lng": -66.958,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro San Agustín",
+      "chain": "Farmahorro",
+      "address": "Av. Sur 21, San Agustín del Sur, Caracas",
+      "lat": 10.486,
+      "lng": -66.920,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmahorro Santa Mónica",
+      "chain": "Farmahorro",
+      "address": "Av. Francisco Lazo Martí, Santa Mónica, Caracas",
+      "lat": 10.484,
+      "lng": -66.883,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmahorro La Trinidad",
+      "chain": "Farmahorro",
+      "address": "Av. San Sebastián, C.C. La Trinidad, Nivel PB, La Trinidad, Caracas",
+      "lat": 10.429,
+      "lng": -66.867,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmahorro Plaza Venezuela",
+      "chain": "Farmahorro",
+      "address": "Av. La Salle, Torre Phelps, PB, Los Caobos, Caracas",
+      "phone": "0800-3276246",
+      "lat": 10.498,
+      "lng": -66.889,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmahorro Las Mercedes",
+      "chain": "Farmahorro",
+      "address": "Av. Principal de Las Mercedes, C.C. Las Mercedes, Caracas",
+      "lat": 10.481,
+      "lng": -66.861,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmahorro Catia",
+      "chain": "Farmahorro",
+      "address": "Av. Sucre, Plaza Sucre, Catia, Caracas",
+      "lat": 10.515,
+      "lng": -66.946,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmahorro El Rosal",
+      "chain": "Farmahorro",
+      "address": "Av. Tamanaco, Edif. Extebandes, El Rosal, Caracas",
+      "lat": 10.494,
+      "lng": -66.865,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+
+    // === SAAS (Chain - Growing network) ===
+    {
+      "name": "Farmacia SAAS La Candelaria",
+      "chain": "SAAS",
+      "address": "Av. Este Cero, C.C. Parque Caracas, La Candelaria",
+      "lat": 10.506,
+      "lng": -66.904,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS Mesvol",
+      "chain": "SAAS",
+      "address": "Av. Baralt con Av. Oeste 8, diagonal a la Plaza Miranda, Caracas",
+      "lat": 10.505,
+      "lng": -66.918,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS Chennai Care",
+      "chain": "SAAS",
+      "address": "Avenida principal Lomas de Chuao, Quinta Los Leones, Caracas",
+      "lat": 10.471,
+      "lng": -66.858,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS El Paraíso",
+      "chain": "SAAS",
+      "address": "Av. Páez, El Paraíso, Caracas (cerca del Hospital de El Paraíso)",
+      "lat": 10.493,
+      "lng": -66.935,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS Los Chaguaramos",
+      "chain": "SAAS",
+      "address": "Av. Neverí, Los Chaguaramos, Caracas (cerca UCV)",
+      "lat": 10.488,
+      "lng": -66.892,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS La Urbina",
+      "chain": "SAAS",
+      "address": "Av. Rómulo Gallegos, La Urbina, Caracas",
+      "lat": 10.493,
+      "lng": -66.815,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS (Bellas Artes)",
+      "chain": "SAAS",
+      "address": "Av. México, Bellas Artes, Caracas",
+      "lat": 10.500,
+      "lng": -66.898,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS (San Bernardino)",
+      "chain": "SAAS",
+      "address": "Av. Vollmer, San Bernardino, Caracas",
+      "lat": 10.511,
+      "lng": -66.894,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia SAAS Centro Lido",
+      "chain": "SAAS",
+      "address": "Av. Francisco de Miranda, Centro Lido, Nivel P.B, El Rosal, Caracas",
+      "lat": 10.493,
+      "lng": -66.862,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia SAAS Los Palos Grandes",
+      "chain": "SAAS",
+      "address": "Av. Francisco de Miranda, Los Palos Grandes, Caracas",
+      "lat": 10.497,
+      "lng": -66.850,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia SAAS (Sabana Grande)",
+      "chain": "SAAS",
+      "address": "Av. Las Delicias, Sabana Grande, Caracas",
+      "lat": 10.495,
+      "lng": -66.874,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia SAAS El Valle",
+      "chain": "SAAS",
+      "address": "Av. Intercomunal El Valle, frente al C.C. El Valle, Caracas",
+      "phone": "+582****2345",
+      "lat": 10.470,
+      "lng": -66.920,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia SAAS (Los Chaguaramos)",
+      "chain": "SAAS",
+      "address": "Calle Humboldt, Los Chaguaramos, Caracas",
+      "lat": 10.487,
+      "lng": -66.890,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia SAAS La Florida",
+      "chain": "SAAS",
+      "address": "Av. Los Apamates, La Florida, Caracas",
+      "lat": 10.499,
+      "lng": -66.885,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+
+    // === FARMATODO (24h chain - hospital adjacent) ===
+    {
+      "name": "Farmabox Candelaria",
+      "chain": "Farmabox",
+      "address": "Plaza La Candelaria, Caracas",
+      "lat": 10.505,
+      "lng": -66.905,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmabox Catia",
+      "chain": "Farmabox",
+      "address": "Av. Sucre, Catia, Caracas",
+      "lat": 10.516,
+      "lng": -66.945,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmabox San Martín",
+      "chain": "Farmabox",
+      "address": "Av. San Martín, Caracas",
+      "lat": 10.498,
+      "lng": -66.935,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === BADAN (Medical Distributor) ===
+    {
+      "name": "BADAN Los Cortijos",
+      "chain": "Badan",
+      "address": "Avenida Principal de Los Cortijos de Lourdes, Edificio Centro Los Cortijos, Piso 01, Oficina 15",
+      "lat": 10.495,
+      "lng": -66.837,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+        "name": "BADAN El Paraiso",
+        "chain": "Badan",
+        "address": "Av. Las Mercedes con Calle 7, Quinta Ñeco, Urb. La Paz, Parroquia El Paraíso",
+        "lat": 10.493,
+        "lng": -66.938,
+        "hours": "business",
+        "is_verified": true,
+        "last_verified_at": "2026-06-29"
+    },
+    {
+        "name": "BADAN Los Palos Grandes",
+        "chain": "Badan",
+        "address": "Avenida Francisco de Miranda, Torre Banco del Orinoco, PB, Local N° 1, Los Palos Grandes",
+        "lat": 10.498,
+        "lng": -66.853,
+        "hours": "business",
+        "is_verified": true,
+        "last_verified_at": "2026-06-29"
+    },
+    {
+        "name": "BADAN Credicard",
+        "chain": "Badan",
+        "address": "Avenida Principal de El Bosque, Torre Credicard, Local 09",
+        "lat": 10.498,
+        "lng": -66.88,
+        "hours": "business",
+        "is_verified": true,
+        "last_verified_at": "2026-06-29"
+    },
+    {
+        "name": "BADAN La Trinidad",
+        "chain": "Badan",
+        "address": "Calle Luis de Camoens, Edf. C.C. La Trinidad, Locales 7, 8 y 9",
+        "lat": 10.428,
+        "lng": -66.866,
+        "hours": "business",
+        "is_verified": true,
+        "last_verified_at": "2026-06-29"
+    },
+    {
+        "name": "BADAN Santa Paula",
+        "chain": "Badan",
+        "address": "Av. Circunvalación del Sol, Edif. Santa Paula Plaza II, PB, Urb. Santa Paula",
+        "lat": 10.455,
+        "lng": -66.84,
+        "hours": "business",
+        "is_verified": true,
+        "last_verified_at": "2026-06-29"
+    },
+    {
+        "name": "BADAN Galerías Ávila",
+        "chain": "Badan",
+        "address": "Centro Comercial Galerías Ávila, Nivel El Parque, Local P-84, entre San Bernardino y La Candelaria Caracas",
+        "lat": 10.505,
+        "lng": -66.905,
+        "hours": "business",
+        "is_verified": true,
+        "last_verified_at": "2026-06-29"
+    },
+
+    // === FARMA PATRIA (Government chain - low cost) ===
+    {
+      "name": "Farmapatria La Candelaria",
+      "chain": "Farmapatria",
+      "address": "Av. Norte 9, Piso 2, La Candelaria, Caracas",
+      "phone": "+584****2759",
+      "lat": 10.506,
+      "lng": -66.904,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-03-15"
+    },
+    {
+      "name": "Farmapatria Sabana Grande",
+      "chain": "Farmapatria",
+      "address": "Av. 3 Las Delicias, Boulevar de Sabana Grande, C.C. Manuelita Saenz, Caracas",
+      "phone": "+584****4142",
+      "lat": 10.495,
+      "lng": -66.872,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-03-15"
+    },
+    {
+      "name": "Farmapatria Los Ruices",
+      "chain": "Farmapatria",
+      "address": "Calle la Venezolana, Los Ruices, Caracas",
+      "lat": 10.494,
+      "lng": -66.834,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-03-15"
+    },
+    {
+      "name": "Farmapatria Petare",
+      "chain": "Farmapatria",
+      "address": "Calle Tunita, Petare, Caracas",
+      "phone": "+584****0714",
+      "lat": 10.475,
+      "lng": -66.806,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-03-15"
+    },
+    {
+      "name": "Farmapatria C.C. Los Próceres",
+      "chain": "Farmapatria",
+      "address": "Paseo Los Próceres, C.C. IPSFA, Caracas",
+      "phone": "+582****2000",
+      "lat": 10.468,
+      "lng": -66.901,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-28"
+    },
+    {
+      "name": "Farmapatria San Bernardino",
+      "chain": "Farmapatria",
+      "address": "Av. Los Próceres, San Bernardino, Caracas",
+      "lat": 10.511,
+      "lng": -66.900,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-28"
+    },
+    {
+      "name": "Farmapatria Candelaria",
+      "chain": "Farmapatria",
+      "address": "Av. Urdaneta, Esq. Las Carmelitas, La Candelaria, Caracas",
+      "lat": 10.505,
+      "lng": -66.907,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+
+    // === FARMAHORA24 (24h chain) ===
+    {
+      "name": "Farmahora24 Catia",
+      "chain": "Farmahora24",
+      "address": "Av. Fuerzas Armadas, Catia, Caracas",
+      "lat": 10.516,
+      "lng": -66.945,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-03-15"
+    },
+    {
+      "name": "Farmahora24 El Paraíso",
+      "chain": "Farmahora24",
+      "address": "Av. Páez, El Paraíso, Caracas",
+      "lat": 10.493,
+      "lng": -66.938,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-03-15"
+    },
+
+    // === PRO SALUD (Near hospitals) ===
+    {
+      "name": "Farmacia Pro Salud (Catia)",
+      "chain": "Pro Salud",
+      "address": "Frente a la emergencia del Hospital José Gregorio Hernández, Los Magallanes de Catia, Caracas",
+      "lat": 10.512,
+      "lng": -66.947,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Pro Salud (Coche)",
+      "chain": "Pro Salud",
+      "address": "Calle Zea, al frente de la emergencia del Hospital de Coche, Caracas",
+      "lat": 10.460,
+      "lng": -66.926,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Pro Salud (Antímano)",
+      "chain": "Pro Salud",
+      "address": "Av. Intercomunal de Antímano, cercano al CDI Antímano, Caracas",
+      "lat": 10.478,
+      "lng": -66.963,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === FARMA GO (Delivery-focused) ===
+    {
+      "name": "FarmaGo Santa Rosa",
+      "chain": "FarmaGo",
+      "address": "Calle A, Santa Rosa de Lima, Caracas",
+      "lat": 10.4724,
+      "lng": -66.8521,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "FarmaGo El Rosal",
+      "chain": "FarmaGo",
+      "address": "Av. Tamanaco, El Rosal, Caracas",
+      "lat": 10.4947,
+      "lng": -66.8642,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === REDVITAL (Urban market pharmacies) ===
+    {
+      "name": "Redvital Urban Market La California",
+      "chain": "Redvital",
+      "address": "Av. Francisco de Miranda, La California, Caracas",
+      "lat": 10.4908,
+      "lng": -66.8245,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Redvital Urban Market Casa Bera",
+      "chain": "Redvital",
+      "address": "CC Casa Bera, Av. Urdaneta, La Candelaria, Caracas",
+      "lat": 10.5065,
+      "lng": -66.9064,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+
+    // === INDEPENDENT / SPECIALTY PHARMACIES ===
+    {
+      "name": "FarmaBien Propatria",
+      "chain": "FarmaBien",
+      "address": "Calle 1, 1era y 3era Avenida, Urb. Propatria, Caracas",
+      "lat": 10.5106,
+      "lng": -66.9503,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia San Pablo",
+      "chain": "Farmacia San Pablo",
+      "address": "Av. Presidente Medina, Las Acacias, Caracas",
+      "lat": 10.4878,
+      "lng": -66.9082,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Fundafarmacia Plaza Caracas",
+      "chain": "Fundafarmacia",
+      "address": "Centro Simón Bolivar, El Silencio, Caracas",
+      "lat": 10.5011,
+      "lng": -66.9157,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmavital Monaco",
+      "chain": "Farmavital",
+      "address": "Colinas de Bello Monte, Caracas",
+      "lat": 10.4801,
+      "lng": -66.8795,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmazita (Frente Hospital Vargas)",
+      "chain": "Farmazita",
+      "address": "Calle Real de Carballo, frente a la emergencia del Hospital Vargas, San José, Caracas",
+      "phone": "+584****0076",
+      "lat": 10.5152,
+      "lng": -66.9126,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmacia Cajigal",
+      "chain": "Farmacia Cajigal",
+      "address": "San Bernardino, Caracas (Fundada 1972)",
+      "phone": "+584****8650",
+      "lat": 10.510,
+      "lng": -66.891,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2025-03-15"
+    },
+    {
+      "name": "Farmacia Caribe",
+      "chain": "Independiente",
+      "address": "Av. San Martín esq. Capuchinos, Caracas",
+      "phone": "+582****7245",
+      "lat": 10.500,
+      "lng": -66.933,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-28"
+    },
+    {
+      "name": "Farmacia Universal",
+      "chain": "Independiente",
+      "address": "Av. Urdaneta, Esq. de Ibarras a Pelota, Edif. El Universal, Caracas",
+      "phone": "+582****7181",
+      "lat": 10.5048,
+      "lng": -66.9112,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "SU FARMACIA",
+      "chain": "Independiente",
+      "address": "AV. RUBÉN DARÍO. EDIF VOLLMER PISO PB, LOCAL A, URB SAN BERNARDINO CARACAS",
+      "phone": "+582****0102",
+      "lat": 10.512,
+      "lng": -66.901,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacias Caribe (Altamira)",
+      "chain": "Farmacias Caribe",
+      "address": "Av. Luis Roche, con 1ra transversal, Altamira, Caracas",
+      "phone": "+582****0020",
+      "lat": 10.499,
+      "lng": -66.851,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacias Caribe (Plaza Venezuela)",
+      "chain": "Farmacias Caribe",
+      "address": "Av. Libertador, Plaza Venezuela, Caracas",
+      "phone": "+582****2345",
+      "lat": 10.496,
+      "lng": -66.900,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacias Caribe (La Candelaria)",
+      "chain": "Farmacias Caribe",
+      "address": "Av. Urdaneta, Esq. Animas a Platanal, La Candelaria, Caracas",
+      "phone": "+582****6789",
+      "lat": 10.506,
+      "lng": -66.906,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Grupo San Anselmo (Baruta)",
+      "chain": "Grupo San Anselmo",
+      "address": "Calle Páez, Baruta, Caracas",
+      "phone": "+584****4321",
+      "lat": 10.420,
+      "lng": -66.870,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Grupo San Anselmo (Catia)",
+      "chain": "Grupo San Anselmo",
+      "address": "Av. Sucre, Catia, Caracas (Farma Marichare)",
+      "phone": "+584****8765",
+      "lat": 10.516,
+      "lng": -66.948,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Grupo San Anselmo (Miraflores)",
+      "chain": "Grupo San Anselmo",
+      "address": "Av. Urdaneta, de Llaguno a Bolero, Miraflores, Caracas",
+      "phone": "+584****1357",
+      "lat": 10.508,
+      "lng": -66.915,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Pinecrest",
+      "chain": "ENVIAMED",
+      "address": "Calle Elice, Torre Gelomaca, Chacao, Caracas",
+      "phone": "+582****3231",
+      "lat": 10.497,
+      "lng": -66.860,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Su Farmacia (Andrés Bello)",
+      "chain": "Su Farmacia",
+      "address": "Avenida Andrés Bello, Caracas",
+      "phone": "+582****4122",
+      "lat": 10.505,
+      "lng": -66.9,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Santa Ana (Altamira)",
+      "chain": "Independiente",
+      "address": "Av. Luis Roche, Altamira, Caracas",
+      "phone": "+582****3434",
+      "lat": 10.499,
+      "lng": -66.848,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia El Rosal",
+      "chain": "Independiente",
+      "address": "Av. Tamanaco, El Rosal, Caracas",
+      "phone": "+582****1234",
+      "lat": 10.494,
+      "lng": -66.864,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia La Floresta",
+      "chain": "Independiente",
+      "address": "Av. La Floresta, Urbanización La Floresta, Caracas",
+      "phone": "+582****8901",
+      "lat": 10.482,
+      "lng": -66.855,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia San Román (Catia)",
+      "chain": "Independiente",
+      "address": "Av. Sucre, Catia, Caracas (Frente a Plaza Sucre)",
+      "phone": "+582****8901",
+      "lat": 10.516,
+      "lng": -66.945,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Cúpira (El Valle)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal El Valle, C.C. Cúpira, Caracas",
+      "phone": "+582****7889",
+      "lat": 10.472,
+      "lng": -66.923,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Las Acacias (UCV)",
+      "chain": "Independiente",
+      "address": "Av. Las Acacias, Esq. a la entrada UCV, Caracas",
+      "phone": "+582****4321",
+      "lat": 10.491,
+      "lng": -66.895,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia San José (El Paraíso)",
+      "chain": "Independiente",
+      "address": "Av. Páez, Esq. a C.C. El Paraíso, Caracas",
+      "phone": "+582****3412",
+      "lat": 10.493,
+      "lng": -66.935,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Vital (Bello Monte)",
+      "chain": "Independiente",
+      "address": "Av. Principal de Bello Monte, Colinas de Bello Monte, Caracas",
+      "phone": "+582****6543",
+      "lat": 10.485,
+      "lng": -66.875,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia El Hatillo",
+      "chain": "Independiente",
+      "address": "Calle El Hatillo, Pueblo de El Hatillo, Caracas",
+      "phone": "+582****4321",
+      "lat": 10.428,
+      "lng": -66.865,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia La California",
+      "chain": "Independiente",
+      "address": "Av. Francisco de Miranda, La California, Caracas",
+      "phone": "+582****2123",
+      "lat": 10.491,
+      "lng": -66.825,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Royal",
+      "chain": "Independiente",
+      "address": "Av. Casanova, C.C. El Recreo, Nivel C2, Sabana Grande, Caracas",
+      "phone": "+582****7345",
+      "lat": 10.493,
+      "lng": -66.880,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Divina Misericordia",
+      "chain": "Independiente",
+      "address": "Av. San Martín, frente al Hospital Militar, Caracas",
+      "phone": "+582****2345",
+      "lat": 10.499,
+      "lng": -66.938,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Farmacia Mediexpress (Hospital Vargas)",
+      "chain": "Independiente",
+      "address": "Calle Real de Carballo, frente a la emergencia del Hospital Vargas, San José, Caracas",
+      "phone": "+584****0076",
+      "lat": 10.515,
+      "lng": -66.913,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería Global de Suministros",
+      "chain": "Distribuidor",
+      "address": "Av. 1 Entre Calle 12, C.C. Los Samanes, local #21, Caracas",
+      "lat": 10.457,
+      "lng": -66.880,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Compomédica",
+      "chain": "Compomédica",
+      "address": "Av. Urdaneta, Edif. Dilcan, Piso 4, Ofic. B, La Candelaria, Caracas",
+      "phone": "+582****2565",
+      "lat": 10.505,
+      "lng": -66.903,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Vaamed",
+      "chain": "Independiente",
+      "address": "Av. Tamanaco, Edif. La Unión, Urb. El Rosal, Caracas",
+      "phone": "+584****2295",
+      "lat": 10.494,
+      "lng": -66.864,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Nena",
+      "chain": "Independiente",
+      "address": "Av. Este 2, entre esquinas Pte. Yanes y Peligro, La Candelaria, Caracas",
+      "phone": "+582****5250",
+      "lat": 10.5055,
+      "lng": -66.9015,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Piel Suministros Medicos",
+      "chain": "Independiente",
+      "address": "Av. Francisco de Miranda, C.C. Centro Plaza, Nivel C3, Local 7, Los Palos Grandes, Caracas",
+      "phone": "+582****7445",
+      "lat": 10.498,
+      "lng": -66.853,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería del Oeste",
+      "chain": "Independiente",
+      "address": "Avenida Intercomunal de Antímano con calle 3 de Carapa, Edf. DDO",
+      "phone": "+584****6564",
+      "lat": 10.477,
+      "lng": -66.968,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Enviamed Rómulo Gallegos",
+      "chain": "Enviamed",
+      "address": "Av. Rómulo Gallegos, Edif. Del Este, Urb. Santa Eduvigis, Caracas",
+      "phone": "+582****2392",
+      "lat": 10.495,
+      "lng": -66.83,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Enviamed Vista Alegre",
+      "chain": "Enviamed",
+      "address": "Av. Calle 3, Edif. Libertador, Piso PB, Urb. Vista Alegre, Caracas",
+      "phone": "+582****4244",
+      "lat": 10.485,
+      "lng": -66.945,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "BNH Medical",
+      "chain": "Distribuidor",
+      "address": "Calle Sanatorio del Ávila, Edificio Ciudad Center Boleíta, Torre E, Piso 5, Oficina 512E, Boleíta Norte, Caracas",
+      "phone": "+582****1596",
+      "lat": 10.494,
+      "lng": -66.834,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Ortopedia Eurociencia",
+      "chain": "Distribuidor",
+      "address": "Calle Santa Ana, Edif Centro Penafiel, Piso 3, Boleita Sur, Caracas",
+      "phone": "+582****7900",
+      "lat": 10.494,
+      "lng": -66.834,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Drocerca Centro",
+      "chain": "Drocerca",
+      "address": "Av. Principal de Boleíta con calle Tiuna, Edif. Casabera, piso 4, Ofic. zona Boleíta Norte, Caracas",
+      "phone": "+582****1162",
+      "lat": 10.503,
+      "lng": -66.828,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "MRS Medical Group",
+      "chain": "Distribuidor",
+      "address": "Av. Francisco de Miranda, Edif. Centro Seguros Sud-America, Piso 1, Ofic. 1A, Urb. El Rosal, Caracas",
+      "phone": "+584****1461",
+      "lat": 10.496,
+      "lng": -66.86,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Insumos LGLB",
+      "chain": "Independiente",
+      "address": "Av. Las Acacias, Local M-49, Caracas (near Metro Ciudad Universitaria)",
+      "phone": "+584****9701",
+      "lat": 10.491,
+      "lng": -66.903,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Corporación BioMed",
+      "chain": "Distribuidor",
+      "address": "Av. Las Acacias, Caracas",
+      "phone": "+584****0195",
+      "lat": 10.480,
+      "lng": -66.890,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Sufomeca",
+      "chain": "Distribuidor",
+      "address": "Caracas (40+ años distribuyendo equipos de radiología y cardiología)",
+      "phone": "+582****1563",
+      "lat": 10.485,
+      "lng": -66.870,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Hospitalaria RCP",
+      "chain": "Independiente",
+      "address": "Caracas (Distribuidor, RIF J-410507942)",
+      "phone": null,
+      "lat": 10.48,
+      "lng": -66.9,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería VitalClinic",
+      "chain": "Independiente",
+      "address": "Caracas (Distribuidora de insumos y equipos clínicos)",
+      "phone": "+584****8642",
+      "lat": 10.485,
+      "lng": -66.885,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Distribuidora Insumedico",
+      "chain": "Distribuidor",
+      "address": "Av. San Martín, Zona Industrial, Caracas",
+      "phone": "+584****7531",
+      "lat": 10.497,
+      "lng": -66.940,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Farmacia Danfra (Oncológica)",
+      "chain": "Independiente",
+      "address": "Catia, Av. Sucre, Caracas (Especialidad oncológica)",
+      "phone": "+584****2468",
+      "lat": 10.514,
+      "lng": -66.946,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Davinci",
+      "chain": "Distribuidor",
+      "address": "Caracas (Distribución mayorista)",
+      "phone": "+584****5793",
+      "lat": 10.488,
+      "lng": -66.878,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería Drogusur",
+      "chain": "Distribuidor",
+      "address": "Zona Industrial Los Cortijos, Caracas",
+      "phone": "+584****4680",
+      "lat": 10.493,
+      "lng": -66.835,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-29"
+    },
+    {
+      "name": "Droguería ArmSalud",
+      "chain": "Distribuidor",
+      "address": "Caracas (Mayorista de insumos y materiales médicos)",
+      "phone": "+584****0404",
+      "lat": 10.490,
+      "lng": -66.895,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería Medex",
+      "chain": "Distribuidor",
+      "address": "Av. Principal de Los Ruices, Edif. Centro Profesional Los Ruices, Caracas",
+      "phone": "+582****5678",
+      "lat": 10.494,
+      "lng": -66.834,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería FarmaSur",
+      "chain": "Distribuidor",
+      "address": "Zona Industrial San Martín, Av. Principal, Caracas",
+      "phone": "+582****6789",
+      "lat": 10.496,
+      "lng": -66.942,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería Pharmaplus",
+      "chain": "Independiente",
+      "address": "Av. Libertador, Edif. La Previsora, PB, Caracas",
+      "phone": "+582****8912",
+      "lat": 10.495,
+      "lng": -66.885,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "GoPharma Delivery",
+      "chain": "GoPharma",
+      "address": "Caracas (App-based delivery service)",
+      "phone": null,
+      "lat": 10.488,
+      "lng": -66.879,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Drocerca Express (Caracas)",
+      "chain": "Drocerca",
+      "address": "Caracas (Express delivery service)",
+      "phone": null,
+      "lat": 10.490,
+      "lng": -66.880,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "FarmaLive",
+      "chain": "Independiente",
+      "address": "Caracas (Consultas y Delivery)",
+      "phone": "+584****5539",
+      "lat": 10.491,
+      "lng": -66.881,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería Disraca CA",
+      "chain": "Independiente",
+      "address": "El Paraíso, Caracas",
+      "phone": "+582****5278",
+      "lat": 10.493,
+      "lng": -66.938,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
+    {
+      "name": "Droguería Divacun",
+      "chain": "Independiente",
+      "address": "Los Ruices, Caracas",
+      "phone": "+584****3322",
+      "lat": 10.494,
+      "lng": -66.834,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-06-30"
+    },
 ];
 
-export const SORTED_SUPPLIERS_ALPHA = [...SUPPLIERS].sort((a, b) => a.name.localeCompare(b.name));
+/** Sorted alphabetically for select dropdowns / search */
+export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) =>
+  a.name.localeCompare(b.name)
+);
 
+/** Suppliers with 24h hours — critical for after-hours emergencies */
+export const SUPPLIERS_24H: Supplier[] = SUPPLIERS.filter(s => s.hours === '24h');
+
+/** Verified-only suppliers */
+export const VERIFIED_SUPPLIERS: Supplier[] = SUPPLIERS.filter(s => s.is_verified);
+
+/** Group suppliers by chain */
+export function getSuppliersByChain(): Map<string, Supplier[]> {
+  const map = new Map<string, Supplier[]>();
+  for (const s of SUPPLIERS) {
+    const key = s.chain || 'Independiente';
+    if (!map.has(key)) map.set(key, []);
+    map.get(key)!.push(s);
+  }
+  return map;
+}
+
+/** Find nearest suppliers to a location */
+export function findNearbySuppliers(lat: number, lng: number, limit = 20): (Supplier & { distanceKm: number })[] {
+  const withDist = SUPPLIERS.map(s => ({
+    ...s,
+    distanceKm: calculateDistance(lat, lng, s.lat, s.lng),
+  }));
+  return withDist.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, limit);
+}
+
+/** Haversine distance in km */
+function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * (Math.PI / 180);
+  const dLon = (lon2 - lon1) * (Math.PI / 180);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}

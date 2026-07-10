@@ -10,6 +10,7 @@ import ShareMission from '@/components/ui/ShareMission';
 import MissionTimeline from '@/components/MissionTimeline';
 import type { Mission } from '@/lib/types';
 import { ReassignMissionDialog } from './ReassignMissionDialog'; // Import the new dialog
+import { reRequestMission } from '@/lib/actions/mission-admin-actions';
 
 // ... (PendingVerificationCard remains the same) ...
 
@@ -88,9 +89,27 @@ interface CompletedCardProps {
 }
 
 export const CompletedCard = memo(function CompletedCard({ mission: m }: CompletedCardProps) {
+  const handleReRequest = async () => {
+    try {
+      await reRequestMission(m.id);
+      // Maybe show a success toast here
+    } catch (error) {
+      console.error('Failed to re-request mission', error);
+      // Maybe show an error toast here
+    }
+  };
+
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-      <h3 className="font-bold text-slate-900 mb-3">{m.hospital}</h3>
+      <div className="flex justify-between items-start">
+        <h3 className="font-bold text-slate-900 mb-3">{m.hospital}</h3>
+        <button
+          onClick={handleReRequest}
+          className="shrink-0 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition-colors"
+        >
+          <RotateCcw size={14} /> Re-solicitar
+        </button>
+      </div>
       <MissionTimeline mission={m} />
     </div>
   );

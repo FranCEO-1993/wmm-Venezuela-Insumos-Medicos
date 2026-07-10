@@ -1,12 +1,12 @@
 import { createServerClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { Mission, MissionItem } from '@/lib/types';
+import { Mission, MissionItem, Supplier } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { User, MapPin, Phone, Hospital, Package, Store, Truck } from 'lucide-react';
-import { SUPPLIERS } from '@/lib/suppliers';
 import { Button } from '@/components/ui/button';
-import { reportStockOut } from '@/lib/services/mission-service';
+import { getSuppliers } from '@/lib/services/supplier-service';
+// import { reportStockOut } from '@/lib/services/mission-service';
 
 
 const InteractiveMap = ({ lat, lng, name }: { lat: number; lng: number; name: string }) => {
@@ -43,6 +43,7 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
     const cookieStore = cookies();
     const supabase = createServerClient(cookieStore);
 
+    const suppliers = await getSuppliers();
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
         redirect('/login');
@@ -70,22 +71,22 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
         redirect('/');
     }
 
-    const supplier = SUPPLIERS.find(s => s.name === mission.supplier_name);
+    const supplier = suppliers.find((s: Supplier) => s.name === mission.supplier_name);
         const doctor = typedMission.doctor;
         const angelName = session.user.user_metadata?.full_name ?? 'Ángel Anónimo';
         const missionItems = typedMission.items;
 
         // Find nearby suppliers (within 15km) that are verified and have phone
-        const nearbySuppliers = SUPPLIERS
-          .filter(s => s.is_verified && s.phone)
-          .map(s => ({
+        const nearbySuppliers = suppliers
+          .filter((s: Supplier) => s.is_verified && s.phone)
+          .map((s: Supplier) => ({
             ...s,
             distance: s.lat && s.lng && mission.lat && mission.lng 
               ? Math.round(calculateDistance(mission.lat, mission.lng, s.lat, s.lng) * 10) / 10
               : null
           }))
-          .filter(s => s.distance !== null && s.distance <= 15)
-          .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
+          .filter((s: any) => s.distance !== null && s.distance <= 15)
+          .sort((a: any, b: any) => (a.distance ?? 0) - (b.distance ?? 0))
           .slice(0, 8);
 
         // Helper function for distance calculation
@@ -127,19 +128,10 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
                                         <p className="font-bold text-gray-800">{supplier.name}</p>
                                         <p className="text-sm text-gray-600">{supplier.address}</p>
                                         <p className="text-sm text-gray-600 mt-1">{supplier.phone || 'No disponible'}</p>
-                                        <form action={async () => {
-                                                'use server';
-                                                const cookieStore = cookies();
-                                                const supabase = createServerClient(cookieStore);
-                                                for (const item of missionItems) {
-                                                    await reportStockOut(supabase, mission.id, angelName, item.name, supplier.name);
-                                                }
-                                            }}>
-                                            <input type="hidden" name="mission_id" value={mission.id} />
-                                            <input type="hidden" name="angel_name" value={angelName} />
-                                            <input type="hidden" name="supplier_name" value={supplier.name} />
-                                            <Button variant="outline" className="mt-2 text-xs">Reportar Sin Stock</Button>
-                                        </form>
+                                        <input type="hidden" name="mission_id" value={mission.id} />
+                                        <input type="hidden" name="angel_name" value={angelName} />
+                                        <input type="hidden" name="supplier_name" value={supplier.name} />
+                                        <Button variant="outline" className="mt-2 text-xs">Reportar Sin Stock</Button>
                                     </div>
                                 ) : (
                                     <p className="text-gray-500">Proveedor no encontrado.</p>
@@ -175,9 +167,9 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
                             <h2 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
                                 <Store size={20} /> Proveedores Alternativos Cercanos (≤15km)
                             </h2>
-                            <p className="text-sm text-gray-500 mb-3">Verificados con teléfono. Llama antes para confirmar stock.</p>
+                            <p className="text-sm text-gray-500 mb-3">Verificados con teléfono. Llama antes para confirmar stock.</p> 
                             <div className="space-y-2 max-h-64 overflow-y-auto">
-                                {nearbySuppliers.map((s, idx) => (
+                                {nearbySuppliers.map((s: any, idx: number) => (
                                     <button
                                         key={s.name}
                                         type="button"

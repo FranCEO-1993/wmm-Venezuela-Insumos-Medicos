@@ -1,16 +1,8 @@
 'use client';
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { getGroupedMedicines, GroupedMedicines, Medicine } from '@/lib/actions/medicine-actions';
-import TemplateManager from './template-manager';
-import { VirtualizedList } from '@/components/ui/VirtualizedList';
-import { PlusCircle, Search, X, Minus, Plus, MapPin, Phone, Store, Truck } from 'lucide-react';
-import { addMedicineToTemplate } from '@/lib/actions/doctor-actions';
-import { useDebounce } from 'use-debounce';
-import { useSupplierDistances } from '@/hooks/useSupplierDistances';
-import { SUPPLIERS } from '@/lib/suppliers';
 
 export interface SelectedItem {
-  id: string;
+  id: string | number;
   name: string;
   quantity: number;
 }
@@ -20,276 +12,170 @@ interface MedicinePickerProps {
   onSelectionChange: (items: SelectedItem[]) => void;
 }
 
-// Lazy load medicines
-let medicinePromise: Promise<GroupedMedicines> | null = null;
-const getMedicines = () => {
-    if (!medicinePromise) {
-        medicinePromise = getGroupedMedicines();
-    }
-    return medicinePromise;
-};
-
-import MedicineListItem from './medicine-list-item';
+const COMMON_MEDICINES = [
+  'Adrenalina 1mg/ml',
+  'Atropina 1mg',
+  'Solución Fisiológica 0.9% 500ml',
+  'Dextrosa 5% 500ml',
+  'Ringer Lactato 500ml',
+  'Amoxicilina 500mg',
+  'Ceftriaxona 1g',
+  'Metronidazol 500mg',
+  'Paracetamol 500mg',
+  'Ibuprofeno 400mg',
+  'Morfina 10mg/ml',
+  'Fentanilo 0.1mg/ml',
+  'Ketorolaco 30mg/ml',
+  'Dexametasona 8mg',
+  'Heparina 5000 UI',
+  'Insulina NPH',
+  'Insulina Regular',
+  'Furosemida 40mg',
+  'Enalapril 10mg',
+  'Omeprazol 20mg',
+  'Lidocaína 2%',
+  'Propofol 1%',
+  'Suero Oral (Sobres)',
+  'Gasas Estériles 10x10',
+  'Vendas Elásticas',
+  'Esparadrapo',
+  'Guantes Quirúrgicos Talla 7',
+  'Guantes Quirúrgicos Talla 7.5',
+  'Jeringa 10ml',
+  'Jeringa 5ml',
+  'Aguja Hipodérmica #21',
+  'Aguja Hipodérmica #22',
+  'Catéter IV #18',
+  'Catéter IV #20',
+  'Solución Antiséptica (Povidona)',
+  'Alcohol 70°',
+];
 
 export default function MedicinePicker({ selectedItems, onSelectionChange }: MedicinePickerProps) {
-  const [medicines, setMedicines] = useState<GroupedMedicines>({});
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [showSuppliers, setShowSuppliers] = useState<string | null>(null);
-  const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
+  const [query, setQuery] = useState('');
+  const [customText, setCustomText] = useState('');
 
-  // Calculate nearest suppliers with phone for the selected items
-  const nearestSuppliers = useSupplierDistances(null); // We don't have location here, will show all sorted alphabetically
-  const suppliersWithPhone = useMemo(() => 
-    nearestSuppliers.filter(s => s.phone && s.is_verified).slice(0, 10), 
-    [nearestSuppliers]
-  );
+  const filtered = useMemo(() => {
+    if (!query.trim()) return COMMON_MEDICINES;
+    const q = query.toLowerCase();
+    return COMMON_MEDICINES.filter(m => m.toLowerCase().includes(q));
+  }, [query]);
 
-  useEffect(() => {
-    setIsSearching(searchTerm !== debouncedSearchTerm);
-  }, [searchTerm, debouncedSearchTerm]);
-
-  const categories = useMemo(() => Object.keys(medicines), [medicines]);
-
-  useEffect(() => {
-    // Always load medicines on mount now
-    getMedicines().then(loadedMedicines => {
-      setMedicines(loadedMedicines);
-      const firstCategory = Object.keys(loadedMedicines)[0];
-      if (firstCategory && !activeCategory && !searchTerm) {
-        setActiveCategory(firstCategory);
-      }
-    });
-  }, []);
-  
-  const filteredMedicines = useMemo(() => {
-    if (!debouncedSearchTerm) return medicines;
-    const lowerCaseSearch = debouncedSearchTerm.toLowerCase();
-    return Object.entries(medicines).reduce((acc, [category, meds]) => {
-      const filtered = meds.filter(
-        med =>
-          med.nombre_generico.toLowerCase().includes(lowerCaseSearch) ||
-          (med.presentacion || '').toLowerCase().includes(lowerCaseSearch)
+  const addItem = useCallback((name: string) => {
+    if (selectedItems.some(i => i.name === name)) {
+      onSelectionChange(
+        selectedItems.map(i =>
+          i.name === name ? { ...i, quantity: i.quantity + 1 } : i
+        )
       );
-      if (filtered.length > 0) {
-        acc[category] = filtered;
-      }
-      return acc;
-    }, {} as GroupedMedicines);
-  }, [debouncedSearchTerm, medicines]);
-
-  const handleSelect = (medicine: Medicine, isSelected: boolean) => {
-    if (isSelected) {
-      onSelectionChange([...selectedItems, { id: medicine.id.toString(), name: medicine.nombre_generico, quantity: 1 }]);
     } else {
-      onSelectionChange(selectedItems.filter(item => item.id !== medicine.id.toString()));
+      onSelectionChange([...selectedItems, { id: Date.now(), name, quantity: 1 }]);
     }
-  };
-  
-  const handleQuantityChange = (id: string, quantity: number) => {
-    const newQuantity = Math.max(1, quantity);
-    onSelectionChange(selectedItems.map(item => item.id === id ? { ...item, quantity: newQuantity } : item));
-  };
+    setQuery('');
+  }, [selectedItems, onSelectionChange]);
 
-  const handleSaveTemplate = async () => {
-    const templateName = prompt('Nombre para la plantilla:');
-    if (templateName && selectedItems.length > 0) {
-      setIsSaving(true);
-      try {
-        await addMedicineToTemplate({ templateName, items: selectedItems });
-        alert(`Plantilla "${templateName}" guardada correctamente`);
-      } catch (error) {
-        console.error('Error al guardar plantilla', error);
-        alert('Error al guardar la plantilla. Intenta de nuevo.');
-      } finally {
-        setIsSaving(false);
-      }
-    }
-  };
+  const removeItem = useCallback((name: string) => {
+    onSelectionChange(selectedItems.filter(i => i.name !== name));
+  }, [onSelectionChange]);
 
-  const visibleCategories = debouncedSearchTerm ? Object.keys(filteredMedicines) : categories;
-
-  // Stable reference for checking if item is selected
-  const isItemSelected = useCallback((id: number) => selectedItems.some(item => item.id === id.toString()), [selectedItems]);
-
-  const flattenedMedicines = useMemo(() => {
-    const cats = debouncedSearchTerm ? visibleCategories : (activeCategory ? [activeCategory] : []);
-    const source = debouncedSearchTerm ? filteredMedicines : medicines;
-    return cats.flatMap(category => source[category] || []);
-  }, [debouncedSearchTerm, activeCategory, visibleCategories, filteredMedicines, medicines]);
-
-  const renderMedicineItem = useCallback((med: Medicine) => (
-    <MedicineListItem
-        med={med}
-        isSelected={isItemSelected(med.id)}
-        onSelect={handleSelect}
-    />
-  ), [handleSelect, isItemSelected]);
-
-  const toggleSuppliers = (itemName: string) => {
-    setShowSuppliers(prev => prev === itemName ? null : itemName);
-  };
+  const updateQuantity = useCallback((name: string, delta: number) => {
+    onSelectionChange(
+      selectedItems.map(i =>
+        i.name === name ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i
+      )
+    );
+  }, [onSelectionChange]);
 
   return (
-    <div>
-      <p className="text-[10px] text-slate-400 uppercase font-bold mb-2 tracking-widest">Insumos Requeridos</p>
-      
-      {/* Selected Items */}
-      <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3 space-y-2">
-        {selectedItems.length === 0 ? (
-           <p className="text-sm text-slate-400 text-center py-2">Busca o selecciona insumos abajo.</p>
-        ) : (
-          selectedItems.map(item => (
-            <div key={item.id} className="flex items-center justify-between bg-white p-2 rounded-lg border border-slate-200">
-              <span className="text-sm text-slate-800 font-medium flex-1">{item.name}</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleSuppliers(item.name)}
-                  className={`flex items-center gap-1 px-2 py-1.5 text-xs font-bold rounded-lg transition-colors ${
-                    showSuppliers === item.name 
-                      ? 'bg-teal-100 text-teal-700' 
-                      : 'bg-white text-slate-500 hover:bg-teal-50 hover:text-teal-700 border border-slate-200'
-                  }`}
-                  title="Ver proveedores cercanos"
-                >
-                  <MapPin size={12} />
-                  <span className="hidden sm:inline">Proveedores</span>
-                </button>
-                <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
-                  <button 
-                    type="button"
-                    onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
-                    className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-red-500 transition-colors disabled:opacity-30"
-                    disabled={item.quantity <= 1}
-                  >
-                    <Minus size={14} />
-                  </button>
-                  <span className="w-8 text-center text-sm font-bold text-slate-800 select-none">
-                    {item.quantity}
-                  </span>
-                  <button 
-                    type="button"
-                    onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
-                    className="px-2 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-emerald-500 transition-colors"
-                  >
-                    <Plus size={14} />
-                  </button>
-                </div>
-                <button type="button" onClick={() => handleSelect({id: parseInt(item.id)} as Medicine, false)} className="text-slate-400 hover:text-red-500 p-1 rounded-lg hover:bg-red-50 transition-colors">
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+    <div className="space-y-3">
+      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+        Medicamentos e Insumos
+      </label>
 
-      {/* Supplier finder for selected items */}
-      {showSuppliers && suppliersWithPhone.length > 0 && (
-        <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-3 animate-in slide-in-from-top-2">
-          <div className="flex items-center justify-between mb-2">
-            <h4 className="text-sm font-bold text-teal-800 flex items-center gap-1">
-              <Store size={14} /> Proveedores con stock potencial para: <span className="font-mono">{showSuppliers}</span>
-            </h4>
-            <button onClick={() => setShowSuppliers(null)} className="text-teal-500 hover:text-teal-700 p-1">
-              <X size={16} />
-            </button>
-          </div>
-          <div className="space-y-2 max-h-48 overflow-y-auto">
-            {suppliersWithPhone.map((supplier, idx) => (
-              <button
-                key={supplier.name}
-                type="button"
-                className="w-full text-left p-2 bg-white rounded-lg border border-teal-100 hover:border-teal-300 hover:bg-teal-50 transition-colors flex items-center gap-2"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-teal-900 truncate">{supplier.name}</p>
-                  <p className="text-[10px] text-teal-600 truncate">{supplier.address}</p>
-                  <p className="text-[10px] text-teal-500 flex items-center gap-1">
-                    <Phone size={10} /> {supplier.phone}
-                  </p>
-                </div>
-                <span className="text-[10px] text-teal-500 bg-teal-100 px-1.5 py-0.5 rounded whitespace-nowrap">
-                  {supplier.hours === '24h' ? '24h' : 'Horario laboral'}
-                </span>
-              </button>
-            ))}
-          </div>
-          <p className="text-[10px] text-teal-600 mt-2 text-center">
-            Llama antes para confirmar disponibilidad. Los Ángeles pueden usar esta lista para compras rápidas.
-          </p>
-        </div>
-      )}
-
+      {/* Selected items */}
       {selectedItems.length > 0 && (
-        <div className="flex justify-end mb-3">
-            <button
-                type="button"
-                onClick={handleSaveTemplate}
-                disabled={isSaving}
-                className="flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full border bg-white text-slate-600 border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+        <div className="flex flex-wrap gap-2">
+          {selectedItems.map(item => (
+            <div
+              key={item.name}
+              className="flex items-center gap-1.5 bg-teal-50 border border-teal-200 rounded-xl px-3 py-1.5 text-sm"
             >
-                <PlusCircle size={14} />
-                {isSaving ? 'Guardando...' : 'Guardar como Plantilla'}
-            </button>
-        </div>
-      )}
-
-
-      {/* Search Bar */}
-      <div className="relative mb-3">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-        <input
-          type="text"
-          placeholder="Buscar insumos por nombre..."
-          value={searchTerm}
-          onChange={(e) => {
-            setSearchTerm(e.target.value);
-            setActiveCategory(null); // Reset category when searching
-          }}
-          className="w-full bg-white border border-slate-300 rounded-xl p-3 pl-10 text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
-        />
-      </div>
-
-      {/* Category Selector or Search Results */}
-      {!debouncedSearchTerm && (
-        <div className="flex flex-wrap gap-2 mb-3">
-          {categories.map((category: string) => (
-            <button
-              key={category}
-              onClick={() => setActiveCategory(activeCategory === category ? null : category)}
-              className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-colors ${activeCategory === category ? 'bg-teal-500 text-white border-teal-500' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}`}
-            >
-              {category}
-            </button>
+              <button
+                onClick={() => updateQuantity(item.name, -1)}
+                className="w-5 h-5 rounded bg-teal-100 text-teal-700 font-bold text-xs flex items-center justify-center hover:bg-teal-200"
+              >
+                -
+              </button>
+              <span className="font-bold text-teal-800 min-w-[1ch] text-center">{item.quantity}</span>
+              <button
+                onClick={() => updateQuantity(item.name, 1)}
+                className="w-5 h-5 rounded bg-teal-100 text-teal-700 font-bold text-xs flex items-center justify-center hover:bg-teal-200"
+              >
+                +
+              </button>
+              <span className="text-teal-900 ml-1">{item.name}</span>
+              <button
+                onClick={() => removeItem(item.name)}
+                className="ml-1 text-teal-400 hover:text-red-500 text-xs p-0.5"
+              >
+                ✕
+              </button>
+            </div>
           ))}
         </div>
       )}
-    
-      {/* Item Checklist */}
-      <div className="bg-white rounded-2xl border border-slate-200">
-        {flattenedMedicines.length > 0 && (
-            <VirtualizedList
-                items={flattenedMedicines}
-                renderItem={renderMedicineItem}
-                itemHeight={44}
-                containerHeight={240}
-                itemKey={(item) => item.id.toString()}
-                className="p-3"
-            />
-        )}
-        {isSearching && (
-            <p className="text-sm text-slate-400 text-center py-4">Buscando...</p>
-        )}
-        {!isSearching && debouncedSearchTerm && visibleCategories.length === 0 && (
-            <p className="text-sm text-slate-400 text-center py-4">No se encontraron insumos.</p>
+
+      {/* Search / Add */}
+      <div className="relative">
+        <input
+          type="text"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          placeholder="Buscar medicamento..."
+          className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+        />
+        {query && (
+          <div className="absolute z-10 top-full mt-1 left-0 right-0 bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
+            {filtered.length === 0 && (
+              <div className="p-3 text-sm text-slate-400">No encontrado. Escribe el nombre exacto y presiona "Agregar".</div>
+            )}
+            {filtered.map(name => (
+              <button
+                key={name}
+                onClick={() => addItem(name)}
+                className="w-full text-left p-3 text-sm text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition-colors border-b border-slate-100 last:border-b-0"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
-      <TemplateManager selectedItems={selectedItems} onLoadTemplate={onSelectionChange} />
+      {/* Custom add */}
+      {!query && (
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={customText}
+            onChange={e => setCustomText(e.target.value)}
+            placeholder="Otro insumo (ej: Muletas, Silla de ruedas)..."
+            className="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+          />
+          <button
+            onClick={() => {
+              if (customText.trim()) {
+                addItem(customText.trim());
+                setCustomText('');
+              }
+            }}
+            disabled={!customText.trim()}
+            className="px-4 py-2.5 bg-teal-600 text-white font-bold text-sm rounded-xl hover:bg-teal-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Agregar
+          </button>
+        </div>
+      )}
     </div>
   );
 }

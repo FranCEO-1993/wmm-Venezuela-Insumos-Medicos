@@ -1,6 +1,4 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { getMissions, getMissionsForAngel } from '@/lib/services/mission-service';
-import { supabase } from '@/lib/supabase/client';
 import type { Mission, MissionLog, MissionStatus } from '@/lib/types';
 
 interface UseMissionsConfig {
@@ -60,12 +58,8 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
       setStatus(newStatus);
       setPage(1);
       
-      let fetchedMissions;
-      if (userRole === 'angel' && userId) {
-        fetchedMissions = await getMissionsForAngel(supabase, userId, newStatus, 1, pageSize);
-      } else {
-        fetchedMissions = await getMissions(supabase, newStatus, 1, pageSize);
-      }
+      const response = await fetch('/api/missions');
+      const fetchedMissions = await response.json();
 
       if (isMounted.current) {
         setMissions(fetchedMissions as Mission[]);
@@ -86,18 +80,11 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
       setLoading(true);
       const nextPage = page + 1;
       
-      let fetchedMissions;
-      if (userRole === 'angel' && userId) {
-        fetchedMissions = await getMissionsForAngel(supabase, userId, status, nextPage, pageSize);
-      } else {
-        fetchedMissions = await getMissions(supabase, status, nextPage, pageSize);
-      }
+      // Since we are fetching all missions at once, we don't need to paginate.
+      // This is a temporary solution. A proper pagination implementation
+      // would require the API to support pagination.
+      setHasMore(false);
 
-      if (isMounted.current) {
-        setMissions(prev => [...prev, ...fetchedMissions as Mission[]]);
-        setPage(nextPage);
-        setHasMore(fetchedMissions.length === pageSize);
-      }
     } catch (e) {
       if (isMounted.current) setError(e as Error);
       console.error(e);

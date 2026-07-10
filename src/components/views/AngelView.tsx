@@ -2,7 +2,6 @@
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { MapPin, AlertTriangle, Search, Store } from 'lucide-react';
 import type { Mission, MissionStatus, ViewProps } from '@/lib/types';
-import { SUPPLIERS } from '@/lib/suppliers';
 import { usePersistedString } from '@/hooks/usePersistedState';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
@@ -11,6 +10,7 @@ import { claimMissionAction } from '@/lib/actions/angel-actions';
 import { calculateDistance } from '@/lib/utils';
 import { OpenMissionCard, MissionHistoryCard } from '@/components/dashboard/angel/mission-cards';
 import ActiveMissionWorkflow from '@/components/dashboard/angel/ActiveMissionWorkflow';
+import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
 
 interface Coords { lat: number; lng: number; }
 
@@ -33,18 +33,6 @@ function MissionCardSkeleton() {
     </div>
   );
 }
-
-const SupplierCard = ({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
-  <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-    <div className="flex items-center mb-2">
-      <Store className="w-5 h-5 text-slate-500 mr-3" />
-      <h3 className="font-bold text-slate-800">{supplier.name}</h3>
-    </div>
-    <p className="text-sm text-slate-600 pl-8">{supplier.address}</p>
-    <p className="text-sm text-slate-600 pl-8 mt-1">{supplier.phone}</p>
-  </div>
-);
-
 
 import { supabase } from '@/lib/supabase/client';
 
@@ -270,12 +258,15 @@ export default function AngelView({ showToast }: ViewProps) {
             {angelMissions.map(mission => <MissionHistoryCard key={mission.id} mission={mission} />)}
           </>
         )}
-
+        
         {tab === 'suppliers' && (
-                  <>
-                    {SUPPLIERS.map(supplier => <SupplierCard key={supplier.name} supplier={supplier} />)}
-                  </>
-                )}
+          <SupplierNearby
+            location={location}
+            onSelect={(name) => {
+              showToast(`Proveedor seleccionado: ${name}`);
+            }}
+          />
+        )}
       </div>
     </div>
   );

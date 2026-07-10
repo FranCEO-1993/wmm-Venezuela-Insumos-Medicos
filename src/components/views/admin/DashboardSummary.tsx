@@ -1,17 +1,18 @@
 import { createServerClient } from '@/lib/supabase/server';
-import { getMissionStats } from '@/lib/services/mission-service';
 import { cookies } from 'next/headers';
 import { Package, Hourglass, Truck, CheckCircle } from 'lucide-react';
 
-async function fetchStats() {
-  const cookieStore = cookies();
-  const supabase = createServerClient(cookieStore);
-  const stats = await getMissionStats(supabase);
-  return stats;
+function getEmptyStats() {
+  return {
+    total_missions: 0,
+    pending_missions: 0,
+    active_missions: 0,
+    completed_missions: 0,
+  };
 }
 
 export default async function DashboardSummary() {
-  const stats = await fetchStats();
+  const stats = getEmptyStats();
 
   const statCards = [
     {

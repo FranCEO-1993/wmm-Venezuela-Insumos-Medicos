@@ -1,12 +1,10 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Phone, Navigation, MessageSquareText, MapPin, ChevronRight, Store, Crosshair, Target } from 'lucide-react';
-import { SORTED_SUPPLIERS_ALPHA } from '@/lib/suppliers';
-import { calculateDistance, mapsDirectionsUrl, generateWaLink, getSmartSupplierMatches, type SupplierMatchScore } from '@/lib/utils';
-import type { Supplier } from '@/lib/types';
-
-import { timeAgo } from '@/lib/helpers';
+import { Phone, Navigation, MessageSquareText, MapPin, ChevronRight, Store, Crosshair, Target, Clock, CheckCircle, Filter } from 'lucide-react';
+import { calculateDistance, generateWaLink, mapsDirectionsUrl } from '@/lib/utils';
+import type { Supplier, SupplierHours } from '@/lib/types';
+import { SUPPLIERS } from '@/lib/suppliers';
 
 interface Coords { lat: number; lng: number; }
 
@@ -16,218 +14,232 @@ interface SupplierNearbyProps {
   destinationCoords?: Coords | null;
   missionItems?: string[];
   missionCoords?: Coords | null;
-  /** Pre-sorted suppliers by angel proximity (avoids redundant distance calc) */
-  cachedSortedSuppliers?: (Supplier & { distance?: number })[];
 }
 
-type SortMode = 'proximity' | 'destination' | 'smart';
+type SortMode = 'proximity' | 'distance' | 'verified';
 
 interface EnrichedSupplier extends Supplier {
   distanceKm: number;
-  matchScore?: number;
-  matchedSpecializations?: string[];
-  reasons?: string[];
-  rank?: number;
 }
 
-export default React.memo(function SupplierNearby({ location, onSelect, destinationCoords, missionItems, missionCoords, cachedSortedSuppliers }: SupplierNearbyProps) {
-  const [showAll, setShowAll] = useState(false);
+// WhatsApp deep-link prefix for Venezuelan numbers
+function cleanPhoneForWa(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const cleaned = phone.replace(/\D/g, '');
+  // If starts with 58, it's already in international format
+  if (cleaned.startsWith('58')) return cleaned;
+  // If starts with 0, replace with 58
+  if (cleaned.startsWith('0')) return '58' + cleaned.slice(1);
+  // If it's just 10 digits (Venezuelan local), add 58
+  if (cleaned.length === 10) return '58' + cleaned;
+  // If 11 digits starting with 1, just return as-is (might be US)
+  return cleaned;
+}
+
+function hoursLabel(hours: SupplierHours | undefined): string {
+  if (hours === '24h') return '24h';
+  if (hours === 'business') return 'Horario Comercial';
+  return 'Horario no disponible';
+}
+
+function hoursBadgeColor(hours: SupplierHours | undefined): string {
+  if (hours === '24h') return 'bg-green-100 text-green-700 border-green-200';
+  if (hours === 'business') return 'bg-blue-50 text-blue-600 border-blue-200';
+  return 'bg-slate-50 text-slate-400 border-slate-200';
+}
+
+const SORT_OPTIONS: { mode: SortMode; label: string; icon: typeof Target }[] = [
+  { mode: 'proximity', label: 'Más Cercanos', icon: Target },
+  { mode: 'distance', label: 'Mejor Ruta', icon: Navigation },
+  { mode: 'verified', label: 'Verificados', icon: CheckCircle },
+];
+
+export default function SupplierNearby({ location, onSelect, destinationCoords, missionItems, missionCoords }: SupplierNearbyProps) {
   const [sortMode, setSortMode] = useState<SortMode>('proximity');
-  
-  const smartMatches = useMemo(() => {
-    if (!missionItems?.length || !location || !missionCoords) return null;
-    return getSmartSupplierMatches(missionItems, location.lat, location.lng, missionCoords.lat, missionCoords.lng, SORTED_SUPPLIERS_ALPHA, 10);
-  }, [missionItems, location, missionCoords]);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const modeLabel = sortMode === 'destination' ? 'Cerca del hospital' : sortMode === 'smart' ? 'Mejor coincidencia' : 'Cerca de ti';
+  const targetCoords = destinationCoords || missionCoords || location;
 
-  const sortedByDistance = useMemo((): EnrichedSupplier[] => {
-    // Use cached pre-sorted suppliers if provided (avoids redundant calculateDistance)
-    if (cachedSortedSuppliers && sortMode === 'proximity') {
-      return cachedSortedSuppliers
-        .filter(s => s.lat && s.lng && s.distance != null)
-        .map(s => ({ ...s, distanceKm: s.distance! }))
-        .filter(s => s.distanceKm > 0)
-        .sort((a, b) => a.distanceKm - b.distanceKm);
-    }
-    const ref = sortMode === 'destination' && destinationCoords ? destinationCoords : location;
-    if (!ref) return [];
-    return [...SORTED_SUPPLIERS_ALPHA]
+  const enriched = useMemo<EnrichedSupplier[]>(() => {
+    const refLat = targetCoords?.lat ?? 10.4979;
+    const refLng = targetCoords?.lng ?? -66.8532;
+
+    return SUPPLIERS
       .map(s => ({
         ...s,
-        distanceKm: calculateDistance(ref.lat, ref.lng, s.lat, s.lng),
+        distanceKm: s.lat && s.lng ? calculateDistance(refLat, refLng, s.lat, s.lng) : 999,
       }))
-      .filter(s => s.distanceKm > 0)
-      .sort((a, b) => a.distanceKm - b.distanceKm);
-  }, [location, destinationCoords, sortMode, cachedSortedSuppliers]);
+      .filter(s => s.distanceKm < 30); // Only within 30km of Caracas
+  }, [targetCoords]);
 
-  const smartSuppliers = useMemo((): EnrichedSupplier[] => {
-    if (!smartMatches) return [];
-    return smartMatches.map((match, i) => ({
-      ...match.supplier,
-      distanceKm: match.distanceKm,
-      matchScore: match.matchScore,
-      matchedSpecializations: match.matchedSpecializations,
-      reasons: match.reasons,
-      rank: i + 1,
-    }));
-  }, [smartMatches]);
+  const filtered = useMemo(() => {
+    let result = [...enriched];
 
-  const displaySuppliers = useMemo(() => {
-    if (sortMode === 'smart' && smartSuppliers.length > 0) {
-      return showAll ? smartSuppliers : smartSuppliers.slice(0, 5);
+    // Apply search
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        (s.chain || '').toLowerCase().includes(q) ||
+        (s.address || '').toLowerCase().includes(q)
+      );
     }
-    return showAll ? sortedByDistance : sortedByDistance.slice(0, 5);
-  }, [sortMode, smartSuppliers, sortedByDistance, showAll]);
 
-  const canSortByDestination = Boolean(destinationCoords);
-  const canSortBySmart = Boolean(smartMatches && smartMatches.length > 0);
-  const hasReference = sortMode === 'destination' ? Boolean(destinationCoords) : sortMode === 'smart' ? Boolean(smartMatches) : Boolean(location);
-  if (!hasReference || (sortMode !== 'smart' && sortedByDistance.length === 0) || (sortMode === 'smart' && smartSuppliers.length === 0)) return null;
+    // Sort
+    if (sortMode === 'proximity') {
+      result.sort((a, b) => a.distanceKm - b.distanceKm);
+    } else if (sortMode === 'distance') {
+      // Prefer verified + 24h + near destination
+      result.sort((a, b) => {
+        const aScore = (a.is_verified ? 0 : 10) + (a.hours === '24h' ? 0 : 5) + a.distanceKm;
+        const bScore = (b.is_verified ? 0 : 10) + (b.hours === '24h' ? 0 : 5) + b.distanceKm;
+        return aScore - bScore;
+      });
+    } else if (sortMode === 'verified') {
+      result = result.filter(s => s.is_verified);
+      result.sort((a, b) => a.distanceKm - b.distanceKm);
+    }
+
+    return result.slice(0, 30); // Top 30
+  }, [enriched, searchQuery, sortMode]);
+
+  const waMessage = (supplier: EnrichedSupplier): string => {
+    const distanceStr = `~${Math.round(supplier.distanceKm * 10) / 10}km`;
+    return `Hola, soy un Ángel de WMM Rescate. ¿Tienen disponibles insumos médicos? (Distancia: ${distanceStr})`;
+  };
+
+  if (!enriched.length) {
+    return (
+      <div className="text-center py-10 text-slate-400 text-sm">
+        <Store size={24} className="mx-auto mb-2 opacity-50" />
+        No hay proveedores cargados.
+      </div>
+    );
+  }
+
+  const mainPhone = (s: EnrichedSupplier): string | null => {
+    // Use the chain-level phone as fallback
+    if (s.phone) return cleanPhoneForWa(s.phone);
+    // For chains without specific phone, use a generic lookup
+    const chainPhones: Record<string, string> = {
+      'Farmatodo': '0800-3276286',
+      'Locatel': '+582122727272',
+      'Farmahorro': '0800-3276246',
+      'SAAS': '+582122349876',
+    };
+    if (s.chain && chainPhones[s.chain]) return cleanPhoneForWa(chainPhones[s.chain]);
+    return null;
+  };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest flex items-center gap-1">
-          <MapPin size={12} className="text-teal-500" /> {modeLabel}
-        </p>
-        {canSortByDestination && (
-          <button
-            onClick={() => setSortMode(sortMode === 'proximity' ? 'destination' : 'proximity')}
-            className={`text-[10px] font-bold px-2 py-1 rounded-lg transition-colors flex items-center gap-1 ${
-              sortMode === 'destination'
-                ? 'bg-teal-100 text-teal-700'
-                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-            }`}
-          >
-            <Crosshair size={12} />
-            {sortMode === 'destination' ? 'Cerca del hospital' : 'Cerca del destino'}
-          </button>
-        )}
-        {canSortBySmart && (
-          <button
-            onClick={() => setSortMode(sortMode === 'proximity' ? 'smart' : 'proximity')}
-            className={`text-[10px] font-bold px-2 py-1 rounded-lg transition-colors flex items-center gap-1 ${
-              sortMode === 'smart'
-                ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-            }`}
-          >
-            <Target size={12} />
-            {sortMode === 'smart' ? 'Mejor coincidencia' : 'Coincidencia'}
-          </button>
-        )}
+    <div className="space-y-3">
+      {/* Search + Sort bar */}
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+          placeholder="Buscar proveedor..."
+          className="flex-1 bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+        />
+        <div className="flex gap-1">
+          {SORT_OPTIONS.map(opt => (
+            <button
+              key={opt.mode}
+              onClick={() => setSortMode(opt.mode)}
+              className={`p-2.5 rounded-xl border transition-colors ${
+                sortMode === opt.mode
+                  ? 'bg-teal-50 border-teal-200 text-teal-600'
+                  : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
+              }`}
+              title={opt.label}
+            >
+              <opt.icon size={16} />
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="space-y-2">
-        {displaySuppliers.map((s, i) => (
+
+      {/* Results */}
+      <div className="space-y-3 divide-y divide-slate-100">
+        {filtered.length === 0 && (
+          <div className="text-center py-8 text-slate-400 text-sm">
+            No se encontraron proveedores con &ldquo;{searchQuery}&rdquo;
+          </div>
+        )}
+        {filtered.map((supplier) => (
           <div
-            key={s.name}
-            className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm hover:border-teal-300 transition-colors"
+            key={supplier.name}
+            className="bg-white border border-slate-200 rounded-xl p-4 hover:border-teal-200 transition-colors"
           >
             <div className="flex items-start gap-3">
-              <div className={`${i === 0 ? 'bg-teal-500 text-white' : i < 3 ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'} w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0`}>
-                {s.rank !== undefined ? s.rank : i + 1}
+              {/* Icon */}
+              <div className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${
+                supplier.hours === '24h' ? 'bg-green-50' : 'bg-slate-50'
+              }`}>
+                <Store size={18} className={supplier.hours === '24h' ? 'text-green-600' : 'text-slate-500'} />
               </div>
+
+              {/* Info */}
               <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-slate-900 truncate">{s.name}</p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
-                      {s.chain && <span className="text-teal-600 font-semibold">{s.chain}</span>}
-                      {s.chain && s.address ? ' · ' : ''}
-                      {s.address}
-                    </p>
-                    <div className="mt-1.5">
-                      {s.is_verified ? (
-                        <span className="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-1 rounded-full">
-                          Verificado hace {timeAgo(s.last_verified_at)}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] bg-yellow-100 text-yellow-700 font-bold px-2 py-1 rounded-full">
-                          No verificado
-                        </span>
-                      )}
-                    </div>
-                    {sortMode === 'smart' && s.matchScore !== undefined && (
-                      <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                        <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold px-2 py-1 rounded-lg">
-                          Score: {s.matchScore}
-                        </span>
-                        {s.matchedSpecializations?.length && (
-                          <>
-                            {s.matchedSpecializations.map((spec: string) => (
-                              <span key={spec} className="bg-teal-50 border border-teal-200 text-teal-700 text-[9px] font-medium px-2 py-1 rounded-lg">
-                                {spec}
-                              </span>
-                            ))}
-                          </>
-                        )}
-                      </div>
-                    )}
-                    {sortMode === 'smart' && s.reasons?.length && (
-                      <p className="text-[9px] text-slate-500 mt-1 leading-tight">
-                        {s.reasons.map((r: string, idx: number) => (
-                          <span key={idx} className="flex items-center gap-1">
-                            <Target size={8} className="text-teal-500" /> {r}
-                          </span>
-                        ))}
-                      </p>
-                    )}
-                  </div>
-                  <span className="text-[11px] font-bold text-slate-500 font-mono shrink-0 ml-2 bg-slate-100 px-2 py-0.5 rounded-md">
-                    {s.distanceKm.toFixed(1)} km
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-sm font-bold text-slate-900 truncate">{supplier.name}</h3>
+                  {supplier.is_verified && (
+                    <CheckCircle size={14} className="shrink-0 text-emerald-500 mt-0.5" />
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 truncate mt-0.5">{supplier.address}</p>
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <span className="text-[10px] font-bold bg-slate-50 text-slate-500 px-2 py-0.5 rounded border border-slate-200">
+                    {supplier.chain || 'Independiente'}
+                  </span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${hoursBadgeColor(supplier.hours)}`}>
+                    <Clock size={10} className="inline mr-0.5" />
+                    {hoursLabel(supplier.hours)}
+                  </span>
+                  <span className="text-[10px] font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                    {supplier.distanceKm < 1
+                      ? `${Math.round(supplier.distanceKm * 1000)}m`
+                      : `${supplier.distanceKm.toFixed(1)}km`}
                   </span>
                 </div>
-                <div className="flex gap-1.5 mt-2 flex-wrap">
-                  {s.phone && (
-                    <>
-                      <a
-                        href={generateWaLink(s.phone, `Hola, soy un Ángel de WMM Rescate. ¿Tienen disponible el siguiente insumo?`)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg hover:bg-emerald-100 transition-colors"
-                      >
-                        <MessageSquareText size={12} /> WhatsApp
-                      </a>
-                      <a
-                        href={`tel:${s.phone}`}
-                        className="inline-flex items-center gap-1 bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition-colors"
-                      >
-                        <Phone size={12} /> Llamar
-                      </a>
-                    </>
-                  )}
-                  <button
-                    onClick={() => onSelect(s.name)}
-                    className="inline-flex items-center gap-1 bg-teal-50 border border-teal-200 text-teal-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg hover:bg-teal-100 transition-colors"
-                  >
-                    <Store size={12} /> Usar
-                  </button>
-                  {s.lat && s.lng && (
-                    <a
-                      href={mapsDirectionsUrl(s.lat, s.lng)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-                    >
-                      <Navigation size={12} /> Ruta
-                    </a>
-                  )}
-                </div>
               </div>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
+              <button
+                onClick={() => onSelect(supplier.name)}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200 rounded-lg hover:bg-teal-100 transition-colors"
+              >
+                <Target size={14} /> Seleccionar
+              </button>
+
+              {mainPhone(supplier) && (
+                <a
+                  href={generateWaLink(mainPhone(supplier)!, waMessage(supplier))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold bg-green-50 text-green-700 border border-green-200 rounded-lg hover:bg-green-100 transition-colors"
+                >
+                  <MessageSquareText size={14} /> WhatsApp
+                </a>
+              )}
+
+              {supplier.lat && supplier.lng && (
+                <a
+                  href={mapsDirectionsUrl(supplier.lat, supplier.lng)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+                >
+                  <Navigation size={14} /> Ir
+                </a>
+              )}
             </div>
           </div>
         ))}
       </div>
-      {sortedByDistance.length > 5 && (
-        <button
-          onClick={() => setShowAll(!showAll)}
-          className="w-full text-xs text-slate-500 font-bold py-2 flex items-center justify-center gap-1 hover:text-slate-700 transition-colors"
-        >
-          {showAll ? 'Mostrar menos' : `Mostrar todos (${sortedByDistance.length})`}
-          <ChevronRight size={14} className={showAll ? 'rotate-90' : ''} />
-        </button>
-      )}
     </div>
   );
-})
+}

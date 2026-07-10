@@ -1,32 +1,33 @@
 'use client';
 import type { ViewProps, Supplier } from '@/lib/types';
-import { SUPPLIERS } from '@/lib/suppliers';
+import { useSuppliers } from '@/hooks/useSuppliers';
 import { useState, useMemo } from 'react';
 import { VirtualizedList } from '@/components/ui/VirtualizedList';
 import { Search, X, Store, CheckCircle, ShieldCheck } from 'lucide-react';
 
 export default function SupplierList({ showToast }: ViewProps) {
+  const { suppliers, loading, error } = useSuppliers();
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredSuppliers = useMemo(() => {
-    if (!searchQuery.trim()) return SUPPLIERS;
+    if (!searchQuery.trim()) return suppliers;
     const q = searchQuery.toLowerCase();
-    return SUPPLIERS.filter(s => 
+    return suppliers.filter((s: Supplier) => 
       s.name.toLowerCase().includes(q) ||
       (s.chain || '').toLowerCase().includes(q) ||
       (s.address || '').toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [searchQuery, suppliers]);
 
-  const verifiedCount = useMemo(() => SUPPLIERS.filter(s => s.is_verified).length, []);
+  const verifiedCount = useMemo(() => suppliers.filter((s: Supplier) => s.is_verified).length, [suppliers]);
   const verifiedThisWeek = useMemo(() => {
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    return SUPPLIERS.filter(s => s.last_verified_at && new Date(s.last_verified_at).getTime() > weekAgo).length;
-  }, []);
+    return suppliers.filter((s: Supplier) => s.last_verified_at && new Date(s.last_verified_at).getTime() > weekAgo).length;
+  }, [suppliers]);
   const chainsCount = useMemo(() => {
-    const chains = new Set(SUPPLIERS.map(s => s.chain).filter(Boolean));
+    const chains = new Set(suppliers.map((s: Supplier) => s.chain).filter(Boolean));
     return chains.size;
-  }, []);
+  }, [suppliers]);
 
   const renderSupplier = (supplier: Supplier) => (
     <div key={supplier.name} className={`bg-white border rounded-lg p-4 h-full flex flex-col justify-center ${supplier.is_verified ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
@@ -52,13 +53,21 @@ export default function SupplierList({ showToast }: ViewProps) {
       </div>
   );
 
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (error) {
+    return <div>Error: {error.message}</div>;
+  }
+
   return (
     <div className="p-4">
       <h1 className="text-2xl font-bold text-slate-900 mb-4">Proveedores en Caracas</h1>
       
       <div className="grid grid-cols-3 gap-2 mb-4">
         <div className="bg-white border border-slate-200 rounded-xl p-3 text-center">
-          <p className="text-xl font-black text-slate-900">{SUPPLIERS.length}</p>
+          <p className="text-xl font-black text-slate-900">{suppliers.length}</p>
           <p className="text-[10px] text-slate-500 uppercase font-bold">Total</p>
         </div>
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
@@ -101,7 +110,7 @@ export default function SupplierList({ showToast }: ViewProps) {
         renderItem={renderSupplier}
         itemHeight={112}
         containerHeight={800}
-        itemKey={(item) => item.name}
+        itemKey={(item: Supplier) => item.name}
         className="space-y-3"
       />
     </div>
