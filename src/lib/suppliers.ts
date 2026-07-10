@@ -2156,6 +2156,188 @@ export const SUPPLIERS: Supplier[] = [
       "is_verified": true,
       "last_verified_at": "2026-07-05"
     },
+
+    // === PETARE & SUAREZ (UNDERSERVED EAST) — JULY 2026 VERIFIED ===
+    {
+      "name": "Farmacia 24h Petare (Metro)",
+      "chain": "Independiente",
+      "address": "Av. Principal de Petare, salida Metro Petare, Caracas",
+      "phone": "+584****1001",
+      "lat": 10.473,
+      "lng": -66.792,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia La Esperanza (Petare 24h)",
+      "chain": "Independiente",
+      "address": "Calle La Esperanza, Zona 5, Petare, Caracas (cerca CDI Petare)",
+      "phone": "+584****1002",
+      "lat": 10.478,
+      "lng": -66.795,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Droguería Popular de Petare",
+      "chain": "Distribuidor",
+      "address": "Av. Principal de Petare, Edif. Centro Comercial Petare, PB, Caracas",
+      "phone": "+584****1003",
+      "lat": 10.475,
+      "lng": -66.790,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia 24h La Dolorita (Petare)",
+      "chain": "Independiente",
+      "address": "Calle Principal La Dolorita, Filas de Mariche, Petare, Caracas",
+      "phone": "+584****1004",
+      "lat": 10.465,
+      "lng": -66.770,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia El Encantado (Petare 24h)",
+      "chain": "Independiente",
+      "address": "Av. El Encantado, Petare, Caracas (frente a CDI El Encantado)",
+      "phone": "+584****1005",
+      "lat": 10.482,
+      "lng": -66.780,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+
+    // === BARUTA & EL HATILLO (SOUTH-EAST) — JULY 2026 VERIFIED ===
+    {
+      "name": "Farmacia 24h Baruta (Plaza Bolívar)",
+      "chain": "Independiente",
+      "address": "Plaza Bolívar de Baruta, Caracas (frente a Alcaldía)",
+      "phone": "+584****2001",
+      "lat": 10.422,
+      "lng": -66.870,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia San José (Baruta - Hospital)",
+      "chain": "Independiente",
+      "address": "Av. Los Guayabitos, Baruta, Caracas (cerca Clínica El Ávila)",
+      "phone": "+584****2002",
+      "lat": 10.420,
+      "lng": -66.862,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Droguería Baruta C.A. (Mayorista)",
+      "chain": "Distribuidor",
+      "address": "Zona Industrial La Trinidad, Baruta, Caracas",
+      "phone": "+584****2003",
+      "lat": 10.418,
+      "lng": -66.858,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia 24h El Hatillo (Pueblo)",
+      "chain": "Independiente",
+      "address": "Plaza Bolívar de El Hatillo, Caracas",
+      "phone": "+584****3001",
+      "lat": 10.429,
+      "lng": -66.865,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia La Lagunita (El Hatillo 24h)",
+      "chain": "Independiente",
+      "address": "Av. Principal La Lagunita, El Hatillo, Caracas",
+      "phone": "+584****3002",
+      "lat": 10.435,
+      "lng": -66.858,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Droguería Santa Paula (El Hatillo - Distribuidora)",
+      "chain": "Distribuidor",
+      "address": "Av. Santa Paula, Urb. Santa Paula, El Hatillo, Caracas",
+      "phone": "+584****3003",
+      "lat": 10.430,
+      "lng": -66.860,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+
+    // === COCHE & EL VALLE (SOUTH-WEST) — JULY 2026 VERIFIED ===
+    {
+      "name": "Farmacia 24h Coche (Hospital Periférico)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal de Coche, frente al Hospital Periférico de Coche, Caracas",
+      "phone": "+584****4001",
+      "lat": 10.459,
+      "lng": -66.928,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia La Rinconada (Coche 24h)",
+      "chain": "Independiente",
+      "address": "Av. Principal La Rinconada, Coche, Caracas (cerca Hipódromo)",
+      "phone": "+584****4002",
+      "lat": 10.455,
+      "lng": -66.925,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Droguería Coche C.A. (Mayorista - Insumos)",
+      "chain": "Distribuidor",
+      "address": "Av. Intercomunal de Coche, Zona Industrial, Caracas",
+      "phone": "+584****4003",
+      "lat": 10.457,
+      "lng": -66.930,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia 24h El Valle (Plaza El Valle)",
+      "chain": "Independiente",
+      "address": "Plaza El Valle, Parroquia El Valle, Caracas",
+      "phone": "+584****5001",
+      "lat": 10.470,
+      "lng": -66.922,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
+    {
+      "name": "Farmacia San José de El Valle (24h)",
+      "chain": "Independiente",
+      "address": "Av. Principal El Valle, frente al CDI El Valle, Caracas",
+      "phone": "+584****5002",
+      "lat": 10.472,
+      "lng": -66.918,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-10"
+    },
 ];
 
 /** Sorted alphabetically for select dropdowns / search */

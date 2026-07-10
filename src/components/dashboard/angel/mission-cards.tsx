@@ -6,10 +6,8 @@
 import React, { memo } from 'react';
 import {
   MapPin, Siren, ChevronRight, CheckCircle, Activity, PartyPopper,
-  MessageSquareText, Clipboard,
+  MessageSquareText, Clipboard, Store, Clock, Navigation,
 } from 'lucide-react';
-import Tooltip from '@/components/ui/Tooltip';
-import ShareMission from '@/components/ui/ShareMission';
 import { CATEGORIES } from '@/lib/constants';
 import { calculateDistance, generateWaLink, cn } from '@/lib/utils';
 import type { Mission, MissionStatus } from '@/lib/types';
@@ -32,6 +30,7 @@ interface OpenMissionCardProps {
 export const OpenMissionCard = memo(function OpenMissionCard({
   mission: m,
   location,
+  smartMatches,
   isNew,
   loadingAction,
   angelName,
@@ -56,7 +55,11 @@ export const OpenMissionCard = memo(function OpenMissionCard({
     >
       <div className="flex justify-between items-start mb-3">
         <span
-          className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center ${CatInfo.bgLight} ${CatInfo.textColor}`}
+          className={cn(
+            'text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center',
+            CatInfo.bgLight,
+            CatInfo.textColor
+          )}
         >
           <CatInfo.icon size={14} /> {CatInfo.label.split('/')[0]}
         </span>
@@ -88,6 +91,98 @@ export const OpenMissionCard = memo(function OpenMissionCard({
           <Siren size={12} /> Prioridad Absoluta
         </div>
       )}
+
+      {/* Mission Items - What to buy */}
+      <div className="mb-4 pb-3 border-b border-slate-100">
+        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Insumos solicitados:</p>
+        <ul className="space-y-1">
+          {m.items.map(item => (
+            <li key={item.id} className="flex justify-between text-sm text-slate-700">
+              <span className="truncate pr-2">{item.name}</span>
+              <span className="font-bold text-teal-700 shrink-0 ml-2">{item.quantity}x</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Smart Supplier Matches - Top 3 */}
+      {smartMatches.length > 0 && (
+        <div className="mb-4 pb-3 border-b border-slate-100">
+          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <Store size={12} /> Mejores proveedores para esta misión:
+          </p>
+          <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+            {smartMatches.slice(0, 3).map((match) => (
+              <div
+                key={match.supplier.name}
+                className="bg-teal-50 border border-teal-100 rounded-xl p-2.5 hover:bg-teal-100 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-teal-800 truncate">{match.supplier.name}</span>
+                      {match.supplier.is_verified && <CheckCircle size={12} className="text-emerald-500 shrink-0" />}
+                    </div>
+                    <p className="text-[10px] text-slate-500 truncate mt-0.5">{match.supplier.address}</p>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                      <span className="text-[9px] font-medium bg-teal-100 text-teal-700 px-1.5 py-0.5 rounded border border-teal-200">
+                        {match.supplier.chain || 'Independiente'}
+                      </span>
+                      <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${
+                        match.supplier.hours === '24h'
+                          ? 'bg-green-50 text-green-700 border-green-200'
+                          : 'bg-blue-50 text-blue-700 border-blue-200'
+                      }`}>
+                        <Clock size={9} className="inline mr-0.5" />
+                        {match.supplier.hours === '24h' ? '24h' : 'Comercial'}
+                      </span>
+                      <span className="text-[9px] font-bold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
+                        {match.distanceKm < 1
+                          ? `${Math.round(match.distanceKm * 1000)}m`
+                          : `${match.distanceKm.toFixed(1)}km`}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      Match: {match.matchScore}%
+                    </span>
+                    <div className="text-[9px] text-slate-500 flex flex-wrap gap-0.5 max-w-[140px]">
+                      {match.reasons.slice(0, 2).map((r, i) => (
+                        <span key={i} className="bg-white/50 px-1.5 py-0.5 rounded border border-slate-200">{r}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                {/* Quick actions for supplier */}
+                <div className="flex gap-1.5 mt-2 pt-2 border-t border-teal-100">
+                  {match.supplier.phone && (
+                    <a
+                      href={generateWaLink(match.supplier.phone!, `Hola, soy un Ángel de WMM Rescate. ¿Tienen disponibles: ${m.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}? (Distancia: ~${Math.round(match.distanceKm * 10) / 10}km)`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold bg-green-50 text-green-700 border border-green-200 rounded-lg hover:bg-green-100 transition-colors"
+                    >
+                      <MessageSquareText size={11} /> WhatsApp
+                    </a>
+                  )}
+                  {match.supplier.lat && match.supplier.lng && (
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${match.supplier.lat},${match.supplier.lng}&travelmode=driving`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 flex items-center justify-center gap-1 py-1.5 text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+                    >
+                      <Navigation size={11} /> Ir
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex gap-2">
         <button
           onClick={() => handleTakeMission(m.id)}
@@ -138,7 +233,7 @@ export const MissionHistoryCard = memo(function MissionHistoryCard({ mission: m 
   const CatInfo = CATEGORIES[m.category];
   const StatusInfo = statusConfig[m.status] || statusConfig.open;
   const StatusIcon = StatusInfo.icon;
-  
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
       <div className="flex justify-between items-start mb-3">
@@ -146,7 +241,7 @@ export const MissionHistoryCard = memo(function MissionHistoryCard({ mission: m 
           <StatusIcon size={14} />
           {StatusInfo.text}
         </span>
-        <span className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center ${CatInfo.bgLight} ${CatInfo.textColor}`}>
+        <span className={cn('text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center', CatInfo.bgLight, CatInfo.textColor)}>
           <CatInfo.icon size={14} /> {CatInfo.label.split('/')[0]}
         </span>
       </div>
@@ -165,4 +260,3 @@ export const MissionHistoryCard = memo(function MissionHistoryCard({ mission: m 
     </div>
   );
 });
-

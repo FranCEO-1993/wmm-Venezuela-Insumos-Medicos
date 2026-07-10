@@ -7,10 +7,11 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import { useMissions } from '@/hooks/useMissions';
 import { claimMissionAction } from '@/lib/actions/angel-actions';
-import { calculateDistance } from '@/lib/utils';
+import { calculateDistance, getSmartSupplierMatches, type SupplierMatchScore } from '@/lib/utils';
 import { OpenMissionCard, MissionHistoryCard } from '@/components/dashboard/angel/mission-cards';
 import ActiveMissionWorkflow from '@/components/dashboard/angel/ActiveMissionWorkflow';
 import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
+import { SUPPLIERS } from '@/lib/suppliers';
 
 interface Coords { lat: number; lng: number; }
 
@@ -35,8 +36,6 @@ function MissionCardSkeleton() {
 }
 
 import { supabase } from '@/lib/supabase/client';
-
-//...
 
 export default function AngelView({ showToast }: ViewProps) {
   const [user, setUser] = useState<any>(null);
@@ -74,9 +73,9 @@ export default function AngelView({ showToast }: ViewProps) {
   useEffect(() => {
     if ("geolocation" in navigator) {
       const watchId = navigator.geolocation.watchPosition(
-        (pos) => { 
+        (pos) => {
           const newLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          setRawLocation(newLocation); 
+          setRawLocation(newLocation);
           setGpsError(null);
         },
         (err) => {
@@ -122,6 +121,26 @@ export default function AngelView({ showToast }: ViewProps) {
         return 0;
       });
   }, [missions, location]);
+
+  // Smart supplier matches per open mission — computed AFTER openMissions is defined
+  const smartMatchesByMission = useMemo(() => {
+    if (!location) return {};
+    const matches: Record<string, SupplierMatchScore[]> = {};
+    openMissions.forEach(mission => {
+      const missionItems = mission.items.map(i => i.name);
+      const missionCoords = (mission.lat && mission.lng) ? { lat: mission.lat, lng: mission.lng } : undefined;
+      matches[mission.id] = getSmartSupplierMatches(
+        missionItems,
+        location.lat,
+        location.lng,
+        missionCoords?.lat,
+        missionCoords?.lng,
+        SUPPLIERS,
+        5
+      );
+    });
+    return matches;
+  }, [openMissions, location]);
 
   const initialMissionIdsRef = useRef<Set<string> | null>(null);
 
@@ -235,7 +254,7 @@ export default function AngelView({ showToast }: ViewProps) {
                 key={mission.id}
                 mission={mission}
                 location={location}
-                smartMatches={[]}
+                smartMatches={smartMatchesByMission[mission.id] || []}
                 isNew={initialMissionIdsRef.current ? !initialMissionIdsRef.current.has(mission.id) : false}
                 loadingAction={loadingAction}
                 angelName={angelName}
