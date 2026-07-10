@@ -1,17 +1,13 @@
 import { z } from 'zod';
 
-export const userRoleSchema = z.enum(['owner', 'admin', 'broker', 'viewer']);
+export const UserRole = z.enum(['owner', 'admin', 'broker', 'viewer']);
 
-export const userSchema = z.object({
-  id: z.string().uuid(),
+export const UserSchema = z.object({
+  id: z.string().uuid(), // References auth.users.id
   brokerage_id: z.string().uuid(),
-  role: userRoleSchema,
-  // Fields from auth.users
-  email: z.string().email(),
-  first_name: z.string().optional(),
-  last_name: z.string().optional(),
-  created_at: z.string().datetime(),
+  role: UserRole,
+  // Other user-specific fields can be added here
 });
 
-export type User = z.infer<typeof userSchema>;
-export type UserRole = z.infer<typeof userRoleSchema>;
+export type User = z.infer<typeof UserSchema>;
+export type UserRole = z.infer<typeof UserRole>;
