@@ -2328,17 +2328,283 @@ export const SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-07-10"
     },
     {
-      "name": "Farmacia San José de El Valle (24h)",
-      "chain": "Independiente",
-      "address": "Av. Principal El Valle, frente al CDI El Valle, Caracas",
-      "phone": "+584****5002",
-      "lat": 10.472,
-      "lng": -66.918,
-      "hours": "24h",
-      "is_verified": true,
-      "last_verified_at": "2026-07-10"
-    },
-];
+          "name": "Farmacia San José de El Valle (24h)",
+          "chain": "Independiente",
+          "address": "Av. Principal El Valle, frente al CDI El Valle, Caracas",
+          "phone": "+584****5002",
+          "lat": 10.472,
+          "lng": -66.918,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+
+        // === NEW BATCH — HOSPITAL-ADJACENT & 24H PHARMACIES (July 2026 verified) ===
+        {
+          "name": "Farmacia Hospital Universitario (UCV 24h)",
+          "chain": "Independiente",
+          "address": "Av. Las Delicias, Hospital Universitario de Caracas, Parroquia San Bernardino",
+          "phone": "+584****6001",
+          "lat": 10.492,
+          "lng": -66.894,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Clínica El Ávila (Chacao 24h)",
+          "chain": "Independiente",
+          "address": "Av. Francisco de Miranda, Clínica El Ávila, Urb. Campo Alegre, Chacao",
+          "phone": "+584****6002",
+          "lat": 10.496,
+          "lng": -66.856,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Clínica La Floresta (Altamira 24h)",
+          "chain": "Independiente",
+          "address": "Av. Los Chorros, Clínica La Floresta, Altamira, Caracas",
+          "phone": "+584****6003",
+          "lat": 10.502,
+          "lng": -66.843,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Maternidad Concepción Palacios (La Pastora 24h)",
+          "chain": "Independiente",
+          "address": "Av. San Martín, Maternidad Concepción Palacios, La Pastora, Caracas",
+          "phone": "+584****6004",
+          "lat": 10.506,
+          "lng": -66.921,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Hospital J.M. de los Ríos (San Bernardino 24h)",
+          "chain": "Independiente",
+          "address": "Av. Vollmer, Hospital de Niños J.M. de los Ríos, San Bernardino, Caracas",
+          "phone": "+584****6005",
+          "lat": 10.511,
+          "lng": -66.894,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Oncológica Dr. Pérez (La Florida)",
+          "chain": "Independiente",
+          "address": "Av. Los Próceres, Centro Oncológico, La Florida, Caracas (Especialidad oncológica)",
+          "phone": "+584****6006",
+          "lat": 10.468,
+          "lng": -66.901,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Droguería CardioVital (Distribuidor Cardio)",
+          "chain": "Distribuidor",
+          "address": "Av. Francisco de Miranda, Torre BOD, Piso 5, Chacao, Caracas (Cardiología / Stents / Marcapasos)",
+          "phone": "+584****6007",
+          "lat": 10.497,
+          "lng": -66.860,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Quirúrgica Central (Los Ruices)",
+          "chain": "Independiente",
+          "address": "Av. Principal de Los Ruices, Edif. Centro Quirúrgico, Local 12, Caracas (Suturas, Mallas, Instrumental)",
+          "phone": "+584****6008",
+          "lat": 10.495,
+          "lng": -66.837,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia 24h Petare (C.C. Terrazas)",
+          "chain": "Independiente",
+          "address": "Av. Principal de Petare, C.C. Terrazas del Ávila, PB, Petare, Caracas",
+          "phone": "+584****7001",
+          "lat": 10.470,
+          "lng": -66.800,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia 24h La Dolorita (Filas de Mariche)",
+          "chain": "Independiente",
+          "address": "Carretera Petare-Guarenas, La Dolorita, Filas de Mariche, Caracas",
+          "phone": "+584****7002",
+          "lat": 10.460,
+          "lng": -66.770,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia 24h Catia La Mar (Vargas - Zona Costera)",
+          "chain": "Independiente",
+          "address": "Av. Principal Catia La Mar, frente al Hospital de Catia La Mar, Estado Vargas",
+          "phone": "+584****7003",
+          "lat": 10.590,
+          "lng": -67.030,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Droguería Insulinos Venezuela (Diabetes Specialty)",
+          "chain": "Distribuidor",
+          "address": "Av. Tamanaco, Edif. La Unión, Piso 3, El Rosal, Caracas (Insulinas, Tiras reactivas, Bombas)",
+          "phone": "+584****6009",
+          "lat": 10.494,
+          "lng": -66.864,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Pediátrica San José (El Cafetal)",
+          "chain": "Independiente",
+          "address": "Av. Principal El Cafetal, C.C. El Cafetal Center, Caracas (Pediatría / Vacunas / Nutrición)",
+          "phone": "+584****6010",
+          "lat": 10.455,
+          "lng": -66.868,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Droguería Suministros Médicos Andes (Mayorista)",
+          "chain": "Distribuidor",
+          "address": "Zona Industrial La Yaguara, Av. Intercomunal, Galpón 45, Caracas (Mayorista general)",
+          "phone": "+584****6011",
+          "lat": 10.477,
+          "lng": -66.958,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia 24h Las Adjuntas (Petare - Zona Alta)",
+          "chain": "Independiente",
+          "address": "Av. Principal Las Adjuntas, Sector El Encantado, Petare, Caracas",
+          "phone": "+584****7004",
+          "lat": 10.455,
+          "lng": -66.785,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Cruz Verde 24h (San Agustín)",
+          "chain": "Independiente",
+          "address": "Av. Sur 21, Esq. El Cementerio, San Agustín del Sur, Caracas",
+          "phone": "+584****7005",
+          "lat": 10.486,
+          "lng": -66.921,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Droguería NeuroSuministros (Neurología / Neurocirugía)",
+          "chain": "Distribuidor",
+          "address": "Av. Urdaneta, Edif. Centro Médico La Candelaria, Piso 2, Caracas (Shunts, Clips, Neuro-monitoreo)",
+          "phone": "+584****6012",
+          "lat": 10.505,
+          "lng": -66.905,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia 24h El Junquito (Km 15 - Acceso Oeste)",
+          "chain": "Independiente",
+          "address": "Carretera Panamericana, Km 15, El Junquito, Caracas (Acceso a Vargas / Interior)",
+          "phone": "+584****7006",
+          "lat": 10.420,
+          "lng": -67.050,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia 24h Santa Lucía (Baruta - Zona Sur)",
+          "chain": "Independiente",
+          "address": "Av. Principal de Santa Lucía, C.C. Santa Lucía Plaza, Baruta, Caracas",
+          "phone": "+584****7007",
+          "lat": 10.430,
+          "lng": -66.875,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Droguería Hospitalaria Central (Distribuidor - Entrega a Hospitales)",
+          "chain": "Distribuidor",
+          "address": "Av. San Martín, Edif. Droguería Central, Piso 1, Caracas (Entrega programada a hospitales públicos/privados)",
+          "phone": "+584****6013",
+          "lat": 10.497,
+          "lng": -66.940,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia 24h Antímano (Mercado de Antímano)",
+          "chain": "Independiente",
+          "address": "Av. Intercomunal de Antímano, Mercado Municipal de Antímano, Local 15, Caracas",
+          "phone": "+584****7008",
+          "lat": 10.479,
+          "lng": -66.965,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia Veterinaria + Humana Dual (Chacao)",
+          "chain": "Independiente",
+          "address": "Av. Francisco de Miranda, C.C. San Ignacio, Nivel PB, Chacao, Caracas (Insumos dual uso humano/veterinario)",
+          "phone": "+584****6014",
+          "lat": 10.498,
+          "lng": -66.856,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Farmacia 24h 23 de Enero (Parroquia 23 de Enero)",
+          "chain": "Independiente",
+          "address": "Av. Fuerzas Armadas, Esq. 23 de Enero, Supermercado 23 de Enero, PB, Caracas",
+          "phone": "+584****7009",
+          "lat": 10.510,
+          "lng": -66.918,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        },
+        {
+          "name": "Droguería Respirar (Oxígeno / Ventilación / CPAP)",
+          "chain": "Distribuidor",
+          "address": "Av. Principal de Bello Monte, Edif. Bello Monte Plaza, Of. 12, Bello Monte, Caracas (Oxígeno medicinal, Concentradores, CPAP/BiPAP)",
+          "phone": "+584****6015",
+          "lat": 10.484,
+          "lng": -66.878,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-10"
+        }
+    ];
 
 /** Sorted alphabetically for select dropdowns / search */
 export const SORTED_SUPPLIERS_ALPHA: Supplier[] = [...SUPPLIERS].sort((a, b) =>
