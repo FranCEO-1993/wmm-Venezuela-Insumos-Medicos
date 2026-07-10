@@ -54,10 +54,15 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const categories = useMemo(() => Object.keys(medicines), [medicines]);
 
   useEffect(() => {
-    if ((debouncedSearchTerm || activeCategory) && Object.keys(medicines).length === 0) {
-      getMedicines().then(setMedicines);
-    }
-  }, [debouncedSearchTerm, activeCategory, medicines]);
+    // Always load medicines on mount now
+    getMedicines().then(loadedMedicines => {
+      setMedicines(loadedMedicines);
+      const firstCategory = Object.keys(loadedMedicines)[0];
+      if (firstCategory && !activeCategory && !searchTerm) {
+        setActiveCategory(firstCategory);
+      }
+    });
+  }, []);
   
   const filteredMedicines = useMemo(() => {
     if (!debouncedSearchTerm) return medicines;

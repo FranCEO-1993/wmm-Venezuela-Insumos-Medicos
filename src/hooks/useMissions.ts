@@ -1,11 +1,13 @@
-import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { getMissions } from '@/lib/services/mission-service';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { getMissions, getMissionsForAngel } from '@/lib/services/mission-service';
 import { supabase } from '@/lib/supabase/client';
 import type { Mission, MissionLog, MissionStatus } from '@/lib/types';
 
 interface UseMissionsConfig {
   initialStatus?: MissionStatus[];
   pageSize?: number;
+  userRole?: 'admin' | 'angel' | 'doctor';
+  userId?: string;
 }
 
 interface UseMissionsReturn {
@@ -40,6 +42,8 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
   const isMounted = useRef(true);
 
   const pageSize = config?.pageSize ?? DEFAULT_PAGE_SIZE;
+  const userRole = config?.userRole;
+  const userId = config?.userId;
 
   useEffect(() => {
     isMounted.current = true;
@@ -55,7 +59,14 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
       setError(null);
       setStatus(newStatus);
       setPage(1);
-      const fetchedMissions = await getMissions(supabase, newStatus, 1, pageSize);
+      
+      let fetchedMissions;
+      if (userRole === 'angel' && userId) {
+        fetchedMissions = await getMissionsForAngel(supabase, userId, newStatus, 1, pageSize);
+      } else {
+        fetchedMissions = await getMissions(supabase, newStatus, 1, pageSize);
+      }
+
       if (isMounted.current) {
         setMissions(fetchedMissions as Mission[]);
         setHasMore(fetchedMissions.length === pageSize);
@@ -66,7 +77,7 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
     } finally {
       if (isMounted.current) setLoading(false);
     }
-  }, [pageSize]);
+  }, [pageSize, userRole, userId]);
 
   const fetchMore = useCallback(async () => {
     if (loading || !hasMore || !isMounted.current) return;
@@ -74,7 +85,14 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
     try {
       setLoading(true);
       const nextPage = page + 1;
-      const fetchedMissions = await getMissions(supabase, status, nextPage, pageSize);
+      
+      let fetchedMissions;
+      if (userRole === 'angel' && userId) {
+        fetchedMissions = await getMissionsForAngel(supabase, userId, status, nextPage, pageSize);
+      } else {
+        fetchedMissions = await getMissions(supabase, status, nextPage, pageSize);
+      }
+
       if (isMounted.current) {
         setMissions(prev => [...prev, ...fetchedMissions as Mission[]]);
         setPage(nextPage);
@@ -86,7 +104,13 @@ export function useMissions(config?: UseMissionsConfig): UseMissionsReturn {
     } finally {
       if (isMounted.current) setLoading(false);
     }
-  }, [loading, hasMore, page, status, pageSize]);
+  }, [loading, hasMore, page, status, pageSize, userRole, userId]);
+
+  useEffect(() => {
+    // This effect should only run once to load initial data.
+    // The fetchMissions function itself is now the source of truth for re-fetching.
+    // We pass an empty array to the dependency array to ensure it only runs on mount.
+  }, []);
 
   useEffect(() => {
     fetchMissions(status);

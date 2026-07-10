@@ -109,3 +109,56 @@ export async function reportStockOut(formData: FormData) {
   return data;
 }
 
+export async function getAvailableAngels() {
+    const cookieStore = cookies();
+    const supabase = createServerClient(cookieStore);
+
+    const { data: angels, error } = await supabase
+        .from('angels')
+        .select('id, name')
+        .eq('is_available', true);
+
+    if (error) {
+        console.error('Error fetching available angels:', error);
+        return [];
+    }
+
+    return angels;
+}
+
+export async function reassignMission(missionId: string, newAngelId: string) {
+    const cookieStore = cookies();
+    const supabase = createServerClient(cookieStore);
+
+    // Get the new angel's name for denormalization
+    const { data: angel, error: angelError } = await supabase
+        .from('angels')
+        .select('name')
+        .eq('id', newAngelId)
+        .single();
+
+    if (angelError || !angel) {
+        console.error('Error fetching new angel details:', angelError);
+        return { success: false, message: 'No se pudo encontrar el Ángel seleccionado.' };
+    }
+
+    const { error } = await supabase
+        .from('missions')
+        .update({
+            assigned_to_angel_id: newAngelId,
+            angelName: angel.name,
+            status: 'angel_assigned', // Reset status to assigned
+            // You might want to clear other phase-specific fields here if necessary
+            // e.g., purchase_photo_url: null
+        })
+        .eq('id', missionId);
+
+    if (error) {
+        console.error('Error reassigning mission:', error);
+        return { success: false, message: 'Error al reasignar la misión.' };
+    }
+
+    revalidatePath('/admin'); // Revalidate the main admin dashboard
+    return { success: true, message: `Misión reasignada a ${angel.name}.` };
+}
+

@@ -46,9 +46,29 @@ const SupplierCard = ({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
 );
 
 
+import { supabase } from '@/lib/supabase/client';
+
+//...
+
 export default function AngelView({ showToast }: ViewProps) {
-  const { missions, updateMission, loading } = useMissions();
+  const [user, setUser] = useState<any>(null);
+  const { missions, updateMission, loading } = useMissions({
+    userRole: 'angel',
+    userId: user?.id,
+  });
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        setUser(session.user);
+      }
+    };
+    fetchUser();
+  }, []);
+
   const [tab, setTab] = useState<'open' | 'my_missions' | 'suppliers'>('open');
+
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
 
   const [rawLocation, setRawLocation] = useState<Coords | null>(null);
