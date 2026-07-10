@@ -7,7 +7,7 @@ import { usePersistedString } from '@/hooks/usePersistedState';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import { useMissions } from '@/hooks/useMissions';
-import { claimMission } from '@/lib/services/rpc-service';
+import { claimMissionAction } from '@/lib/actions/angel-actions';
 import { calculateDistance } from '@/lib/utils';
 import { OpenMissionCard, MissionHistoryCard } from '@/components/dashboard/angel/mission-cards';
 import ActiveMissionWorkflow from '@/components/dashboard/angel/ActiveMissionWorkflow';
@@ -130,12 +130,23 @@ export default function AngelView({ showToast }: ViewProps) {
     setLoadingAction(missionId);
     const name = angelName || 'Ángel Anónimo';
     try {
-      const success = await claimMission(missionId, name);
-      if (success) {
-        updateMission(missionId, { status: 'angel_assigned', angelName: name, angel_phone: angelPhone || null, angel_assigned_at: new Date().toISOString() }, `Misión Tomada por ${name}`);
+      const result = await claimMissionAction({
+        missionId,
+        angelName: name,
+        angelPhone: angelPhone || null,
+      });
+
+      if (result.success && result.data) {
+        // Optimistic update for instant feedback
+        updateMission(missionId, { 
+          status: 'angel_assigned', 
+          angelName: name, 
+          angel_phone: angelPhone || null, 
+          angel_assigned_at: new Date().toISOString() 
+        }, `Misión Tomada por ${name}`);
         showToast('Misión Asignada a ti. Espera el acuse de recibo del Doctor.');
       } else {
-        showToast('Misión ya fue tomada por otro Ángel', 'error');
+        showToast(result.error || 'Misión ya fue tomada por otro Ángel', 'error');
       }
     } catch (error) {
       console.error("Error taking mission:", error);
