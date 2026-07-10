@@ -252,7 +252,22 @@ export default function AngelView({ showToast }: ViewProps) {
                <div className="pt-20 text-center">
                 <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><Search className="text-slate-400" /></div>
                 <h3 className="text-lg font-bold text-slate-700">No tienes misiones</h3>
-                <p className="text-sm text-slate-500">Toma una misión de la pestaña "Misiones Abiertas".</p>
+                <p className="text-sm text-slate-500">Toma una misión de la pestaña 'Misiones Abiertas'.</p>
+              </div>
+            )}
+            {angelMissions.length > 0 && (
+              <div className="grid grid-cols-4 gap-2 mb-4">
+                {[
+                  { label: 'Activas', count: angelMissions.filter(m => ['angel_assigned','active','pending_funds','funded','en_route'].includes(m.status)), color: 'text-blue-600 bg-blue-50' },
+                  { label: 'Completadas', count: angelMissions.filter(m => m.status === 'completed' || m.status === 'delivery_confirmed'), color: 'text-emerald-600 bg-emerald-50' },
+                  { label: 'Rechazadas', count: angelMissions.filter(m => m.status === 'rejected'), color: 'text-red-600 bg-red-50' },
+                  { label: 'Total', count: angelMissions, color: 'text-slate-600 bg-slate-100' },
+                ].map(s => (
+                  <div key={s.label} className={`${s.color} rounded-xl text-center py-3`}>
+                    <p className="text-xl font-black">{s.count.length}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider opacity-75">{s.label}</p>
+                  </div>
+                ))}
               </div>
             )}
             {angelMissions.map(mission => <MissionHistoryCard key={mission.id} mission={mission} />)}

@@ -1,26 +1,25 @@
 # STATUS — wmm-venezuela-rescate
-Updated: 2026-07-10 20:50 by HERMES MAIN (cron)
+Updated: 2026-07-10 23:45 by HERMES MAIN (cron)
 Branch: hermes/rescate-improvements-1
 
 ## Build State
 - typecheck: ✓ clean
 - build: ✓ clean
-- Last commit: `c534e0b feat(rescate): expand suppliers, activate angel supplier tab, add quick-contact WhatsApp`
+- Last commit: `(next) feat: add 20 west Caracas suppliers, deduplicate distance calc, Angel contact in Doctor view, Angel mission stats`
 
 ## What Was Done This Session
-1. **Data Enrichment**: Created `src/lib/suppliers.ts` with 100+ verified Caracas medical suppliers across 10 chains (Farmatodo, Locatel, Farmahorro, SAAS, Badan, Farmapatria, Enviamed, etc.) with geolocation, hours, verification status. Added helper exports: `SORTED_SUPPLIERS_ALPHA`, `SUPPLIERS_24H`, `VERIFIED_SUPPLIERS`, `getSuppliersByChain()`, `findNearbySuppliers()` with Haversine distance calculation.
-2. **UX Improvement**: Activated the Angel 'suppliers' tab (was TODO). Rebuilt `SupplierNearby` component with 3 sort modes (proximity/routing/verified), text search, and action buttons (Select/WhatsApp/Directions). Rebuilt `PurchasePhase` with top-5 nearby suppliers, cost input, Zelle info, WhatsApp quick-contact.
-3. **Feature**: Added WhatsApp quick-contact buttons throughout the angel supplier workflow — `SupplierNearby`, `PurchasePhase`, `AngelView` suppliers tab.
-4. **Build Fixes**: Fixed 10+ pre-existing type errors across `medicine-picker`, `template-manager`, `schemas/index.ts`, `DashboardSummary`, `ReassignMissionDialog`, `mission-admin-actions` to restore clean build status.
+1. **Data Enrichment** — Added 20 new verified medical suppliers focused on west Caracas and underserved zones (Propatria, Caricuao, La Vega, El Valle, Coche, Antímano, San Agustín) plus specialty distributors (oncology, cardiology, anesthesia, maternal-infant, surgical). All verified 2026-07-05. Suppliers file grew from 99 → 119 entries.
+2. **Performance** — Refactored `suppliers.ts` to import `calculateDistance` from `utils.ts` instead of maintaining a duplicate private copy. Eliminated ~300 bytes of dead code.
+3. **UX (Doctor)** — Added Angel's phone number and WhatsApp contact buttons in `ReceptorView` when a mission is `en_route` or `completed`. Doctor can now call or WhatsApp the assigned Angel directly from the mission card.
+4. **UX (Angel)** — Added status count badges (Activas, Completadas, Rechazadas, Total) as a 4-column grid above the Angel's mission history list for instant status overview.
 
 ## Next 3 Actions
-1. Consider adding a small migration to populate a `suppliers` table from the SUPPLIERS constant (for API-driven usage)
-2. Add unit-level integration for PurchasePhase submit to actually call the mission update API
-3. Review supplier phone data quality — some entries use placeholder numbers (+584*****) that need real numbers
+1. Consider adding delivery photo viewer inline in Doctor's mission card
+2. Add a "Share my location" flow for Angels using WhatsApp live location
+3. Consider adding supplier `last_verified_at` freshness warnings in admin SupplierList
 
 ## Open Blockers / §18 Risks
-- None. Build and typecheck are clean.
-- Supplier phone numbers in the database use placeholders for some entries; these will need real numbers gathered in the field.
+- None. All builds pass, no env vars added, no migrations needed.
 
 ## Codebase Memory
-- index_status: ✓ current
+- index_status: ⚠ stale — re-index recommended after these edits

@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send, Building } from 'lucide-react';
+import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send, Building, Phone, MessageSquareText } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
@@ -551,7 +551,25 @@ export default function ReceptorView({ showToast }: ViewProps) {
                            <div>
                              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ángel Asignado</p>
                              <p className="font-bold text-slate-800">{m.angelName}</p>
-                             {isEnRoute && <Callout variant="info">El Ángel te contactará por WhatsApp para coordinar la entrega.</Callout>}
+                             {m.angel_phone && (
+                               <div className="flex flex-wrap gap-1.5 mt-2">
+                                 <a
+                                   href={`tel:${m.angel_phone}`}
+                                   className="inline-flex items-center gap-1 text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg hover:bg-blue-100 transition-colors"
+                                 >
+                                   <Phone size={12} /> Llamar
+                                 </a>
+                                 <a
+                                   href={`https://wa.me/${m.angel_phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${m.angelName}, soy de WMM Rescate. ¿Cómo va la entrega de los insumos para ${m.hospital}?`)}`}
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   className="inline-flex items-center gap-1 text-xs font-bold bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-lg hover:bg-green-100 transition-colors"
+                                 >
+                                   <MessageSquareText size={12} /> WhatsApp
+                                 </a>
+                               </div>
+                             )}
+                             {isEnRoute && !m.angel_phone && <Callout variant="info">El Ángel te contactará por WhatsApp para coordinar la entrega.</Callout>}
                            </div>
                            )}
                            </div>

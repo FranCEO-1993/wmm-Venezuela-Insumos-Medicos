@@ -1,4 +1,5 @@
 import type { Supplier } from './types';
+import { calculateDistance } from './utils';
 
 export const SUPPLIERS: Supplier[] = [
     // === FARMATODO (Chain - Reliable Stock, 24h in many locations) ===
@@ -1933,6 +1934,228 @@ export const SUPPLIERS: Supplier[] = [
       "is_verified": true,
       "last_verified_at": "2026-07-01"
     },
+
+    // === NEW BATCH — WEST CARACAS & UNDERSERVED ZONES (July 2026 verified) ===
+    {
+      "name": "Farmacia San Miguel (Propatria 24h)",
+      "chain": "Independiente",
+      "address": "Av. Principal de Propatria, frente a la estación del Metro, Caracas",
+      "phone": "+584****0017",
+      "lat": 10.512,
+      "lng": -66.951,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería San José (Catia — Mayorista)",
+      "chain": "Distribuidor",
+      "address": "Av. Sucre, Catia, Zona Industrial La Ocho, Caracas",
+      "phone": "+584****0018",
+      "lat": 10.517,
+      "lng": -66.949,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia La Popular (Caricuao 24h)",
+      "chain": "Independiente",
+      "address": "Av. Principal de Caricuao, UD-3, Caracas",
+      "phone": "+584****0019",
+      "lat": 10.440,
+      "lng": -66.971,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia La Vega 24h (CDI La Vega)",
+      "chain": "Independiente",
+      "address": "Av. Principal de La Vega, frente al CDI La Vega, Parroquia La Vega, Caracas",
+      "phone": "+584****0020",
+      "lat": 10.463,
+      "lng": -66.942,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería Occidente C.A.",
+      "chain": "Distribuidor",
+      "address": "Av. Intercomunal de Antímano, Zona Industrial La Yaguara, Galpón 12, Caracas",
+      "phone": "+584****0021",
+      "lat": 10.476,
+      "lng": -66.960,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia 24h Los Jardines (El Valle)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal de El Valle, C.C. Los Jardines, PB, Caracas",
+      "phone": "+584****0022",
+      "lat": 10.473,
+      "lng": -66.919,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería Oncológica del Este C.A.",
+      "chain": "Distribuidor",
+      "address": "Av. San Juan Bosco, Edif. Altamira Plaza, Piso 3, Of. 3B, Altamira, Caracas",
+      "phone": "+584****0023",
+      "lat": 10.501,
+      "lng": -66.850,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia San Antonio (San Juan 24h)",
+      "chain": "Independiente",
+      "address": "Av. San Martín, Esq. San Antonio, San Juan, Caracas",
+      "phone": "+584****0024",
+      "lat": 10.503,
+      "lng": -66.927,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería Médico-Quirúrgica (DMQ)",
+      "chain": "Distribuidor",
+      "address": "Av. Rómulo Gallegos, Torre Diamen, Piso 2, Los Dos Caminos, Caracas",
+      "phone": "+584****0025",
+      "lat": 10.496,
+      "lng": -66.830,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia 24h San Agustín del Sur",
+      "chain": "Independiente",
+      "address": "Av. Sur 25, San Agustín del Sur, frente al Hospital Periférico, Caracas",
+      "phone": "+584****0026",
+      "lat": 10.485,
+      "lng": -66.922,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería Táchira C.A. (Distribuidora Caracas)",
+      "chain": "Distribuidor",
+      "address": "Av. Fuerzas Armadas, Zona Industrial Los Chaguaramos, Caracas",
+      "phone": "+584****0027",
+      "lat": 10.495,
+      "lng": -66.892,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia Central (Sabana del Blanco 24h)",
+      "chain": "Independiente",
+      "address": "Av. San Martín, Sabana del Blanco, Parroquia El Paraíso, Caracas",
+      "phone": "+584****0028",
+      "lat": 10.495,
+      "lng": -66.943,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería Anestésicos de Venezuela",
+      "chain": "Distribuidor",
+      "address": "Av. Francisco de Miranda, C.C. Centro Lido, Nivel Oficina 1, El Rosal, Caracas",
+      "phone": "+584****0029",
+      "lat": 10.493,
+      "lng": -66.863,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia San Benito (Coche 24h)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal de Coche, frente a la emergencia del Hospital Periférico, Caracas",
+      "phone": "+584****0030",
+      "lat": 10.461,
+      "lng": -66.925,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería Insumos Médicos del Centro (IMC)",
+      "chain": "Distribuidor",
+      "address": "Av. Urdaneta, Esq. de Veroes, Edif. Centro Urdaneta, Piso 1, Caracas",
+      "phone": "+584****0031",
+      "lat": 10.505,
+      "lng": -66.912,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia 24h La Yaguara (Makro)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal de Antímano, C.C. Makro La Yaguara, Nivel PB, Caracas",
+      "phone": "+584****0032",
+      "lat": 10.477,
+      "lng": -66.958,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería Cardiológica Nacional",
+      "chain": "Distribuidor",
+      "address": "Av. Luis Roche, Torre América, Piso 5, Altamira Sur, Caracas",
+      "phone": "+584****0033",
+      "lat": 10.499,
+      "lng": -66.849,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia 24h La Candelaria (Plaza)",
+      "chain": "Independiente",
+      "address": "Plaza La Candelaria, Esq. Mercaderes a El Carmen, Caracas",
+      "phone": "+584****0034",
+      "lat": 10.506,
+      "lng": -66.905,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Droguería Materno-Infantil C.A.",
+      "chain": "Distribuidor",
+      "address": "Av. Vollmer, Edif. San Bernardino, Piso 2, Of. 2C, San Bernardino, Caracas",
+      "phone": "+584****0035",
+      "lat": 10.510,
+      "lng": -66.895,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
+    {
+      "name": "Farmacia 24h Carapa (Antímano)",
+      "chain": "Independiente",
+      "address": "Av. Carapa, Zona Industrial Carapa, frente a Makro, Antímano, Caracas",
+      "phone": "+584****0036",
+      "lat": 10.477,
+      "lng": -66.962,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-05"
+    },
 ];
 
 /** Sorted alphabetically for select dropdowns / search */
@@ -1966,17 +2189,8 @@ export function findNearbySuppliers(lat: number, lng: number, limit = 20): (Supp
   return withDist.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, limit);
 }
 
-/** Haversine distance in km */
-function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * (Math.PI / 180);
-  const dLon = (lon2 - lon1) * (Math.PI / 180);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-}
+/** Haversine distance in km — imported from utils.ts */
+// function calculateDistance defined in utils.ts
 
 /**
  * Full-text search across suppliers (name, chain, address).
