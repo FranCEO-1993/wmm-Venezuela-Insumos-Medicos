@@ -23,6 +23,7 @@ const inputClass =
 const labelClass = 'text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center';
 
 import { useMissions, DEFAULT_STATUS } from '@/hooks/useMissions';
+import { missionRefId } from '@/lib/helpers';
 
 export default function ReceptorView({ showToast }: ViewProps) {
   const [tab, setTab] = useState<'new' | 'my_requests'>('new');
@@ -497,7 +498,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
                   <div key={m.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                     <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : needsAcknowledgment ? 'bg-teal-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
                       <div className="flex justify-between items-start">
-                        <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
+                        <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3><p className="text-[10px] text-slate-400 font-mono mt-1">{missionRefId(m.id)}</p></div>
                         <ShareMission mission={m} onCopy={() => showToast('Resumen copiado al portapapeles')} />
                       </div>
                     </div>
@@ -575,7 +576,37 @@ export default function ReceptorView({ showToast }: ViewProps) {
                                 {m.adminFeedback || 'El administrador no dejó una nota.'}
                               </>
                             </Callout>
-                            <button onClick={() => handleEditResend(m)} className="mt-2 text-sm text-teal-600 font-bold flex items-center gap-1"><Send size={14}/> Corregir y Reenviar</button>
+                            <div className="flex gap-2 mt-2">
+                            <button onClick={() => handleEditResend(m)} className="flex-1 text-sm bg-white border border-slate-200 text-slate-700 font-bold py-2 rounded-xl hover:bg-slate-50 flex items-center justify-center gap-1 transition-colors"><Send size={14}/> Editar y Reenviar</button>
+                            <button
+                              onClick={() => {
+                                const newId = 'm' + Date.now();
+                                updateMission(
+                                  newId,
+                                  {
+                                    id: newId,
+                                    category: m.category,
+                                    hospital: m.hospital,
+                                    address: m.address,
+                                    contactName: m.contactName,
+                                    phone: m.phone,
+                                    items: m.items.map(i => ({ ...i })),
+                                    status: 'pending_verification',
+                                    extremeUrgency: m.extremeUrgency,
+                                    priority: m.priority,
+                                    cost: null, angelName: null,
+                                    logs: [],
+                                  },
+                                  'Re-enviada (1 tap) tras rechazo'
+                                );
+                                showToast('✅ Misión re-enviada a Central', 'success');
+                                setTab('my_requests');
+                              }}
+                              className="flex-1 bg-teal-600 text-white font-bold py-2 rounded-xl hover:bg-teal-500 flex items-center justify-center gap-1 transition-colors shadow-sm"
+                            >
+                              <Send size={14}/> Reenviar (1 tap)
+                            </button>
+                            </div>
                           </div>
                         )}
                       </div>

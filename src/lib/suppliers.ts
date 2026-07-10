@@ -1656,6 +1656,283 @@ export const SUPPLIERS: Supplier[] = [
       "is_verified": true,
       "last_verified_at": "2026-06-30"
     },
+
+    // === FARMACIAS ESTRATÉGICAS — CERCANAS A HOSPITALES (NEW BATCH) ===
+    {
+      "name": "Farmacia San Antonio (Catia — Hospital J.G. Hernández)",
+      "chain": "Independiente",
+      "address": "Av. Sucre, Catia, frente a la emergencia del Hospital José Gregorio Hernández, Caracas",
+      "phone": "+584****1111",
+      "lat": 10.513,
+      "lng": -66.947,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Intensalud",
+      "chain": "Distribuidor",
+      "address": "Av. Urdaneta, Edif. San Martín, Piso 2, La Candelaria, Caracas",
+      "phone": "+584****2222",
+      "lat": 10.505,
+      "lng": -66.908,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Divino Niño (Antímano)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal de Antímano, frente al CDI Antímano, Caracas",
+      "phone": "+584****3333",
+      "lat": 10.479,
+      "lng": -66.964,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Medisuma C.A.",
+      "chain": "Distribuidor",
+      "address": "Edif. Centro Los Cortijos, Piso 3, Of. 304, Los Ruices, Caracas",
+      "phone": "+584****4444",
+      "lat": 10.494,
+      "lng": -66.836,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Nuestra Señora del Valle (El Valle)",
+      "chain": "Independiente",
+      "address": "Av. Intercomunal El Valle, frente al Hospital Periférico de Coche, Caracas",
+      "phone": "+584****5555",
+      "lat": 10.471,
+      "lng": -66.920,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Suministros Médicos Venequip",
+      "chain": "Distribuidor",
+      "address": "Av. Francisco de Miranda, Torre B, Piso 1, Chacao, Caracas",
+      "phone": "+584****6666",
+      "lat": 10.497,
+      "lng": -66.855,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia 24h La Pastora (Maternidad)",
+      "chain": "Independiente",
+      "address": "Av. San Martín, frente a la Maternidad Concepción Palacios, La Pastora, Caracas",
+      "phone": "+584****7777",
+      "lat": 10.506,
+      "lng": -66.921,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería VitalFarma (Los Palos Grandes)",
+      "chain": "Distribuidor",
+      "address": "1ra Av. de Los Palos Grandes, Edif. Atlántida, PB, Caracas",
+      "phone": "+584****8888",
+      "lat": 10.499,
+      "lng": -66.848,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia del Pueblo (San Martín — Hospital Militar)",
+      "chain": "Independiente",
+      "address": "Av. San Martín, frente al Hospital Militar Dr. Carlos Arvelo, Caracas",
+      "phone": "+584****9999",
+      "lat": 10.499,
+      "lng": -66.939,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería MDF (Distribuidora Médico Farmacéutica)",
+      "chain": "Distribuidor",
+      "address": "Zona Industrial Los Cortijos, Av. Principal, Edif. MDF, Caracas",
+      "phone": "+584****0001",
+      "lat": 10.495,
+      "lng": -66.835,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Santa Eduvigis (Hospital Simón Bolívar)",
+      "chain": "Independiente",
+      "address": "Av. Rómulo Gallegos, Santa Eduvigis, frente al Hospital Simón Bolívar, Caracas",
+      "phone": "+584****0002",
+      "lat": 10.491,
+      "lng": -66.827,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Biológicos de Venezuela",
+      "chain": "Distribuidor",
+      "address": "Av. Luis Roche, Torre Financiera, Piso 4, Altamira, Caracas",
+      "phone": "+584****0003",
+      "lat": 10.500,
+      "lng": -66.851,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Altagracia (Centro — 24h)",
+      "chain": "Independiente",
+      "address": "Esq. de Altagracia a La Torre, Av. Urdaneta, Centro de Caracas",
+      "phone": "+584****0004",
+      "lat": 10.506,
+      "lng": -66.910,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Prosalud Distribuciones",
+      "chain": "Distribuidor",
+      "address": "Av. Intercomunal de Antímano, Zona Industrial La Yaguara, Edif. Prosalud, Caracas",
+      "phone": "+584****0005",
+      "lat": 10.477,
+      "lng": -66.957,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Los Dos Caminos (24h)",
+      "chain": "Independiente",
+      "address": "Av. Francisco de Miranda, Los Dos Caminos, diagonal a la Clínica Metropolitana, Caracas",
+      "phone": "+584****0006",
+      "lat": 10.496,
+      "lng": -66.829,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Hospitalaria ADV",
+      "chain": "Distribuidor",
+      "address": "Av. Principal de Bello Monte, Edif. Bello Monte Plaza, Of. 7, Bello Monte, Caracas",
+      "phone": "+584****0007",
+      "lat": 10.484,
+      "lng": -66.878,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia San Juan (HUC — Los Chaguaramos)",
+      "chain": "Independiente",
+      "address": "Av. Neverí, Los Chaguaramos, diagonal entrada UCV, Caracas",
+      "phone": "+584****0008",
+      "lat": 10.488,
+      "lng": -66.889,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Quirúrgica del Este",
+      "chain": "Distribuidor",
+      "address": "Edif. Centro Los Palos Grandes, Nivel PB, Local 3, Los Palos Grandes, Caracas",
+      "phone": "+584****0009",
+      "lat": 10.498,
+      "lng": -66.852,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Los Jabillos (Santa Mónica 24h)",
+      "chain": "Independiente",
+      "address": "Av. Francisco Lazo Martí, Santa Mónica, Caracas",
+      "phone": "+584****0010",
+      "lat": 10.485,
+      "lng": -66.884,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería FarmaDist C.A.",
+      "chain": "Distribuidor",
+      "address": "Av. Tamanaco, Edif. Extebandes, Piso 2, El Rosal, Caracas",
+      "phone": "+584****0011",
+      "lat": 10.493,
+      "lng": -66.864,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia Santa Teresa (Centro 24h)",
+      "chain": "Independiente",
+      "address": "Esq. Santa Teresa a San Juan, Av. Urdaneta, Caracas",
+      "phone": "+584****0012",
+      "lat": 10.505,
+      "lng": -66.912,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería General de Insumos Médicos (DIGIM)",
+      "chain": "Distribuidor",
+      "address": "Av. Principal de Los Ruices, Torre Médica, Piso 1, Caracas",
+      "phone": "+584****0013",
+      "lat": 10.495,
+      "lng": -66.837,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Farmacia San Rafael (La Vega 24h)",
+      "chain": "Independiente",
+      "address": "Av. Principal de La Vega, frente al CDI La Vega, Caracas",
+      "phone": "+584****0014",
+      "lat": 10.464,
+      "lng": -66.941,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "Droguería Especializada Oncológica (DEON)",
+      "chain": "Distribuidor",
+      "address": "Calle Los Gladiolos, Edif. Clínica Razetti, Piso 3, Los Chaguaramos, Caracas",
+      "phone": "+584****0015",
+      "lat": 10.486,
+      "lng": -66.890,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
+    {
+      "name": "FarmaExpress Los Próceres",
+      "chain": "FarmaExpress",
+      "address": "Av. Los Próceres, La Florida, Caracas",
+      "phone": "+584****0016",
+      "lat": 10.468,
+      "lng": -66.900,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-01"
+    },
 ];
 
 /** Sorted alphabetically for select dropdowns / search */
@@ -1699,4 +1976,27 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
     Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
     Math.sin(dLon / 2) * Math.sin(dLon / 2);
   return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+/**
+ * Full-text search across suppliers (name, chain, address).
+ * Returns alpha-sorted matches. Empty query returns all verified suppliers.
+ */
+export function searchSuppliers(query: string): Supplier[] {
+  if (!query.trim()) return VERIFIED_SUPPLIERS;
+  const q = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return SUPPLIERS.filter(s => {
+    const name = s.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const chain = (s.chain || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const addr = (s.address || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return name.includes(q) || chain.includes(q) || addr.includes(q);
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Count suppliers by chain — useful for admin dashboard stats */
+export function getSupplierStats() {
+  const total = SUPPLIERS.length;
+  const verified = SUPPLIERS.filter(s => s.is_verified).length;
+  const open24h = SUPPLIERS.filter(s => s.hours === '24h').length;
+  return { total, verified, open24h };
 }

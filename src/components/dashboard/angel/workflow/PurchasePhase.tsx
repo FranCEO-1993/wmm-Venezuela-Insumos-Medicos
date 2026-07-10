@@ -162,7 +162,7 @@ export default function PurchasePhase({
                       </a>
                     )}
                     <a
-                      href={generateWaLink('584141234567', waMessageToAngel(supplier))}
+                      href={generateWaLink(supplier.phone || '584141234567', waMessageToAngel(supplier))}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-1.5 rounded-lg bg-green-50 text-green-600 hover:bg-green-100"

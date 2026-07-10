@@ -12,6 +12,7 @@ import ShareMission from '@/components/ui/ShareMission';
 import { batchUpdateMissionStatus } from '@/lib/actions/admin-actions';
 import { useMissions } from '@/hooks/useMissions';
 import { ReassignMissionDialog } from './ReassignMissionDialog';
+import { missionRefId } from '@/lib/helpers';
 
 export default function MissionDashboard({ showToast }: ViewProps) {
   const { missions, updateMission } = useMissions();
@@ -290,7 +291,8 @@ export default function MissionDashboard({ showToast }: ViewProps) {
                 <div key={m.id} className={`p-5 rounded-2xl border shadow-sm ${m.extremeUrgency ? 'bg-red-50 border-red-200 ring-1 ring-red-500/10' : 'bg-white border-slate-200'}`}>
                   {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex gap-1 mb-3 uppercase tracking-wide"><Siren size={12}/> Riesgo Vital Reportado</div>}
                   <div className="flex items-start justify-between"><div><h3 className="font-bold text-lg text-slate-900">{m.hospital}</h3>
-                  <p className="text-xs text-slate-500 mb-3">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p></div>
+                  <p className="text-xs text-slate-500 mb-1">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p>
+                  <p className="text-[9px] text-slate-400 font-mono mb-3">{missionRefId(m.id)}</p></div>
                   <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
                   <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-700 font-mono mb-4 border border-slate-200">
                       <p className="text-slate-400 mb-1 uppercase tracking-wide font-sans not-italic">Insumos:</p>
@@ -328,6 +330,7 @@ export default function MissionDashboard({ showToast }: ViewProps) {
                   <div className="flex items-start justify-between mb-4 border-b border-slate-100 pb-4">
                     <div>
                       <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Ángel en caja</p>
+                      <p className="text-[9px] text-slate-400 font-mono mb-1">{missionRefId(m.id)}</p>
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-slate-900 flex items-center gap-1"><User size={14} className="text-emerald-500"/> {m.angelName}</p>
                         <button

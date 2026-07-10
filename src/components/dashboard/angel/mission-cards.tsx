@@ -14,6 +14,7 @@ import { CATEGORIES } from '@/lib/constants';
 import { calculateDistance, generateWaLink, cn } from '@/lib/utils';
 import type { Mission, MissionStatus } from '@/lib/types';
 import type { SupplierMatchScore } from '@/lib/utils';
+import { missionRefId } from '@/lib/helpers';
 
 // ── Open Mission Card (missions an Angel can take) ──
 
@@ -81,6 +82,7 @@ export const OpenMissionCard = memo(function OpenMissionCard({
         {m.hospital}
       </h3>
       <p className="text-xs text-slate-500 mb-4">{m.address}</p>
+      <p className="text-[9px] text-slate-400 font-mono mb-2">{missionRefId(m.id)}</p>
       {m.extremeUrgency && (
         <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex items-center gap-1 mb-4 uppercase animate-pulse shadow-sm">
           <Siren size={12} /> Prioridad Absoluta
