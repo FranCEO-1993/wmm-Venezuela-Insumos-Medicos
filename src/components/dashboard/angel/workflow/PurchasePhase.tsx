@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { DollarSign, Send, CheckCircle, MessageSquareText, XCircle } from 'lucide-react';
+import { DollarSign, Send, CheckCircle, MessageSquareText, XCircle, Lightbulb } from 'lucide-react';
 import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 import { Combobox } from '@/components/ui/combobox';
 import SupplierNearby from '@/components/dashboard/angel/supplier-nearby';
@@ -9,8 +9,13 @@ import { SUPPLIERS } from '@/lib/suppliers';
 import { calculateDistance, generateWaLink } from '@/lib/utils';
 import { useSupplierDistances } from '@/hooks/useSupplierDistances';
 import { usePersistedString } from '@/hooks/usePersistedState';
-import type { Mission, ViewProps } from '@/lib/types';
+import type { Mission, ViewProps, Supplier } from '@/lib/types';
 import WaButton from '@/components/ui/WaButton';
+import { reportStockOut } from '@/lib/services/mission-service';
+import { getAlternateSuppliers } from '@/lib/location-helpers';
+import { supabase } from '@/lib/supabase/client';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+
 
 interface PurchasePhaseProps extends Omit<ViewProps, 'user'> {
   mission: Mission;
@@ -31,15 +36,15 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
+  const [alternateSuppliers, setAlternateSuppliers] = useState<Supplier[]>([]);
+  const [showAlternateSupplierDialog, setShowAlternateSupplierDialog] = useState(false);
 
-  // ── Build WhatsApp stock-consult message for selected supplier ──
   const stockQueryMessage = useMemo(() => {
     if (!selectedSupplier || mission.items.length === 0) return '';
     const itemsList = mission.items.map(i => `  • ${i.quantity}x ${i.name}`).join('\n');
     return `WMM RESCATE — Consulta de Stock\n\nHola, soy un Ángel de Rescate. ¿Tienen disponibles los siguientes insumos?\n\n${itemsList}\n\n📍 Misión: ${mission.hospital}\n🆔 #${mission.id.slice(-4)}`;
   }, [selectedSupplier, mission.items, mission.hospital, mission.id]);
 
-  // Find phone for selected supplier
   const selectedSupplierPhone = useMemo(() => {
     if (!selectedSupplier) return null;
     return SUPPLIERS.find(s => s.name === selectedSupplier)?.phone || null;
@@ -51,16 +56,6 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
     [sortedSuppliers]
   );
   
-  const suppliersWithPhoneNearest3 = useMemo(() => {
-    if (!location || !sortedSuppliers.length) return [];
-    return sortedSuppliers
-      .filter((s): s is (typeof s & { phone: string }) => !!s.phone)
-      .slice(0, 3)
-      .map(s => ({
-        point: s,
-        distanceKm: s.distance ?? calculateDistance(location.lat, location.lng, s.lat, s.lng),
-      }));
-  }, [location, sortedSuppliers]);
   const handleReportStockOut = async (itemName: string) => {
     if (!selectedSupplier) {
       showToast('Selecciona una farmacia antes de reportar.', 'error');
@@ -68,10 +63,16 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
     }
     setLoadingAction(`report_${itemName}`);
     try {
-      // TODO: Refactor to a server action. This is a placeholder.
-      console.log(`Stock out reported for ${itemName} at ${selectedSupplier} for mission ${mission.id} by ${angelName}.`);
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network call
+      await reportStockOut(supabase, mission.id, angelName, itemName, selectedSupplier);
       showToast(`Reportado: ${itemName} no disponible en ${selectedSupplier}.`);
+
+      if (mission.lat && mission.lng) {
+        const alternates = getAlternateSuppliers(selectedSupplier, { lat: mission.lat, lng: mission.lng });
+        if (alternates.length > 0) {
+          setAlternateSuppliers(alternates);
+          setShowAlternateSupplierDialog(true);
+        }
+      }
     } catch (error) {
       console.error('Error reporting stock out:', error);
       showToast('Error al reportar. Intenta de nuevo.', 'error');
@@ -109,13 +110,35 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
   };
 
   useEffect(() => {
-    // When the mission changes, reset the checked items.
-    // This handles the case where an angel aborts and takes a new mission.
     setCheckedItems(new Set());
   }, [mission.id]);
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm animate-in fade-in">
+    <>
+      <Dialog open={showAlternateSupplierDialog} onOpenChange={setShowAlternateSupplierDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lightbulb className="text-yellow-500" />
+              Sugerencia de Proveedor
+            </DialogTitle>
+            <DialogDescription>
+              Hemos detectado un problema de stock. Aquí tienes algunas alternativas verificadas cerca del hospital:
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 pt-4">
+            {alternateSuppliers.map(supplier => (
+              <div key={supplier.name} className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <h4 className="font-bold text-slate-800">{supplier.name}</h4>
+                <p className="text-xs text-slate-500">{supplier.address}</p>
+                <p className="text-xs text-slate-500 mt-1">{supplier.phone}</p>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm animate-in fade-in">
         <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <p className="text-[10px] text-slate-400 uppercase font-bold mb-2 tracking-widest flex items-center gap-1">
               {checkedItems.size > 0 && (
@@ -208,6 +231,7 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
         </div>
         <button onClick={() => handleRequestFunds(mission.id)} disabled={!costInput || !zelle || loadingAction === mission.id} className="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg py-4 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed mt-6 shadow-sm transition-all flex justify-center items-center gap-2"><Send size={20}/> {loadingAction === mission.id ? 'Enviando...' : 'ENVIAR COTIZACIÓN A MIAMI'}</button>
         {showAbortConfirm ? (<div className="mt-6 bg-red-50 border border-red-300 p-4 rounded-xl text-center"><p className="text-sm font-bold text-red-600 mb-3">¿Seguro que deseas abortar esta misión?</p><div className="flex gap-2"><button onClick={() => setShowAbortConfirm(false)} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-lg text-sm font-bold transition-colors">No, seguiré</button><button onClick={() => abortMission(mission.id)} className="flex-1 bg-red-600 hover:bg-red-500 text-white py-3 rounded-lg font-bold text-sm shadow-sm transition-colors">Sí, Soltar</button></div></div>) : (<button onClick={() => setShowAbortConfirm(true)} className="w-full text-slate-400 hover:text-red-500 font-bold py-4 mt-2 text-sm transition-colors">Soltar Misión (Abortar)</button>)}
-    </div>
+      </div>
+    </>
   );
 }
