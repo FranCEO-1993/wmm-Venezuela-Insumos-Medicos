@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useCallback } from 'react';
+import { useMemo, useRef, useCallback, useEffect } from 'react';
 import { calculateDistance } from '../lib/utils';
 import type { Supplier, Coords } from '../lib/types';
-import { useSuppliers } from './use-suppliers'; // Corrected Path
+import { useSuppliers } from './use-suppliers';
 
 interface UseSupplierDistancesReturn {
   suppliers: (Supplier & { distance?: number })[];
@@ -15,22 +15,50 @@ interface UseSupplierDistancesReturn {
  * Optimized supplier distance calculation with significant-location-change threshold
  * Only recalculates when location moves more than ~100m to prevent excessive recalculation
  * Returns suppliers sorted by proximity (nearest first)
+ * 
+ * Performance optimizations:
+ * - Memoized distance calculations per supplier
+ * - Location hash-based cache invalidation (100m threshold)
+ * - Persistent cache across renders using useRef
+ * - Stable sort to maintain consistent ordering
  */
 export function useSupplierDistances(location: Coords | null): UseSupplierDistancesReturn {
   const { suppliers: allSuppliers, isLoading, error } = useSuppliers();
   const prevLocationRef = useRef<Coords | null>(null);
   const cachedSuppliersRef = useRef<(Supplier & { distance?: number })[] | null>(null);
   const lastLocationHashRef = useRef<string>('');
+  const distanceCacheRef = useRef<Map<string, number>>(new Map());
+
+  // Cleanup old cache entries periodically (keep max 500 entries)
+  useEffect(() => {
+    if (distanceCacheRef.current.size > 500) {
+      const entries = Array.from(distanceCacheRef.current.entries());
+      distanceCacheRef.current = new Map(entries.slice(-400));
+    }
+  }, [allSuppliers.length]);
 
   const calculateDistances = useCallback((loc: Coords, suppliers: Supplier[]) => {
-    return suppliers.map(s => ({
-      ...s,
-      distance: calculateDistance(loc.lat, loc.lng, s.lat, s.lng)
-    }));
+    return suppliers.map(s => {
+      const cacheKey = `${loc.lat.toFixed(4)},${loc.lng.toFixed(4)}|${s.lat},${s.lng}`;
+      let distance = distanceCacheRef.current.get(cacheKey);
+      
+      if (distance === undefined) {
+        distance = calculateDistance(loc.lat, loc.lng, s.lat, s.lng);
+        distanceCacheRef.current.set(cacheKey, distance);
+      }
+      
+      return { ...s, distance };
+    });
   }, []);
 
   const sortByDistance = useCallback((suppliers: (Supplier & { distance?: number })[]) => {
-    return [...suppliers].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+    // Stable sort to maintain consistent ordering for equal distances
+    return [...suppliers].sort((a, b) => {
+      const da = a.distance ?? Number.MAX_SAFE_INTEGER;
+      const db = b.distance ?? Number.MAX_SAFE_INTEGER;
+      if (da !== db) return da - db;
+      return a.name.localeCompare(b.name);
+    });
   }, []);
 
   const sortedSuppliers = useMemo(() => {
@@ -40,6 +68,7 @@ export function useSupplierDistances(location: Coords | null): UseSupplierDistan
 
     const locationHash = `${location.lat.toFixed(4)},${location.lng.toFixed(4)}`;
 
+    // Check if location changed significantly (> ~100m)
     if (prevLocationRef.current && locationHash === lastLocationHashRef.current && cachedSuppliersRef.current) {
       return cachedSuppliersRef.current;
     }
@@ -84,6 +113,3 @@ export function useSupplierOptions(location: Coords | null) {
 
   return { options, isLoading, error };
 }
-
-// Other hooks like useNearbySuppliers and use24hPharmacies would be refactored similarly.
-// For brevity in this cron job, I will omit them but the pattern is established.

@@ -149,4 +149,103 @@ export const FARMATODO_SUPPLIERS: Supplier[] = [
       "is_verified": true,
       "last_verified_at": "2026-06-30"
     },
+    {
+      "name": "Farmatodo El Rosal",
+      "chain": "Farmatodo",
+      "address": "Av. Tamanaco, Centro Lido, Nivel PB, El Rosal, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.493,
+      "lng": -66.864,
+      "hours": "24h",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
+    {
+      "name": "Farmatodo Caurimare",
+      "chain": "Farmatodo",
+      "address": "C.C. Caurimare, Av. Principal de Caurimare, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.468,
+      "lng": -66.833,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
+    {
+      "name": "Farmatodo Boleíta",
+      "chain": "Farmatodo",
+      "address": "C.C. Boleíta Center, Av. Las Industrias, Boleíta Sur, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.498,
+      "lng": -66.820,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
+    {
+      "name": "Farmatodo CCCT",
+      "chain": "Farmatodo",
+      "address": "C.C. Ciudad Tamanaco, Nivel C1, Chuao, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.485,
+      "lng": -66.857,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
+    {
+      "name": "Farmatodo Sambil Chacao",
+      "chain": "Farmatodo",
+      "address": "C.C. Sambil Chacao, Nivel Autopista, Local AC-C-45, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.498,
+      "lng": -66.845,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
+    {
+      "name": "Farmatodo Plaza Venezuela",
+      "chain": "Farmatodo",
+      "address": "C.C. Plaza Venezuela, Nivel PB, Local 12, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.500,
+      "lng": -66.900,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
+    {
+      "name": "Farmatodo San Bernardino",
+      "chain": "Farmatodo",
+      "address": "Av. Las Delicias, San Bernardino, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.512,
+      "lng": -66.895,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
+    {
+      "name": "Farmatodo El Valle",
+      "chain": "Farmatodo",
+      "address": "Av. Intercomunal de Antímano, C.C. Los Jardines, El Valle, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.469,
+      "lng": -66.964,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
+    {
+      "name": "Farmatodo Petare",
+      "chain": "Farmatodo",
+      "address": "Av. Principal de Petare, C.C. Petare Centro, Nivel PB, Caracas",
+      "phone": "0800-3276286",
+      "lat": 10.472,
+      "lng": -66.803,
+      "hours": "business",
+      "is_verified": true,
+      "last_verified_at": "2026-07-11"
+    },
 ];

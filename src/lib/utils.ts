@@ -99,7 +99,54 @@ export function findNearestN<T extends Supplier>(lat: number, lng: number, point
   return withDist.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, n);
 }
 
+/**
+ * Generate a WhatsApp deep link to check supplier availability for specific items
+ * This is the key feature: one-tap stock check via WhatsApp
+ */
+export function generateSupplierAvailabilityLink(
+  supplierPhone: string,
+  items: string[],
+  missionId?: string,
+  angelName?: string
+): string {
+  const cleanPhone = supplierPhone.replace(/\D/g, '');
+  
+  // Build a concise, professional message for the supplier
+  const itemList = items.map((item, i) => `${i + 1}. ${item}`).join('\n');
+  const missionRef = missionId ? `\nRef. Misión: ${missionId.slice(0, 8).toUpperCase()}` : '';
+  const angelRef = angelName ? `\nÁngel: ${angelName}` : '';
+  
+  const message = `Hola, soy un Ángel de WMM Rescate.${angelRef}${missionRef}
 
+Necesito verificar disponibilidad y precio de:
+${itemList}
+
+¿Tienen stock? ¿Precio y tiempo de preparación?
+
+Gracias.`;
+
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * Generate a deep link for a quick WhatsApp "stock check" with pre-filled message
+ * Supports multiple suppliers - returns array of (supplierName, url) pairs
+ */
+export function generateSupplierAvailabilityLinks(
+  suppliers: { name: string; phone: string }[],
+  items: string[],
+  missionId?: string,
+  angelName?: string
+): { supplierName: string; url: string }[] {
+  return suppliers
+    .filter(s => s.phone)
+    .map(s => ({
+      supplierName: s.name,
+      url: generateSupplierAvailabilityLink(s.phone, items, missionId, angelName)
+    }));
+}
+
+// --- COORDENADAS ALEATORIAS ---
 // --- COORDENADAS ALEATORIAS ---
 // Used as a fallback if GPS fails, centers on Plaza Venezuela.
 const CARACAS_CENTER = { lat: 10.4979, lng: -66.8532 };

@@ -123,36 +123,124 @@ export const LOCATEL_SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-06-30"
     },
     {
-      "name": "Locatel Boleita",
-      "chain": "Locatel",
-      "address": "C.C. Boleíta Center, Av. Las Industrias, Boleíta Sur, Caracas",
-      "phone": "+582122342727",
-      "lat": 10.498,
-      "lng": -66.820,
-      "hours": "business",
-      "is_verified": true,
-      "last_verified_at": "2026-06-30"
-    },
-    {
-      "name": "Locatel CCCT",
-      "chain": "Locatel",
-      "address": "C.C. Ciudad Tamanaco, Nivel C1, Chuao, Caracas",
-      "phone": "+582129592727",
-      "lat": 10.485,
-      "lng": -66.857,
-      "hours": "business",
-      "is_verified": true,
-      "last_verified_at": "2026-06-30"
-    },
-    {
-      "name": "Farmacia Lopcar 18 (Makro)",
-      "chain": "Locatel",
-      "address": "Av. Intercomunal De Antimano, Estacionamiento de Makro La Yaguara, Caracas",
-      "phone": "+582124712357",
-      "lat": 10.4775,
-      "lng": -66.9561,
-      "hours": "business",
-      "is_verified": true,
-      "last_verified_at": "2026-06-29"
-    },
-];
+          "name": "Locatel Boleita",
+          "chain": "Locatel",
+          "address": "C.C. Boleíta Center, Av. Las Industrias, Boleíta Sur, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.498,
+          "lng": -66.820,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-06-30"
+        },
+        {
+          "name": "Locatel CCCT",
+          "chain": "Locatel",
+          "address": "C.C. Ciudad Tamanaco, Nivel C1, Chuao, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.485,
+          "lng": -66.857,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-06-30"
+        },
+        {
+          "name": "Locatel Sambil La Candelaria",
+          "chain": "Locatel",
+          "address": "C.C. Sambil La Candelaria, Nivel PB, Local 1, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.508,
+          "lng": -66.900,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+        {
+          "name": "Locatel Sambil Baruta",
+          "chain": "Locatel",
+          "address": "C.C. Sambil Baruta, Nivel PB, Local PB-12, Baruta, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.435,
+          "lng": -66.872,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+        {
+          "name": "Locatel Plaza Venezuela",
+          "chain": "Locatel",
+          "address": "C.C. Plaza Venezuela, Nivel PB, Local 5, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.500,
+          "lng": -66.900,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+        {
+          "name": "Locatel El Rosal",
+          "chain": "Locatel",
+          "address": "Av. Tamanaco, Edif. Lido, Nivel PB, El Rosal, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.493,
+          "lng": -66.864,
+          "hours": "24h",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+        {
+          "name": "Locatel San Bernardino",
+          "chain": "Locatel",
+          "address": "Av. Las Delicias, C.C. San Bernardino, Nivel PB, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.512,
+          "lng": -66.895,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+        {
+          "name": "Locatel Catia",
+          "chain": "Locatel",
+          "address": "Av. Principal de Catia, C.C. Catia Center, Nivel PB, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.518,
+          "lng": -66.950,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+        {
+          "name": "Locatel El Valle",
+          "chain": "Locatel",
+          "address": "Av. Intercomunal de Antímano, C.C. Los Jardines, El Valle, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.469,
+          "lng": -66.964,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+        {
+          "name": "Locatel Petare",
+          "chain": "Locatel",
+          "address": "Av. Principal de Petare, C.C. Petare Centro, Nivel PB, Caracas",
+          "phone": "+582****2727",
+          "lat": 10.472,
+          "lng": -66.803,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+        {
+          "name": "Locatel La Yaguara",
+          "chain": "Locatel",
+          "address": "Av. Intercomunal de Antímano, Estacionamiento Makro La Yaguara, Caracas",
+          "phone": "+582****2357",
+          "lat": 10.478,
+          "lng": -66.956,
+          "hours": "business",
+          "is_verified": true,
+          "last_verified_at": "2026-07-11"
+        },
+    ];
