@@ -3,12 +3,27 @@
 import { useMemo, useRef, useCallback, useEffect } from 'react';
 import { calculateDistance } from '../lib/utils';
 import type { Supplier, Coords } from '../lib/types';
-import { useSuppliers } from './use-suppliers';
+import { useSuppliers, type FetchSuppliersParams } from './use-suppliers';
 
 interface UseSupplierDistancesReturn {
   suppliers: (Supplier & { distance?: number })[];
   isLoading: boolean;
   error: Error | null;
+  pagination?: SuppliersResponse['pagination'];
+  refetch: () => void;
+}
+
+interface SuppliersResponse {
+  data: Supplier[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+  filters: Record<string, unknown>;
 }
 
 /**
@@ -17,13 +32,20 @@ interface UseSupplierDistancesReturn {
  * Returns suppliers sorted by proximity (nearest first)
  * 
  * Performance optimizations:
+ * - Server-side distance filtering and sorting when location provided
  * - Memoized distance calculations per supplier
  * - Location hash-based cache invalidation (100m threshold)
  * - Persistent cache across renders using useRef
  * - Stable sort to maintain consistent ordering
  */
-export function useSupplierDistances(location: Coords | null): UseSupplierDistancesReturn {
-  const { suppliers: allSuppliers, isLoading, error } = useSuppliers();
+export function useSupplierDistances(location: Coords | null, options: Partial<FetchSuppliersParams> = {}): UseSupplierDistancesReturn {
+  const apiParams = useMemo<FetchSuppliersParams>(() => ({
+    ...options,
+    ...(location ? { lat: location.lat, lng: location.lng, sort: 'distance' as const, radius: options.radius || 50 } : { sort: 'name' as const }),
+  }), [location, options.radius, options.page, options.limit, options.search, options.chain, options.verified, options.hours, options.sort]);
+
+  const { suppliers: allSuppliers, isLoading, error, pagination, refetch } = useSuppliers(apiParams);
+  
   const prevLocationRef = useRef<Coords | null>(null);
   const cachedSuppliersRef = useRef<(Supplier & { distance?: number })[] | null>(null);
   const lastLocationHashRef = useRef<string>('');
@@ -83,7 +105,7 @@ export function useSupplierDistances(location: Coords | null): UseSupplierDistan
     return sorted;
   }, [location, allSuppliers, calculateDistances, sortByDistance]);
 
-  return { suppliers: sortedSuppliers, isLoading, error };
+  return { suppliers: sortedSuppliers, isLoading, error, pagination, refetch };
 }
 
 /**
