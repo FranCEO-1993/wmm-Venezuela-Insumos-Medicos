@@ -6,7 +6,7 @@ import Tooltip, { InlineHelp } from '../../../ui/Tooltip';
 import { Combobox } from '../../../ui/combobox';
 import SupplierNearby from '../supplier-nearby';
 import { generateWaLink } from '../../../../lib/utils';
-import { useSupplierOptions, useNearestSuppliersWithPhone } from '../../../../hooks/useSupplierDistances';
+import { useSupplierOptions, useNearestSuppliersWithPhone, useSupplierDistances } from '../../../../hooks/useSupplierDistances';
 import { usePersistedString } from '../../../../hooks/usePersistedState';
 import type { Mission, ViewProps, Supplier } from '../../../../lib/types';
 import WaButton from '../../../ui/WaButton';
@@ -35,15 +35,15 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
   // Use the new, refactored hooks
   const { options: supplierOptions, isLoading: isLoadingOptions } = useSupplierOptions(location);
   const { suppliers: nearestSuppliers, isLoading: isLoadingNearest } = useNearestSuppliersWithPhone(location, 3);
+  const { suppliers: allSupplierDistances, isLoading: _allLoading } = useSupplierDistances(location);
 
-  // The selected supplier's phone must be derived from the fetched list
+  // The selected supplier's phone must be derived from the full supplier list
   const selectedSupplierPhone = useMemo(() => {
-    if (!selectedSupplier || !nearestSuppliers) return null;
-    const found = nearestSuppliers.find(s => s.name === selectedSupplier);
-    // This is not ideal as nearestSuppliers only contains 3, a better approach would be to find in all suppliers
-    // but for now, this is a fix to remove the static dependency.
+    if (!selectedSupplier) return null;
+    // Search all suppliers (not just nearest 3) for the selected supplier
+    const found = allSupplierDistances.find(s => s.name === selectedSupplier);
     return found?.phone || null; 
-  }, [selectedSupplier, nearestSuppliers]);
+  }, [selectedSupplier, allSupplierDistances]);
 
   const stockQueryMessage = useMemo(() => {
     if (!selectedSupplier || mission.items.length === 0) return '';

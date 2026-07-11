@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
-import { MapPin, Search, Store } from 'lucide-react';
+import { MapPin, Search, Store, X } from 'lucide-react';
 import type { Mission, MissionStatus, ViewProps } from '@/lib/types';
 import { SUPPLIERS } from '@/lib/suppliers';
 import { usePersistedString } from '@/hooks/usePersistedState';
@@ -73,6 +73,7 @@ export default function AngelView({ showToast }: ViewProps) {
   const { missions, updateMission, loading } = useMissions();
   const [tab, setTab] = useState<'open' | 'my_missions' | 'suppliers'>('open');
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
+  const [supplierSearch, setSupplierSearch] = useState('');
 
   const [rawLocation, setRawLocation] = useState<Coords | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
@@ -137,6 +138,17 @@ export default function AngelView({ showToast }: ViewProps) {
         return 0;
       });
   }, [missions, location]);
+
+  const filteredSuppliers = useMemo(() => {
+    if (!supplierSearch.trim()) return SUPPLIERS;
+    const q = supplierSearch.toLowerCase();
+    return SUPPLIERS.filter(s => 
+      s.name.toLowerCase().includes(q) ||
+      (s.chain || '').toLowerCase().includes(q) ||
+      (s.address || '').toLowerCase().includes(q) ||
+      (s.phone || '').includes(q)
+    );
+  }, [supplierSearch]);
 
   const initialMissionIdsRef = useRef<Set<string> | null>(null);
 
@@ -264,10 +276,34 @@ export default function AngelView({ showToast }: ViewProps) {
         )}
 
         {tab === 'suppliers' && (
-                  <>
-                    {SUPPLIERS.map(supplier => <SupplierCard key={supplier.name} supplier={supplier} />)}
-                  </>
-                )}
+          <>
+            <div className="relative mb-3">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={supplierSearch}
+                onChange={e => setSupplierSearch(e.target.value)}
+                placeholder="Buscar farmacia, cadena, dirección..."
+                className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+              />
+              {supplierSearch && (
+                <button onClick={() => setSupplierSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5" aria-label="Limpiar búsqueda">
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            {filteredSuppliers.length === 0 ? (
+              <div className="pt-10 text-center">
+                <Store className="mx-auto text-slate-300 mb-3" size={32} />
+                <p className="text-sm text-slate-500 font-bold">Sin resultados</p>
+                <p className="text-xs text-slate-400">No se encontraron proveedores con "{supplierSearch}"</p>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 mb-3">{filteredSuppliers.length} proveedores encontrados</p>
+            )}
+            {filteredSuppliers.map(supplier => <SupplierCard key={supplier.name} supplier={supplier} />)}
+          </>
+        )}
       </div>
     </div>
   );

@@ -576,7 +576,12 @@ export default function ReceptorView({ showToast }: ViewProps) {
                                 {m.adminFeedback || 'El administrador no dejó una nota.'}
                               </>
                             </Callout>
-                            <button onClick={() => handleEditResend(m)} className="mt-2 text-sm text-teal-600 font-bold flex items-center gap-1"><Send size={14}/> Corregir y Reenviar</button>
+                            <div className="flex gap-2 mt-2">
+                              <button onClick={() => handleEditResend(m)} className="flex-1 text-sm text-teal-600 font-bold flex items-center justify-center gap-1 bg-teal-50 border border-teal-200 rounded-xl py-2.5 hover:bg-teal-100 transition-colors"><Send size={14}/> Corregir y Reenviar</button>
+                              <button onClick={() => handleReRequest(m)} disabled={submitting} className="flex-1 text-sm text-emerald-600 font-bold flex items-center justify-center gap-1 bg-emerald-50 border border-emerald-200 rounded-xl py-2.5 hover:bg-emerald-100 transition-colors disabled:opacity-50">
+                                <Send size={14}/> Re-enviar igual
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
