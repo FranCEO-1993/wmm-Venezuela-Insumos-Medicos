@@ -138,3 +138,9 @@ export interface QuickSupplierOption {
   hours: SupplierHours;
   isVerified: boolean;
 }
+
+export interface SelectedItem {
+  id: string;
+  name: string;
+  quantity: number;
+}

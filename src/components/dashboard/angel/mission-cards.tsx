@@ -6,21 +6,22 @@
 import React, { memo } from 'react';
 import {
   MapPin, Siren, ChevronRight, CheckCircle, Activity, PartyPopper,
-  MessageSquareText, Clipboard,
+  MessageSquareText, Clipboard, Store,
 } from 'lucide-react';
 import Tooltip from '@/components/ui/Tooltip';
 import ShareMission from '@/components/ui/ShareMission';
 import { CATEGORIES } from '@/lib/constants';
-import { calculateDistance, generateWaLink, cn } from '@/lib/utils';
+import { calculateDistance, cn } from '@/lib/utils';
 import type { Mission, MissionStatus } from '@/lib/types';
-import type { SupplierMatchScore } from '@/lib/utils';
+import type { Supplier } from '@/lib/types';
+import WaButton from '@/components/ui/WaButton';
 
 // ── Open Mission Card (missions an Angel can take) ──
 
 interface OpenMissionCardProps {
   mission: Mission;
   location: { lat: number; lng: number } | null;
-  smartMatches: SupplierMatchScore[];
+  smartMatches: { point: Supplier; distanceKm: number }[];
   isNew: boolean;
   loadingAction: string | null;
   angelName: string;
@@ -31,6 +32,7 @@ interface OpenMissionCardProps {
 export const OpenMissionCard = memo(function OpenMissionCard({
   mission: m,
   location,
+  smartMatches,
   isNew,
   loadingAction,
   angelName,
@@ -84,6 +86,32 @@ export const OpenMissionCard = memo(function OpenMissionCard({
       {m.extremeUrgency && (
         <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex items-center gap-1 mb-4 uppercase animate-pulse shadow-sm">
           <Siren size={12} /> Prioridad Absoluta
+        </div>
+      )}
+      {/* Nearest verified suppliers */}
+      {smartMatches && smartMatches.length > 0 && (
+        <div className="mb-4">
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-2 flex items-center gap-1">
+            <Store size={12} /> Proveedores cercanos
+          </p>
+          <div className="space-y-1.5">
+            {smartMatches.slice(0, 3).map((match) => (
+              <div key={match.point.name} className="flex items-center justify-between bg-teal-50 border border-teal-200 rounded-lg px-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-teal-800 truncate">{match.point.name}</p>
+                  <p className="text-[10px] text-teal-600">{match.distanceKm.toFixed(1)} km</p>
+                </div>
+                {match.point.phone && (
+                  <WaButton
+                    phone={match.point.phone}
+                    message="Hola, ¿tienen disponibilidad de insumos médicos?"
+                    label="Contactar"
+                    className="bg-green-500 border border-green-600 text-white hover:bg-green-600 rounded-lg px-2.5 py-1 text-[10px] gap-1 shrink-0 ml-2"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
       <div className="flex gap-2">

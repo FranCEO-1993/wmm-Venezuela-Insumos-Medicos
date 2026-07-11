@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
-import { MapPin, AlertTriangle, Search, Store } from 'lucide-react';
+import { MapPin, Search, Store } from 'lucide-react';
 import type { Mission, MissionStatus, ViewProps } from '@/lib/types';
 import { SUPPLIERS } from '@/lib/suppliers';
 import { usePersistedString } from '@/hooks/usePersistedState';
@@ -8,7 +8,8 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import { useMissions } from '@/hooks/useMissions';
 import { claimMission } from '@/lib/services/rpc-service';
-import { calculateDistance } from '@/lib/utils';
+import { calculateDistance, generateWaLink, mapsDirectionsUrl, findNearestN } from '@/lib/utils';
+import WaButton from '@/components/ui/WaButton';
 import { OpenMissionCard, MissionHistoryCard } from '@/components/dashboard/angel/mission-cards';
 import ActiveMissionWorkflow from '@/components/dashboard/angel/ActiveMissionWorkflow';
 
@@ -41,7 +42,29 @@ const SupplierCard = ({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
       <h3 className="font-bold text-slate-800">{supplier.name}</h3>
     </div>
     <p className="text-sm text-slate-600 pl-8">{supplier.address}</p>
-    <p className="text-sm text-slate-600 pl-8 mt-1">{supplier.phone}</p>
+    {supplier.phone && (
+      <p className="text-sm text-slate-600 pl-8 mt-1">{supplier.phone}</p>
+    )}
+    <div className="flex gap-2 mt-3 pl-8">
+      {supplier.phone && (
+        <WaButton
+          phone={supplier.phone}
+          message="Hola, ¿tienen disponibilidad de insumos médicos?"
+          label="WhatsApp"
+          className="flex-1 bg-green-50 border border-green-200 text-green-700 hover:bg-green-100 rounded-lg px-3 py-2 text-xs"
+        />
+      )}
+      {supplier.lat && supplier.lng && (
+        <a
+          href={mapsDirectionsUrl(supplier.lat, supplier.lng)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 rounded-lg px-3 py-2 text-xs flex items-center justify-center gap-1.5 font-bold transition-all"
+        >
+          <MapPin size={14} /> Direcciones
+        </a>
+      )}
+    </div>
   </div>
 );
 
@@ -216,7 +239,7 @@ export default function AngelView({ showToast }: ViewProps) {
                 key={mission.id}
                 mission={mission}
                 location={location}
-                smartMatches={[]}
+                smartMatches={location ? findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.is_verified), 3) : []}
                 isNew={initialMissionIdsRef.current ? !initialMissionIdsRef.current.has(mission.id) : false}
                 loadingAction={loadingAction}
                 angelName={angelName}

@@ -3,7 +3,9 @@ import type { ViewProps, Supplier } from '@/lib/types';
 import { SUPPLIERS } from '@/lib/suppliers';
 import { useState, useMemo } from 'react';
 import { VirtualizedList } from '@/components/ui/VirtualizedList';
-import { Search, X, Store, CheckCircle, ShieldCheck } from 'lucide-react';
+import { Search, X, Store, CheckCircle, ShieldCheck, MapPin } from 'lucide-react';
+import WaButton from '@/components/ui/WaButton';
+import { generateWaLink, mapsDirectionsUrl } from '@/lib/utils';
 
 export default function SupplierList({ showToast }: ViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -45,6 +47,26 @@ export default function SupplierList({ showToast }: ViewProps) {
               <span className="text-[10px] bg-slate-50 text-slate-500 font-medium px-2 py-0.5 rounded border border-slate-200">{supplier.chain}</span>
               {supplier.phone && supplier.phone !== 'N/A' && (
                 <span className="text-[10px] bg-blue-50 text-blue-600 font-medium px-2 py-0.5 rounded border border-blue-200">{supplier.phone}</span>
+              )}
+            </div>
+            <div className="flex gap-2 mt-3">
+              {supplier.phone && (
+                <WaButton
+                  phone={supplier.phone}
+                  message="Hola, ¿tienen disponibilidad de insumos médicos?"
+                  label="WhatsApp"
+                  className="bg-green-50 border border-green-200 text-green-700 hover:bg-green-100 rounded-lg px-3 py-1.5 text-xs gap-1"
+                />
+              )}
+              {supplier.lat && supplier.lng && (
+                <a
+                  href={mapsDirectionsUrl(supplier.lat, supplier.lng)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 rounded-lg px-3 py-1.5 text-xs flex items-center gap-1 font-bold transition-all"
+                >
+                  <MapPin size={12} /> Ruta
+                </a>
               )}
             </div>
           </div>

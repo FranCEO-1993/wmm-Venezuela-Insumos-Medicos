@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { DollarSign, Send, CheckCircle, MessageSquareText, XCircle } from 'lucide-react';
+import { DollarSign, Send, CheckCircle, MessageSquareText, XCircle, PackageX, ChevronDown, ChevronUp } from 'lucide-react';
 import Tooltip, { InlineHelp } from '../../../ui/Tooltip';
 import { Combobox } from '../../../ui/combobox';
 import SupplierNearby from '../supplier-nearby';
@@ -30,6 +30,7 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
+  const [stockOutItems, setStockOutItems] = useState<Record<string, string>>({}); // itemId -> supplierName
 
   // Use the new, refactored hooks
   const { options: supplierOptions, isLoading: isLoadingOptions } = useSupplierOptions(location);
@@ -118,9 +119,41 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
                   if (next.has(it.id)) next.delete(it.id); else next.add(it.id);
                   setCheckedItems(next);
                 }} className="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
-              <span className={checkedItems.has(it.id) ? 'line-through text-slate-400' : ''}>
+              <span className={`flex-1 ${checkedItems.has(it.id) ? 'line-through text-slate-400' : ''}`}>
                 {it.quantity}x {it.name}
               </span>
+              {selectedSupplier && !stockOutItems[it.id] && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await fetch('/api/stock-out', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          mission_id: mission.id,
+                          angel_name: angelName,
+                          item_name: it.name,
+                          supplier_name: selectedSupplier,
+                        }),
+                      });
+                      setStockOutItems(prev => ({ ...prev, [it.id]: selectedSupplier }));
+                      showToast(`Reportado sin stock: ${it.name}`);
+                    } catch {
+                      showToast('Error al reportar', 'error');
+                    }
+                  }}
+                  className="text-[10px] text-red-500 font-bold flex items-center gap-1 hover:bg-red-50 px-2 py-1 rounded-lg transition-colors shrink-0"
+                  title="Reportar sin stock en esta farmacia"
+                >
+                  <PackageX size={12} /> Sin Stock
+                </button>
+              )}
+              {stockOutItems[it.id] && (
+                <span className="text-[10px] bg-red-100 text-red-700 font-bold px-2 py-1 rounded-full shrink-0 flex items-center gap-1">
+                  <PackageX size={10} /> Sin stock
+                </span>
+              )}
             </li>))}</ul>
         </div>
         <div className="space-y-5">
