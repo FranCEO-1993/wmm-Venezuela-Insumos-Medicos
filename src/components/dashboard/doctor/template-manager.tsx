@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { BookMarked, Trash2, Loader2 } from 'lucide-react';
 import { MissionTemplate, createTemplate, getTemplates, deleteTemplate } from '@/lib/actions/doctor-actions';
-import { SelectedItem } from './medicine-picker';
+import type { SelectedItem } from '@/lib/types';
 
 interface TemplateManagerProps {
   selectedItems: SelectedItem[];

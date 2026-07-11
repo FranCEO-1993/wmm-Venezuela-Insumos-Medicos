@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMissions } from '@/hooks/useMissions';
 import { getTimestamp } from '@/lib/utils';
-import MedicinePicker, { SelectedItem } from '@/components/dashboard/doctor/medicine-picker';
+import type { SelectedItem } from '@/lib/types';
+import MedicinePicker from '@/components/dashboard/doctor/medicine-picker';
 
 function QuickRequestForm() {
   const router = useRouter();

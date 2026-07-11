@@ -4,7 +4,8 @@ import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, Locate
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
-import MedicinePicker, { SelectedItem } from '@/components/dashboard/doctor/medicine-picker';
+import type { SelectedItem } from '@/lib/types';
+import MedicinePicker from '@/components/dashboard/doctor/medicine-picker';
 import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
 import type { CategoryId, ViewProps, Mission, mission_priority } from '@/lib/types';
 import { usePersistedString } from '@/hooks/usePersistedState';
