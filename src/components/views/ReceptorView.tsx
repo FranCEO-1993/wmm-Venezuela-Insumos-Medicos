@@ -103,10 +103,27 @@ export default function ReceptorView({ showToast }: ViewProps) {
   };
 
   const QUICK_SOS_ITEMS = [
-    { name: 'Adrenalina 1mg/ml', items: ['5 x Adrenalina 1mg/ml'], category: 'medica' as CategoryId, urgency: true },
-    { name: 'Atropina 1mg', items: ['5 x Atropina 1mg'], category: 'medica' as CategoryId, urgency: true },
-    { name: 'Solución Fisiológica 500ml', items: ['3 x Solución Fisiológica 0.9% 500ml'], category: 'medica' as CategoryId, urgency: false },
-  ];
+      { name: 'Adrenalina 1mg/ml', items: ['5 x Adrenalina 1mg/ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Atropina 1mg', items: ['5 x Atropina 1mg'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Amiodarona 150mg', items: ['3 x Amiodarona 150mg/3ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Dopamina 200mg', items: ['5 x Dopamina 200mg/5ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Norepinefrina 4mg', items: ['5 x Norepinefrina 4mg/4ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Fentanilo 50mcg/ml', items: ['5 x Fentanilo 50mcg/ml 2ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Midazolam 5mg/ml', items: ['5 x Midazolam 5mg/ml 2ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Propofol 1%', items: ['3 x Propofol 1% 20ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Rocuronio 50mg', items: ['5 x Rocuronio 50mg/5ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Succinilcolina 100mg', items: ['5 x Succinilcolina 100mg/2ml'], category: 'medica' as CategoryId, urgency: true },
+      { name: 'Ceftriaxona 1g', items: ['5 x Ceftriaxona 1g IV'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Meropenem 1g', items: ['3 x Meropenem 1g IV'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Vancomicina 500mg', items: ['3 x Vancomicina 500mg IV'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Solución Fisiológica 500ml', items: ['3 x Solución Fisiológica 0.9% 500ml'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Ringer Lactato 500ml', items: ['3 x Ringer Lactato 500ml'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Glucosa 5% 500ml', items: ['3 x Glucosa 5% 500ml'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Hidrocortisona 100mg', items: ['5 x Hidrocortisona 100mg IV'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Metilprednisolona 500mg', items: ['3 x Metilprednisolona 500mg IV'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Furosemida 20mg', items: ['5 x Furosemida 20mg/2ml IV'], category: 'medica' as CategoryId, urgency: false },
+      { name: 'Ondansetrón 4mg', items: ['5 x Ondansetrón 4mg/2ml IV'], category: 'medica' as CategoryId, urgency: false },
+    ];
 
   const handleQuickSos = async (sos: typeof QUICK_SOS_ITEMS[number]) => {
     if (submitting) return;
