@@ -17,9 +17,9 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 flex-shrink-0 bg-gray-800 p-4">
-      <div className="flex items-center mb-8">
-        <h1 className="text-2xl font-bold">Big Wave</h1>
+    <aside className="w-64 flex-shrink-0 bg-[#0f172a] p-4 border-r border-white/10">
+      <div className="flex items-center mb-8 h-12">
+        {/* Logo or placeholder can go here */}
       </div>
       <nav className="space-y-2">
         {navItems.map((item) => (
@@ -27,8 +27,10 @@ export function Sidebar() {
             key={item.href}
             href={item.href}
             className={cn(
-              'block p-2 rounded',
-              pathname === item.href ? 'bg-blue-600' : 'hover:bg-gray-700'
+              'block p-2 rounded transition-colors',
+              pathname === item.href
+                ? 'bg-teal-500/10 text-teal-400'
+                : 'hover:bg-white/5 text-gray-400 hover:text-white'
             )}
           >
             {item.label}
