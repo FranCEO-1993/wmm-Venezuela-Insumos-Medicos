@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
-import { MapPin, Search, Store, X } from 'lucide-react';
+import { MapPin, Search, Store, X, MessageSquareText } from 'lucide-react';
 import type { Mission, MissionStatus, ViewProps } from '@/lib/types';
 import { SUPPLIERS } from '@/lib/suppliers';
 import { usePersistedString } from '@/hooks/usePersistedState';
@@ -8,7 +8,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import { useMissions } from '@/hooks/useMissions';
 import { claimMission } from '@/lib/services/rpc-service';
-import { calculateDistance, generateWaLink, mapsDirectionsUrl, findNearestN } from '@/lib/utils';
+import { calculateDistance, generateWaLink, mapsDirectionsUrl, findNearestN, findNearest } from '@/lib/utils';
 import WaButton from '@/components/ui/WaButton';
 import { OpenMissionCard, MissionHistoryCard } from '@/components/dashboard/angel/mission-cards';
 import ActiveMissionWorkflow from '@/components/dashboard/angel/ActiveMissionWorkflow';
@@ -276,34 +276,57 @@ export default function AngelView({ showToast }: ViewProps) {
         )}
 
         {tab === 'suppliers' && (
-          <>
-            <div className="relative mb-3">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={supplierSearch}
-                onChange={e => setSupplierSearch(e.target.value)}
-                placeholder="Buscar farmacia, cadena, dirección..."
-                className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
-              />
-              {supplierSearch && (
-                <button onClick={() => setSupplierSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5" aria-label="Limpiar búsqueda">
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-            {filteredSuppliers.length === 0 ? (
-              <div className="pt-10 text-center">
-                <Store className="mx-auto text-slate-300 mb-3" size={32} />
-                <p className="text-sm text-slate-500 font-bold">Sin resultados</p>
-                <p className="text-xs text-slate-400">No se encontraron proveedores con "{supplierSearch}"</p>
-              </div>
-            ) : (
-              <p className="text-xs text-slate-400 mb-3">{filteredSuppliers.length} proveedores encontrados</p>
-            )}
-            {filteredSuppliers.map(supplier => <SupplierCard key={supplier.name} supplier={supplier} />)}
-          </>
-        )}
+                  <>
+                    <div className="relative mb-3">
+                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        value={supplierSearch}
+                        onChange={e => setSupplierSearch(e.target.value)}
+                        placeholder="Buscar farmacia, cadena, dirección..."
+                        className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+                      />
+                      {supplierSearch && (
+                        <button onClick={() => setSupplierSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5" aria-label="Limpiar búsqueda">
+                          <X size={14} />
+                        </button>
+                      )}
+                    </div>
+                    {/* Quick access: Nearest 24h Pharmacy */}
+                    {location && (
+                      <div className="mb-3 p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className="bg-emerald-500 text-white rounded-lg p-2"><Store size={16} /></div>
+                          <h4 className="text-sm font-bold text-emerald-700">Acceso rápido: Farmacia 24h más cercana</h4>
+                        </div>
+                        <p className="text-xs text-emerald-600 mb-2">La farmacia 24h verificada más cerca de tu ubicación GPS actual</p>
+                        <button
+                          onClick={() => {
+                            const pharmacies24h = SUPPLIERS.filter(s => s.is_verified && s.hours === '24h' && s.lat && s.lng && s.phone);
+                            const nearest = findNearest(location.lat, location.lng, pharmacies24h);
+                            if (nearest) {
+                              const waLink = generateWaLink(nearest.point.phone!, `Hola, soy un Ángel de WMM Rescate. ¿Tienen stock de emergencia disponible 24h?`);
+                              window.open(waLink, '_blank');
+                            }
+                          }}
+                          className="w-full bg-emerald-500 text-white font-bold py-2 rounded-lg hover:bg-emerald-600 transition-colors flex items-center justify-center gap-2"
+                        >
+                          <MessageSquareText size={16} /> WhatsApp Farmacia 24h más cercana
+                        </button>
+                      </div>
+                    )}
+                    {filteredSuppliers.length === 0 ? (
+                      <div className="pt-10 text-center">
+                        <Store className="mx-auto text-slate-300 mb-3" size={32} />
+                        <p className="text-sm text-slate-500 font-bold">Sin resultados</p>
+                        <p className="text-xs text-slate-400">No se encontraron proveedores con "{supplierSearch}"</p>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-400 mb-3">{filteredSuppliers.length} proveedores encontrados</p>
+                    )}
+                    {filteredSuppliers.map(supplier => <SupplierCard key={supplier.name} supplier={supplier} />)}
+                  </>
+                )}
       </div>
     </div>
   );
