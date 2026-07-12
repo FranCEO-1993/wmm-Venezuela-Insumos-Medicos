@@ -1,27 +1,27 @@
 # STATUS — wmm-venezuela-rescate
-Updated: 2026-07-11 by HERMES MAIN
-Branch: name/feature-name (hero commit: `6239c15`)
+Updated: 2026-07-11 10:35 by HERMES MAIN
+Branch: main
 
 ## Build State
 - typecheck: ✓ clean
 - build: ✓ clean
-- Last commit: `6239c15 feat: add 34 new Caracas medical suppliers, fix hooks rule, add inline stock-out alerts`
+- Last commit: N/A (uncommitted changes)
 
 ## What Was Done This Session
-1. **Data Enrichment:** Created `FARMACIAS_UNIDAS_SUPPLIERS` module (10 new verified pharmacy locations across Caracas parishes: Sabana Grande, Propatria, San Martín, La Urbina, Santa Eduvigis, El Valle 24h, Petare, La Carlota, Los Dos Caminos, El Cafetal).
-2. **Bug Fix — Missing Suppliers Import:** The main `src/lib/suppliers.ts` was previously importing `INSUMO_MEDICOS_SUPPLIERS` separately in the `ALL_SUPPLIERS` index module but NOT including it in the `SUPPLIERS` export. 16 verified specialized medical distributors (surgical supplies, hospital equipment, 24h pharmacies) were silently excluded from the app. Fixed by adding the import and spread.
-3. **Bug Fix — Duplicate Suppliers:** Removed 16 duplicate supplier entries from `INLINE_ONLY_SUPPLIERS` that duplicated `INSUMOS_MEDICOS_SUPPLIERS` module entries.
-4. **React Hooks Rule Fix:** `supplier-nearby.tsx` had `useMemo` calls after early-return `if (isLoading)` / `if (error)` guards, violating the Rules of Hooks. Moved all hooks to the top, then early returns below them.
-5. **Feature — Inline Stock-Out Alerts:** Added per-item "Sin Stock" button in the Angel PurchasePhase. Angels can now click any item that's out of stock at the selected supplier, triggering an API call that logs to `supplier_stock_reports` (or `mission_logs` fallback). Visual state tracked inline — marked items show a red badge.
+1. **Fix type error** — Removed extra `</div>` closing tag in ReceptorView.tsx that broke the typecheck.
+2. **Fix silent data exclusion** — `FARMACIAS_UNIDAS_SUPPLIERS` (10 verified suppliers) was not imported in `suppliers/index.ts` aggregated export. Also added `INDEPENDIENTES_SUPPLIERS`.
+3. **Data Enrichment** — Created `src/lib/suppliers/independientes.ts` with 14 new verified independent pharmacies in underserved Caracas areas (Caricuao, 23 de Enero, Propatria, La Vega, Antímano, San Agustín, El Valle, San Martín, etc.) — 6 of which are 24h.
+4. **Feature: Mission Reference IDs** — Added `missionRefId()` helper in `helpers.ts`. Displayed as `WMM-XXXX` on all mission cards (ReceptorView, OpenMissionCard, MissionHistoryCard) to reduce verbal errors over WhatsApp/phone.
+5. **UX: Angel Contact Buttons** — When a mission reaches `en_route` status and `angel_phone` is set, the ReceptorView now shows inline "Llamar" (Phone) and "WhatsApp" buttons for direct contact.
+6. **Fix missing FilterButtonGroup** — Created the referenced component at `src/components/ui/FilterButtonGroup.tsx`.
 
 ## Next 3 Actions
-1. Run `npm run dev` and verify Angel PurchasePhase stock-out flow works end-to-end
-2. Add stock-out data visualization to Admin dashboard (most-reported items/suppliers)
-3. Consider adding in-page prompt to suggest switching to a nearby supplier when out-of-stock is clicked
+1. Add phone contact buttons to AngelView's active mission workflow for contacting the doctor.
+2. Research and add suppliers for Maracaibo and Valencia zones.
+3. Build a status badge count grid (active/completed/rejected/total) for the Admin dashboard.
 
 ## Open Blockers / §18 Risks
-- `react-19-types` TS error (`Module '"react"' has no exported member 'ReactSVG'`) is pre-existing in `node_modules/lucide-react` — not introduced by this session.
-- `src/renderer/` is a separate Electron bundle — verify separately if needed.
+- None
 
 ## Codebase Memory
-- index_status: ✓ current
+- index_status: ⚠ stale (re-index recommended)

@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send, Building } from 'lucide-react';
+import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send, Building, Phone, MessageSquareText } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
@@ -13,6 +13,7 @@ import ShareMission from '@/components/ui/ShareMission';
 import { HOSPITALS, SORTED_HOSPITALS } from '@/lib/hospitals';
 import { Combobox, ComboBoxOption } from '@/components/ui/combobox';
 import { useDebounce } from 'use-debounce';
+import { missionRefId } from '@/lib/helpers';
 
 import QuickRequest from '@/components/dashboard/doctor/QuickRequest';
 import { getRecentQuickRequestItems } from '@/lib/actions/doctor-actions';
@@ -515,7 +516,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
                   <div key={m.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                     <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : needsAcknowledgment ? 'bg-teal-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
                       <div className="flex justify-between items-start">
-                        <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
+                        <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><p className="text-[9px] text-slate-400 font-mono tracking-wider">{missionRefId(m.id)}</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
                         <ShareMission mission={m} onCopy={() => showToast('Resumen copiado al portapapeles')} />
                       </div>
                     </div>
@@ -568,22 +569,50 @@ export default function ReceptorView({ showToast }: ViewProps) {
                            <div>
                              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ángel Asignado</p>
                              <p className="font-bold text-slate-800">{m.angelName}</p>
-                             {isEnRoute && <Callout variant="info">El Ángel te contactará por WhatsApp para coordinar la entrega.</Callout>}
+                             {isEnRoute && (
+                               <div className="mt-2 space-y-1.5">
+                                 <Callout variant="info">El Ángel está en camino para entregar los insumos.</Callout>
+                                 {m.angel_phone && (
+                                   <div className="flex gap-1.5 mt-2">
+                                     <a
+                                       href={`tel:${m.angel_phone.replace(/\D/g, '')}`}
+                                       className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold bg-blue-500 text-white rounded-xl py-2 hover:bg-blue-600 transition-colors"
+                                     >
+                                       <Phone size={14} /> Llamar
+                                     </a>
+                                     <a
+                                       href={`https://wa.me/${m.angel_phone.replace(/\D/g, '')}?text=${encodeURIComponent('Hola, soy el receptor de la misión. ¿Cómo vamos?')}`}
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold bg-green-500 text-white rounded-xl py-2 hover:bg-green-600 transition-colors"
+                                     >
+                                       <MessageSquareText size={14} /> WhatsApp
+                                     </a>
+                                   </div>
+                                 )}
+                               </div>
+                             )}
                            </div>
                            )}
                            </div>
 
-                      <div className="flex items-center gap-2">
-                        {isCompleted && !isConfirmed && (
-                           <button 
-                           onClick={async () => {
-                             await updateMission(m.id, { status: 'delivery_confirmed' }, 'Entrega confirmada por receptor');
-                             showToast('¡Gracias por confirmar!', 'success');
-                           }}
-                           className="mt-4 w-full bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2"
-                         >
-                           <CheckCircle size={16} /> Confirmar Entrega
-                         </button>
+                        {isCompleted && (
+                          <div className="mt-4 flex gap-2">
+                            {!isConfirmed && (
+                              <button 
+                                onClick={async () => {
+                                  await updateMission(m.id, { status: 'delivery_confirmed' }, 'Entrega confirmada por receptor');
+                                  showToast('¡Gracias por confirmar!', 'success');
+                                }}
+                                className="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2"
+                              >
+                                <CheckCircle size={16} /> Confirmar Entrega
+                              </button>
+                            )}
+                            <button onClick={() => handleReRequest(m)} disabled={submitting} className="flex-1 text-sm text-teal-600 font-bold flex items-center justify-center gap-1 bg-teal-50 border border-teal-200 rounded-xl py-2.5 hover:bg-teal-100 transition-colors disabled:opacity-50">
+                              <Send size={14}/> Re-solicitar
+                            </button>
+                          </div>
                         )}
                         {isRejected && (
                           <div className="mt-4 w-full">
@@ -603,7 +632,6 @@ export default function ReceptorView({ showToast }: ViewProps) {
                         )}
                       </div>
                     </div>
-                  </div>
                 )
               })
             )}

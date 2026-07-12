@@ -8,6 +8,8 @@ import { FARMAHORRO_SUPPLIERS } from './farmahorro';
 import { SAAS_SUPPLIERS } from './saas';
 import { CARIBE_SUPPLIERS } from './caribe';
 import { INSUMOS_MEDICOS_SUPPLIERS } from './insumos-medicos';
+import { FARMACIAS_UNIDAS_SUPPLIERS } from './farmacias-unidas';
+import { INDEPENDIENTES_SUPPLIERS } from './independientes';
 
 export const ALL_SUPPLIERS = [
   ...FARMATODO_SUPPLIERS,
@@ -20,6 +22,8 @@ export const ALL_SUPPLIERS = [
   ...SAAS_SUPPLIERS,
   ...CARIBE_SUPPLIERS,
   ...INSUMOS_MEDICOS_SUPPLIERS,
+  ...FARMACIAS_UNIDAS_SUPPLIERS,
+  ...INDEPENDIENTES_SUPPLIERS,
 ];
 
 export {
@@ -33,4 +37,6 @@ export {
   SAAS_SUPPLIERS,
   CARIBE_SUPPLIERS,
   INSUMOS_MEDICOS_SUPPLIERS,
+  FARMACIAS_UNIDAS_SUPPLIERS,
+  INDEPENDIENTES_SUPPLIERS,
 };

@@ -12,6 +12,7 @@ import Tooltip from '@/components/ui/Tooltip';
 import ShareMission from '@/components/ui/ShareMission';
 import { CATEGORIES } from '@/lib/constants';
 import { calculateDistance, cn } from '@/lib/utils';
+import { missionRefId } from '@/lib/helpers';
 import type { Mission, MissionStatus } from '@/lib/types';
 import type { Supplier } from '@/lib/types';
 import WaButton from '@/components/ui/WaButton';
@@ -55,6 +56,7 @@ export const OpenMissionCard = memo(function OpenMissionCard({
           : 'bg-white border-slate-200'
       )}
     >
+      <p className="text-[9px] text-slate-400 font-mono tracking-wider mb-1">{missionRefId(m.id)}</p>
       <div className="flex justify-between items-start mb-3">
         <span
           className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex gap-1.5 uppercase tracking-widest items-center ${CatInfo.bgLight} ${CatInfo.textColor}`}
@@ -167,6 +169,7 @@ export const MissionHistoryCard = memo(function MissionHistoryCard({ mission: m 
   
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+      <p className="text-[9px] text-slate-400 font-mono tracking-wider mb-1">{missionRefId(m.id)}</p>
       <div className="flex justify-between items-start mb-3">
         <span className={cn('text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-2 border', StatusInfo.color)}>
           <StatusIcon size={14} />

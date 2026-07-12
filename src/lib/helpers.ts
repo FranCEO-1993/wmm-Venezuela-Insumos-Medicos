@@ -28,3 +28,14 @@ export function timeAgo(dateString: string | null | undefined): string {
   }
   return Math.floor(seconds) + ' segundo' + (Math.floor(seconds) === 1 ? '' : 's');
 }
+
+/**
+ * Generate a short human-readable mission reference ID from a UUID-style mission ID.
+ * Reduces verbal errors when communicating mission refs over WhatsApp/phone.
+ * Example: "m1712345678901" → "WMM-8901"
+ */
+export function missionRefId(id: string): string {
+  if (!id) return 'WMM-????';
+  const short = id.replace(/[^a-fA-F0-9]/g, '').slice(-4).toUpperCase();
+  return `WMM-${short}`;
+}
