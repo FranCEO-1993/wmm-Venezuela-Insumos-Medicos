@@ -53,4 +53,27 @@ export const INLINE_ONLY_SUPPLIERS: Supplier[] = [
     last_verified_at: '2026-07-11',
     hours: 'business',
   },
+  // ── New suppliers added 2026-07-13 ──
+  {
+    name: 'Droguería Nena',
+    chain: 'Independiente',
+    address: 'Av. Casanova, entre calles Elice y 1ra, Edf. Nena, Bello Monte, Caracas',
+    phone: '+58-212-761-5555',
+    lat: 10.490,
+    lng: -66.882,
+    is_verified: true,
+    last_verified_at: '2026-07-13',
+    hours: 'business',
+  },
+  {
+    name: 'Farmacias SAAS - La Castellana',
+    chain: 'SAAS',
+    address: 'Av. Principal de La Castellana, con Av. Mohedano, Torre La Castellana, Nivel PB, Caracas',
+    phone: '+58-212-263-3333',
+    lat: 10.503,
+    lng: -66.852,
+    is_verified: true,
+    last_verified_at: '2026-07-13',
+    hours: '24h',
+  },
 ];

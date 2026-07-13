@@ -47,10 +47,10 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const categories = useMemo(() => Object.keys(medicines), [medicines]);
 
   useEffect(() => {
-    if ((debouncedSearchTerm || activeCategory) && Object.keys(medicines).length === 0) {
+    if (debouncedSearchTerm.length >= 3 && Object.keys(medicines).length === 0) {
       getMedicines().then(setMedicines);
     }
-  }, [debouncedSearchTerm, activeCategory, medicines]);
+  }, [debouncedSearchTerm, medicines]);
 
   const filteredMedicines = useMemo(() => {
     if (!debouncedSearchTerm) return medicines;
@@ -196,13 +196,22 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-teal-900 truncate">{supplier.name}</p>
                   <p className="text-[10px] text-teal-600 truncate">{supplier.address}</p>
-                  <p className="text-[10px] text-teal-500 flex items-center gap-1">
-                    <Phone size={10} /> {supplier.phone}
-                  </p>
                 </div>
-                <span className="text-[10px] text-teal-500 bg-teal-100 px-1.5 py-0.5 rounded whitespace-nowrap">
-                  {supplier.hours === '24h' ? '24h' : 'Horario laboral'}
-                </span>
+                <div className="flex items-center gap-1">
+                  <a
+                    href={generateSupplierAvailabilityLink(supplier.phone || '', [showSuppliers || ''], '', 'Ángel WMM')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-1.5 bg-teal-100 text-teal-600 rounded-md hover:bg-teal-200 hover:text-teal-700 transition-colors"
+                    title={`Contactar a ${supplier.name} por WhatsApp`}
+                    onClick={(e) => e.stopPropagation()} // Prevent card click
+                  >
+                    <MessageSquare size={12} />
+                  </a>
+                  <span className="text-[10px] text-teal-500 bg-teal-100 px-1.5 py-0.5 rounded whitespace-nowrap">
+                    {supplier.hours === '24h' ? '24h' : 'Horario laboral'}
+                  </span>
+                </div>
               </button>
             ))}
           </div>
@@ -213,7 +222,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
       )}
 
       {/* Quick Stock Check WhatsApp buttons for ALL selected items */}
-      {selectedItems.length > 0 && suppliersWithPhone.length > 0 && (
+      {!showSuppliers && selectedItems.length > 0 && suppliersWithPhone.length > 0 && (
         <div className="bg-violet-50 border border-violet-200 rounded-xl p-3 mb-3">
           <h4 className="text-sm font-bold text-violet-800 flex items-center gap-1 mb-2">
             <MessageSquare size={14} /> Verificar stock de todo vía WhatsApp
@@ -303,7 +312,12 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
             />
         )}
         {isSearching && (<p className="text-sm text-slate-400 text-center py-4">Buscando...</p>)}
-        {!isSearching && debouncedSearchTerm && visibleCategories.length === 0 && (<p className="text-sm text-slate-400 text-center py-4">No se encontraron insumos.</p>)}
+        {!isSearching && debouncedSearchTerm.length >= 3 && flattenedMedicines.length === 0 && (<p className="text-sm text-slate-400 text-center py-4">No se encontraron insumos.</p>)}
+        {!isSearching && debouncedSearchTerm.length > 0 && debouncedSearchTerm.length < 3 && (
+          <p className="text-sm text-slate-400 text-center py-4">
+            Escribe al menos 3 letras para iniciar la búsqueda...
+          </p>
+        )}
       </div>
 
       <TemplateManager selectedItems={selectedItems} onLoadTemplate={onSelectionChange} />
