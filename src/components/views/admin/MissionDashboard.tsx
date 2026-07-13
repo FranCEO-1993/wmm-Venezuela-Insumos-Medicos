@@ -1,6 +1,8 @@
 'use client';
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X, Store, RotateCcw, Phone, ClipboardList } from 'lucide-react';
+import FilterButtonGroup from '@/components/ui/FilterButtonGroup';
+import { ShieldAlert, DollarSign, CheckCircle, CheckSquare, XCircle, Siren, User, MessageSquare, Copy, ClipboardCheck, ListTodo, Search, X, Store, RotateCcw, Phone, ClipboardList, ListFilter } from 'lucide-react';
+
 import Tooltip, { InlineHelp } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import type { ViewProps, Mission } from '@/lib/types';
@@ -10,10 +12,11 @@ import { usePersistedState } from '@/hooks/usePersistedState';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import ShareMission from '@/components/ui/ShareMission';
 import { batchUpdateMissionStatus } from '@/lib/actions/admin-actions';
+import MissionCardSkeleton from './MissionCardSkeleton';
 import { useMissions } from '@/hooks/useMissions';
 
 export default function MissionDashboard({ showToast }: ViewProps) {
-  const { missions, updateMission } = useMissions();
+  const { missions, updateMission, loading, fetchMore, hasMore } = useMissions();
   const [searchQuery, setSearchQuery] = usePersistedState('wmm_admin_search_query', '');
   const [statusFilter, setStatusFilter] = usePersistedState('wmm_admin_status_filter', 'todos');
   const [categoryFilter, setCategoryFilter] = usePersistedState('wmm_admin_category_filter', 'todas');
@@ -207,22 +210,19 @@ export default function MissionDashboard({ showToast }: ViewProps) {
             </button>
           )}
         </div>
-        <select
-          value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value)}
-          className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors whitespace-nowrap"
-        >
-          <option value="todos">Todos</option>
-          <option value="pending_verification">SOS</option>
-          <option value="open">Abierta</option>
-          <option value="active">Activa</option>
-          <option value="pending_funds">Pendiente Zelle</option>
-          <option value="funded">Zelle Enviado</option>
-          <option value="en_route">En Ruta</option>
-          <option value="completed">Completada</option>
-          <option value="delivery_confirmed">Confirmada</option>
-          <option value="rejected">Rechazada</option>
-        </select>
+        <FilterButtonGroup
+          options={[
+            { value: 'todos', label: 'Todos' },
+            { value: 'pending_verification', label: 'SOS' },
+            { value: 'open', label: 'Abierta' },
+            { value: 'active', label: 'Activa' },
+            { value: 'pending_funds', label: 'Zelle' },
+            { value: 'completed', label: 'Completada' },
+            { value: 'rejected', label: 'Rechazada' },
+          ]}
+          selectedValue={statusFilter}
+          onChange={setStatusFilter}
+        />
         <select
           value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
@@ -233,16 +233,16 @@ export default function MissionDashboard({ showToast }: ViewProps) {
           <option value="damnificados">Damnificados</option>
           <option value="rescate">Rescate</option>
         </select>
-        <select
-          value={dateFilter}
-          onChange={e => setDateFilter(e.target.value)}
-          className="bg-white border border-slate-200 rounded-xl py-2.5 px-3 text-sm text-slate-700 font-medium outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors whitespace-nowrap"
-        >
-          <option value="all">Todo el tiempo</option>
-          <option value="today">Hoy</option>
-          <option value="week">Esta semana</option>
-          <option value="month">Este mes</option>
-        </select>
+        <FilterButtonGroup
+          options={[
+            { value: 'all', label: 'Todo el tiempo' },
+            { value: 'today', label: 'Hoy' },
+            { value: 'week', label: 'Semana' },
+            { value: 'month', label: 'Mes' },
+          ]}
+          selectedValue={dateFilter}
+          onChange={setDateFilter}
+        />
       </div>
 
       {searchQuery || statusFilter !== 'todos' || categoryFilter !== 'todas' || dateFilter !== 'all' ? (
@@ -260,129 +260,166 @@ export default function MissionDashboard({ showToast }: ViewProps) {
       ) : null}
 
       <div>
-      <h2 className="text-sm font-bold text-amber-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ShieldAlert size={18}/> SOS por Verificar ({pendingVerification.length})</h2>
-      {pendingVerification.length >= 2 && (
-        <div className="flex gap-2 mb-4">
-          <button
-            onClick={approveAllSOS}
-            disabled={processingBatch !== null}
-            className="flex-1 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-sm"
-          >
-            <CheckCircle size={14}/> Aprobar todos ({pendingVerification.length})
-          </button>
-          <button
-            onClick={rejectAllSOS}
-            disabled={processingBatch !== null}
-            className="flex-1 bg-red-500 hover:bg-red-400 disabled:opacity-50 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-sm"
-          >
-            <XCircle size={14}/> Rechazar todos ({pendingVerification.length})
-          </button>
+      <h2 className="text-sm font-bold text-amber-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ShieldAlert size={18}/> SOS por Verificar ({!loading && pendingVerification.length})</h2>
+      {loading ? (
+        <div className="space-y-4">
+          <MissionCardSkeleton />
+          <MissionCardSkeleton />
+          <MissionCardSkeleton />
         </div>
-      )}
-      {pendingVerification.length === 0 ? (
-          <p className={emptyClass}>Bandeja de SOS limpia. <span className="block font-normal text-slate-400 mt-1">Las nuevas solicitudes de doctores aparecerán aquí para que las valides.</span></p>
-        ) : (
-          <div className="space-y-4">
-            {pendingVerification.map(m => (
-              <div key={m.id} className={`p-5 rounded-2xl border shadow-sm ${m.extremeUrgency ? 'bg-red-50 border-red-200 ring-1 ring-red-500/10' : 'bg-white border-slate-200'}`}>
-                {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex gap-1 mb-3 uppercase tracking-wide"><Siren size={12}/> Riesgo Vital Reportado</div>}
-                <div className="flex items-start justify-between"><div><h3 className="font-bold text-lg text-slate-900">{m.hospital}</h3>
-                <p className="text-xs text-slate-500 mb-3">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p></div>
-                <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
-                <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-700 font-mono mb-4 border border-slate-200">
-                    <p className="text-slate-400 mb-1 uppercase tracking-wide font-sans not-italic">Insumos:</p>
-                    {m.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}
-                </div>
-                <div className="mb-4">
-                    <WaButton
-                        phone={m.phone}
-                        message={`WMM RESCATE:\n\nHola ${m.contactName}, recibimos tu SOS para ${m.hospital}. Te escribimos para validar tu requerimiento antes de enviar al equipo...`}
-                        label="Validar vía WhatsApp"
-                        className="w-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 py-3 rounded-xl text-sm"
-                    />
-                    <InlineHelp>Llama o escribe al solicitante para verificar su identidad antes de aprobar.</InlineHelp>
-                </div>
-                <div className="flex gap-2">
-                  <button onClick={() => approveSOS(m.id)} className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl text-sm flex justify-center items-center gap-2 shadow-sm transition-colors"><CheckCircle size={18} /> APROBAR SOS <Tooltip text="Publica la misión en el mapa para que los Ángeles la vean y la tomen." style="info"/></button>
-                  <button onClick={() => rejectSOS(m.id)} className={rejectBtn} title="Rechazar SOS"><XCircle size={20} /></button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="h-px w-full bg-slate-200"></div>
-
-      <div>
-        <h2 className="text-sm font-bold text-emerald-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><DollarSign size={18}/> Zelles por Despachar ({pendingFunds.length})</h2>
-        {pendingFunds.length === 0 ? (
-          <p className={emptyClass}>No hay cotizaciones pendientes. <span className="block font-normal text-slate-400 mt-1">Cuando un Ángel envíe un costo desde una farmacia, lo verás aquí.</span></p>
-        ) : (
-          <div className="space-y-4">
-            {pendingFunds.map(m => (
-              <div key={m.id} className="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
-                <div className="flex items-start justify-between mb-4 border-b border-slate-100 pb-4">
-                  <div>
-                    <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Ángel en caja</p>
-                    <p className="font-bold text-slate-900 flex items-center gap-1"><User size={14} className="text-emerald-500"/> {m.angelName}</p>
-                    {m.angel_phone && (
-                      <a
-                        href={`tel:${m.angel_phone}`}
-                        className="text-xs text-blue-600 font-bold flex items-center gap-1 mt-1 hover:underline"
-                      >
-                        <Phone size={12} /> {m.angel_phone}
-                      </a>
-                    )}
-                    <p className="text-xs text-slate-500 mt-1">Destino: {m.hospital}</p>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} />
-                    <div className="text-right">
-                      <p className="text-[10px] text-emerald-600 uppercase font-bold tracking-wider">Monto a Enviar</p>
-                      <div className="flex items-center justify-end gap-2 group cursor-pointer" onClick={() => copyToClipboard(m.cost ?? '')}><p className="text-4xl font-black text-slate-900 group-hover:text-emerald-600 transition-colors">${m.cost}</p><Copy size={16} className="text-slate-300 group-hover:text-emerald-500 opacity-0 group-hover:opacity-100 transition-all"/></div>
+      ) : (
+        <>
+          {pendingVerification.length >= 2 && (
+            <div className="flex gap-2 mb-4">
+              <button
+                onClick={approveAllSOS}
+                disabled={processingBatch !== null}
+                className="flex-1 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+              >
+                <CheckCircle size={14}/> Aprobar todos ({pendingVerification.length})
+              </button>
+              <button
+                onClick={rejectAllSOS}
+                disabled={processingBatch !== null}
+                className="flex-1 bg-red-500 hover:bg-red-400 disabled:opacity-50 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+              >
+                <XCircle size={14}/> Rechazar todos ({pendingVerification.length})
+              </button>
+            </div>
+          )}
+          {pendingVerification.length === 0 ? (
+              <p className={emptyClass}>Bandeja de SOS limpia. <span className="block font-normal text-slate-400 mt-1">Las nuevas solicitudes de doctores aparecerán aquí para que las valides.</span></p>
+            ) : (
+              <div className="space-y-4">
+                {pendingVerification.map(m => (
+                  <div key={m.id} className={`p-5 rounded-2xl border shadow-sm ${m.extremeUrgency ? 'bg-red-50 border-red-200 ring-1 ring-red-500/10' : 'bg-white border-slate-200'}`}>
+                    {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex gap-1 mb-3 uppercase tracking-wide"><Siren size={12}/> Riesgo Vital Reportado</div>}
+                    <div className="flex items-start justify-between"><div><h3 className="font-bold text-lg text-slate-900">{m.hospital}</h3>
+                    <p className="text-xs text-slate-500 mb-3">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p></div>
+                    <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
+                    <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-700 font-mono mb-4 border border-slate-200">
+                        <p className="text-slate-400 mb-1 uppercase tracking-wide font-sans not-italic">Insumos:</p>
+                        {m.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}
+                    </div>
+                    <div className="mb-4">
+                        <WaButton
+                            phone={m.phone}
+                            message={`WMM RESCATE:\n\nHola ${m.contactName}, recibimos tu SOS para ${m.hospital}. Te escribimos para validar tu requerimiento antes de enviar al equipo...`}
+                            label="Validar vía WhatsApp"
+                            className="w-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 py-3 rounded-xl text-sm"
+                        />
+                        <InlineHelp>Llama o escribe al solicitante para verificar su identidad antes de aprobar.</InlineHelp>
+                    </div>
+                    <div className="flex gap-2">
+                      <button onClick={() => approveSOS(m.id)} className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl text-sm flex justify-center items-center gap-2 shadow-sm transition-colors"><CheckCircle size={18} /> APROBAR SOS <Tooltip text="Publica la misión en el mapa para que los Ángeles la vean y la tomen." style="info"/></button>
+                      <button onClick={() => rejectSOS(m.id)} className={rejectBtn} title="Rechazar SOS"><XCircle size={20} /></button>
                     </div>
                   </div>
-                </div>
-                <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl mb-4">
-                  <p className="text-[10px] text-slate-400 uppercase font-bold mb-2">Enviar Zelle a:</p>
-                  <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-400 transition-colors" onClick={() => copyToClipboard(m.angelZelle ?? '')}><span className="font-mono text-emerald-700 text-base font-bold truncate">{m.angelZelle}</span><Copy size={18} className="text-slate-400"/></div>
-                  {m.supplier_name && (<div className="mt-2 flex items-center gap-2 text-xs text-slate-500 bg-white p-3 rounded-lg border border-slate-200"><Store size={14} className="text-teal-500 shrink-0"/><span className="font-semibold text-slate-700">Farmacia:</span> {m.supplier_name}</div>)}
-                  {m.angelNotes && (<div className="mt-4 border-t border-slate-200 pt-3"><p className="text-[10px] text-amber-600 uppercase font-bold mb-1 flex items-center gap-1"><MessageSquare size={12}/> Notas del Ángel</p><p className="text-sm text-slate-700 italic bg-amber-50 p-2 rounded border border-amber-200">&ldquo;{m.angelNotes}&rdquo;</p></div>)}
-                </div>
-                <div className="flex gap-2 items-stretch">
-                    <button onClick={() => approveFunds(m.id)} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-xl flex justify-center items-center gap-2 shadow-sm transition-all"><CheckSquare size={20} /> CONFIRMAR ZELLE <Tooltip text="Marca el Zelle como enviado. El Ángel recibirá la notificación y podrá pagar en la tienda." style="info"/></button>
-                    {m.angel_phone && (
-                      <WaButton
-                        phone={m.angel_phone}
-                        message={`WMM RESCATE: ¡Hola ${m.angelName}! Admin te ha enviado $${m.cost ?? ''} por Zelle para la compra en ${m.supplier_name || 'la farmacia'}. Confirma que lo recibiste. ¡Gracias por tu servicio! 🚀`}
-                        label="Notificar"
-                        className="bg-blue-50 border border-blue-200 text-blue-700 rounded-xl px-3"
-                      />
-                    )}
-                    <button onClick={() => rejectFunds(m.id)} className={rejectBtn} title="Rechazar Monto"><XCircle size={20} /></button>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
+        </>
+      )}
       </div>
 
       <div className="h-px w-full bg-slate-200"></div>
 
       <div>
-        <h2 className="text-sm font-bold text-teal-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ClipboardCheck size={18}/> Entregas Auditadas ({completed.length})</h2>
-        {completed.length === 0 ? (
-          <p className={emptyClass}>Aún no hay entregas completadas. <span className="block font-normal text-slate-400 mt-1">Las misiones completadas con fotos de factura y entrega aparecerán aquí para su auditoría.</span></p>
-        ) : (
+        <h2 className="text-sm font-bold text-emerald-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><DollarSign size={18}/> Zelles por Despachar ({!loading && pendingFunds.length})</h2>
+        {loading ? (
           <div className="space-y-4">
-            {completed.map(m => (
-              <div key={m.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                <h3 className="font-bold text-slate-900 mb-3">{m.hospital}</h3>
-                <MissionTimeline mission={m} />
-              </div>
-            ))}
+            <MissionCardSkeleton />
           </div>
+        ) : (
+          <>
+            {pendingFunds.length === 0 ? (
+              <p className={emptyClass}>No hay cotizaciones pendientes. <span className="block font-normal text-slate-400 mt-1">Cuando un Ángel envíe un costo desde una farmacia, lo verás aquí.</span></p>
+            ) : (
+              <div className="space-y-4">
+                {pendingFunds.map(m => (
+                  <div key={m.id} className="bg-white border border-emerald-200 rounded-2xl p-5 shadow-sm">
+                    <div className="flex items-start justify-between mb-4 border-b border-slate-100 pb-4">
+                      <div>
+                        <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Ángel en caja</p>
+                        <p className="font-bold text-slate-900 flex items-center gap-1"><User size={14} className="text-emerald-500"/> {m.angelName}</p>
+                        {m.angel_phone && (
+                          <a
+                            href={`tel:${m.angel_phone}`}
+                            className="text-xs text-blue-600 font-bold flex items-center gap-1 mt-1 hover:underline"
+                          >
+                            <Phone size={12} /> {m.angel_phone}
+                          </a>
+                        )}
+                        <p className="text-xs text-slate-500 mt-1">Destino: {m.hospital}</p>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} />
+                        <div className="text-right">
+                          <p className="text-[10px] text-emerald-600 uppercase font-bold tracking-wider">Monto a Enviar</p>
+                          <div className="flex items-center justify-end gap-2 group cursor-pointer" onClick={() => copyToClipboard(m.cost ?? '')}><p className="text-4xl font-black text-slate-900 group-hover:text-emerald-600 transition-colors">${m.cost}</p><Copy size={16} className="text-slate-300 group-hover:text-emerald-500 opacity-0 group-hover:opacity-100 transition-all"/></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl mb-4">
+                      <p className="text-[10px] text-slate-400 uppercase font-bold mb-2">Enviar Zelle a:</p>
+                      <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-400 transition-colors" onClick={() => copyToClipboard(m.angelZelle ?? '')}><span className="font-mono text-emerald-700 text-base font-bold truncate">{m.angelZelle}</span><Copy size={18} className="text-slate-400"/></div>
+                      {m.supplier_name && (<div className="mt-2 flex items-center gap-2 text-xs text-slate-500 bg-white p-3 rounded-lg border border-slate-200"><Store size={14} className="text-teal-500 shrink-0"/><span className="font-semibold text-slate-700">Farmacia:</span> {m.supplier_name}</div>)}
+                      {m.angelNotes && (<div className="mt-4 border-t border-slate-200 pt-3"><p className="text-[10px] text-amber-600 uppercase font-bold mb-1 flex items-center gap-1"><MessageSquare size={12}/> Notas del Ángel</p><p className="text-sm text-slate-700 italic bg-amber-50 p-2 rounded border border-amber-200">&ldquo;{m.angelNotes}&rdquo;</p></div>)}
+                    </div>
+                    <div className="flex gap-2 items-stretch">
+                        <button onClick={() => approveFunds(m.id)} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-xl flex justify-center items-center gap-2 shadow-sm transition-all"><CheckSquare size={20} /> CONFIRMAR ZELLE <Tooltip text="Marca el Zelle como enviado. El Ángel recibirá la notificación y podrá pagar en la tienda." style="info"/></button>
+                        {m.angel_phone && (
+                          <WaButton
+                            phone={m.angel_phone}
+                            message={`WMM RESCATE: ¡Hola ${m.angelName}! Admin te ha enviado $${m.cost ?? ''} por Zelle para la compra en ${m.supplier_name || 'la farmacia'}. Confirma que lo recibiste. ¡Gracias por tu servicio! 🚀`}
+                            label="Notificar"
+                            className="bg-blue-50 border border-blue-200 text-blue-700 rounded-xl px-3"
+                          />
+                        )}
+                        <button onClick={() => rejectFunds(m.id)} className={rejectBtn} title="Rechazar Monto"><XCircle size={20} /></button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              )}
+              </>
+              )}
+              </div>
+
+              <div className="h-px w-full bg-slate-200"></div>
+
+              {hasMore && !loading && (
+              <div className="pt-6">
+              <button
+              onClick={fetchMore}
+              className="w-full bg-white border-2 border-slate-200 text-slate-600 font-bold py-3 rounded-xl hover:bg-slate-50 transition-colors"
+              >
+              Cargar Más
+              </button>
+              </div>
+              )}
+
+              <div>
+              <h2 className="text-sm font-bold text-teal-600 mb-4 flex items-center gap-2 uppercase tracking-wide"><ClipboardCheck size={18}/> Entregas Auditadas ({!loading && completed.length})</h2>
+              {loading ? (
+          <div className="space-y-4">
+            <MissionCardSkeleton />
+          </div>
+        ) : (
+          <>
+            {completed.length === 0 ? (
+              <p className={emptyClass}>Aún no hay entregas completadas. <span className="block font-normal text-slate-400 mt-1">Las misiones completadas con fotos de factura y entrega aparecerán aquí para su auditoría.</span></p>
+            ) : (
+              <div className="space-y-4">
+                {completed.map(m => (
+                  <div key={m.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <h3 className="font-bold text-slate-900 mb-3">{m.hospital}</h3>
+                    <MissionTimeline mission={m} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
 

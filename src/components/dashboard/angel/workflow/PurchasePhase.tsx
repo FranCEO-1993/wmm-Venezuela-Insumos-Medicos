@@ -10,6 +10,7 @@ import { useSupplierOptions, useNearestSuppliersWithPhone, useSupplierDistances 
 import { usePersistedString } from '../../../../hooks/usePersistedState';
 import type { Mission, ViewProps, Supplier } from '../../../../lib/types';
 import WaButton from '../../../ui/WaButton';
+import MultiSupplierSelector from './MultiSupplierSelector';
 
 interface PurchasePhaseProps extends Omit<ViewProps, 'user'> {
   mission: Mission;
@@ -181,6 +182,13 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
                   </a>
                 )}
             </div>
+
+            <MultiSupplierSelector
+              location={location}
+              missionItems={mission.items.map(i => `${i.quantity}x ${i.name}`)}
+              onBlast={(count) => showToast(`${count} chats de WhatsApp abiertos`)}
+            />
+
             <div>
                 <label className="text-xs font-bold text-slate-500 uppercase">2. Monto Exacto a Pagar (USD) <Tooltip text="..." style="help"/></label>
                 <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-300 mt-1 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-colors"><DollarSign className="text-emerald-500 ml-2" /><input type="number" value={costInput} onChange={e => setCostInput(e.target.value)} placeholder="0.00" className="w-full bg-transparent p-2 text-slate-900 font-black text-2xl outline-none placeholder:text-slate-300" /></div>

@@ -1,32 +1,45 @@
 'use client';
 
-interface FilterButtonGroupOption {
-  label: string;
+import React from 'react';
+
+type FilterOption = {
   value: string;
-}
+  label: string;
+  icon?: React.ReactNode;
+};
 
 interface FilterButtonGroupProps {
-  options: FilterButtonGroupOption[];
-  value: string;
+  options: FilterOption[];
+  selectedValue: string;
   onChange: (value: string) => void;
+  className?: string;
 }
 
-export default function FilterButtonGroup({ options, value, onChange }: FilterButtonGroupProps) {
+const FilterButtonGroup: React.FC<FilterButtonGroupProps> = ({
+  options,
+  selectedValue,
+  onChange,
+  className = '',
+}) => {
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {options.map(opt => (
+    <div className={`flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 ${className}`}>
+      {options.map(({ value, label, icon }) => (
         <button
-          key={opt.value}
-          onClick={() => onChange(opt.value)}
-          className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${
-            value === opt.value
-              ? 'bg-teal-500 text-white shadow-sm'
-              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          key={value}
+          type="button"
+          onClick={() => onChange(value)}
+          className={`px-3 py-2 text-xs font-bold rounded-lg transition-all flex-1 flex items-center justify-center gap-1.5 whitespace-nowrap ${
+            selectedValue === value
+              ? 'bg-white shadow text-teal-600 ring-1 ring-slate-200'
+              : 'text-slate-500 hover:bg-white/60'
           }`}
         >
-          {opt.label}
+          {icon}
+          {label}
         </button>
       ))}
     </div>
   );
-}
+};
+
+export default FilterButtonGroup;
