@@ -1,9 +1,9 @@
-import { createClient } from '@/lib/supabase/server'
+import { createServerClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 
 export async function BrokerageDisplay() {
   const cookieStore = cookies()
-  const supabase = createClient(cookieStore)
+  const supabase = createServerClient(cookieStore)
 
   const {
     data: { user },

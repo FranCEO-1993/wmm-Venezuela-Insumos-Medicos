@@ -1,5 +1,5 @@
 'use client';
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { LogOut, Activity } from 'lucide-react';
 import RoleSelector from '@/components/views/RoleSelector';
 import LoadingView from '@/components/views/LoadingView';
@@ -15,8 +15,24 @@ import type { Role, ToastState, ToastType } from '@/lib/types';
  * The phone-OTP auth gate lives in app/page.tsx behind NEXT_PUBLIC_REQUIRE_AUTH.
  */
 export default function OpenAccessApp() {
-  const [role, setRole] = useState<Role>(null);
+  const [role, _setRole] = useState<Role>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem('wmm-role') as Role;
+    if (storedRole) {
+      _setRole(storedRole);
+    }
+  }, []);
+
+  const setRole = (newRole: Role | null) => {
+    if (newRole) {
+      localStorage.setItem('wmm-role', newRole);
+    } else {
+      localStorage.removeItem('wmm-role');
+    }
+    _setRole(newRole);
+  };
 
   const showToast = (message: string, type: ToastType = 'success') => setToast({ message, type });
 

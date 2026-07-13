@@ -14,6 +14,7 @@ import ShareMission from '@/components/ui/ShareMission';
 import { batchUpdateMissionStatus } from '@/lib/actions/admin-actions';
 import MissionCardSkeleton from './MissionCardSkeleton';
 import { useMissions } from '@/hooks/useMissions';
+import DashboardSkeleton from './DashboardSkeleton';
 
 export default function MissionDashboard({ showToast }: ViewProps) {
   const { missions, updateMission, loading, fetchMore, hasMore } = useMissions();
@@ -175,6 +176,10 @@ export default function MissionDashboard({ showToast }: ViewProps) {
   const rejectBtn = 'px-4 bg-white border border-slate-200 hover:bg-red-50 hover:border-red-300 text-slate-400 hover:text-red-500 font-bold rounded-xl transition-all';
 
   return (
+    <>
+    {loading && missions.length === 0 ? (
+        <DashboardSkeleton />
+      ) : (
     <div className="p-4 space-y-8 pb-20" ref={topRef}>
       <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold text-slate-900">Admin Central</h1>
@@ -456,5 +461,7 @@ export default function MissionDashboard({ showToast }: ViewProps) {
         <ActionCenter onClose={() => setShowActionCenter(false)} showToast={showToast} />
       )}
     </div>
+    )}
+    </>
   );
 }

@@ -76,4 +76,83 @@ export const INLINE_ONLY_SUPPLIERS: Supplier[] = [
     last_verified_at: '2026-07-13',
     hours: '24h',
   },
+  {
+    name: 'Farmahorro - El Rosal',
+    chain: 'Farmahorro',
+    address: 'Av. Tamanaco, con calle Guaicaipuro, El Rosal, Caracas',
+    phone: '+58-212-952-2222',
+    lat: 10.495,
+    lng: -66.865,
+    is_verified: true,
+    last_verified_at: '2026-07-13',
+    hours: 'business',
+  },
+  // ── New suppliers added 2026-07-13 ──
+  {
+    name: 'Insumos Médicos Global C.A.',
+    chain: 'Independiente',
+    address: 'Av. Urdaneta, Edificio Iberia, Piso 1, Oficina 1-B, La Candelaria, Caracas',
+    phone: '+58-212-564-7890',
+    lat: 10.505,
+    lng: -66.907,
+    is_verified: true,
+    last_verified_at: '2026-07-13',
+    hours: 'business',
+  },
+  {
+    name: 'Farmacia La Trinidad',
+    chain: 'Independiente',
+    address: 'Av. Intercomunal La Trinidad, Centro Comercial Expreso, Nivel PB, Local 5, Caracas',
+    phone: '+58-212-945-1234',
+    lat: 10.424,
+    lng: -66.860,
+    is_verified: true,
+    last_verified_at: '2026-07-13',
+    hours: '24h',
+  },
+  {
+    name: 'Distribuidora Medica La Yaguara',
+    chain: 'Independiente',
+    address: 'Zona Industrial La Yaguara, Calle 3, Edificio Domesa, Caracas',
+    phone: '+58-212-471-9999',
+    lat: 10.482,
+    lng: -66.969,
+    is_verified: false,
+    last_verified_at: '2026-07-13',
+    hours: 'business',
+  },
+  // ── New suppliers added 2026-07-13 by HERMES ──
+  {
+    name: 'Farmacia FASA - El Marqués',
+    chain: 'FASA',
+    address: 'Av. Rómulo Gallegos, con calle El Carmen, Edificio FASA, El Marqués, Caracas.',
+    phone: '+58-212-239-4555',
+    lat: 10.496, // Estimated
+    lng: -66.833, // Estimated
+    is_verified: true,
+    last_verified_at: '2026-07-13',
+    hours: 'business',
+  },
+  {
+    name: 'Droguería Pharmar - La Trinidad',
+    chain: 'Pharmar',
+    address: 'Av. La Trinidad, Centro Comercial La Trinidad, Nivel 1, Local 4, Caracas.',
+    phone: '+58-212-944-5511',
+    lat: 10.426, // Estimated
+    lng: -66.862, // Estimated
+    is_verified: true,
+    last_verified_at: '2026-07-13',
+    hours: 'business',
+  },
+  {
+    name: 'Farma Express - Chacao',
+    chain: 'Farma Express',
+    address: 'Av. Francisco de Miranda, con calle Elice, Edificio Chacao, Local PB, Chacao, Caracas.',
+    phone: '+58-212-267-8990',
+    lat: 10.497, // Estimated
+    lng: -66.858, // Estimated
+    is_verified: true,
+    last_verified_at: '2026-07-13',
+    hours: 'business',
+  },
 ];

@@ -6,7 +6,8 @@ import { notFound } from 'next/navigation';
 import { User, MapPin, Phone, Hospital, Package, Store, Truck } from 'lucide-react';
 import { SUPPLIERS } from '@/lib/suppliers';
 import { Button } from '@/components/ui/button';
-import { reportStockOut } from '@/lib/services/mission-service';
+import { getNearbySuppliers } from '@/lib/services/get-nearby-suppliers';
+import SupplierCard from '@/components/angel/mission/supplier-card';
 
 
 const InteractiveMap = ({ lat, lng, name }: { lat: number; lng: number; name: string }) => {
@@ -75,30 +76,8 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
         const angelName = session.user.user_metadata?.full_name ?? 'Ángel Anónimo';
         const missionItems = typedMission.items;
 
-        // Find nearby suppliers (within 15km) that are verified and have phone
-        const nearbySuppliers = SUPPLIERS
-          .filter(s => s.is_verified && s.phone)
-          .map(s => ({
-            ...s,
-            distance: s.lat && s.lng && mission.lat && mission.lng 
-              ? Math.round(calculateDistance(mission.lat, mission.lng, s.lat, s.lng) * 10) / 10
-              : null
-          }))
-          .filter(s => s.distance !== null && s.distance <= 15)
-          .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
-          .slice(0, 8);
 
-        // Helper function for distance calculation
-        function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
-          const R = 6371; // Earth radius in km
-          const dLat = (lat2 - lat1) * Math.PI / 180;
-          const dLng = (lng2 - lng1) * Math.PI / 180;
-          const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLng/2) * Math.sin(dLng/2);
-          const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-          return R * c;
-        }
+        const nearbySuppliers = getNearbySuppliers(mission.lat, mission.lng);
 
     return (
         <div className="min-h-screen bg-gray-50 p-4 sm:p-8">
@@ -123,24 +102,12 @@ export default async function AngelMissionPage({ params }: AngelMissionPageProps
                             <div>
                                 <h2 className="text-lg font-bold text-gray-700 flex items-center gap-2"><MapPin size={20} /> Proveedor</h2>
                                 {supplier ? (
-                                    <div className="mt-2 p-4 bg-slate-50 rounded-lg border">
-                                        <p className="font-bold text-gray-800">{supplier.name}</p>
-                                        <p className="text-sm text-gray-600">{supplier.address}</p>
-                                        <p className="text-sm text-gray-600 mt-1">{supplier.phone || 'No disponible'}</p>
-                                        <form action={async () => {
-                                                'use server';
-                                                const cookieStore = cookies();
-                                                const supabase = createServerClient(cookieStore);
-                                                for (const item of missionItems) {
-                                                    await reportStockOut(supabase, mission.id, angelName, item.name, supplier.name);
-                                                }
-                                            }}>
-                                            <input type="hidden" name="mission_id" value={mission.id} />
-                                            <input type="hidden" name="angel_name" value={angelName} />
-                                            <input type="hidden" name="supplier_name" value={supplier.name} />
-                                            <Button variant="outline" className="mt-2 text-xs">Reportar Sin Stock</Button>
-                                        </form>
-                                    </div>
+                                    <SupplierCard 
+                                        missionId={mission.id}
+                                        missionItems={missionItems}
+                                        supplier={supplier}
+                                        angelName={angelName}
+                                    />
                                 ) : (
                                     <p className="text-gray-500">Proveedor no encontrado.</p>
                                 )}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { DollarSign, Send, CheckCircle, MessageSquareText, XCircle, PackageX, ChevronDown, ChevronUp } from 'lucide-react';
+import { DollarSign, Send, CheckCircle, MessageSquareText, XCircle, PackageX, ChevronDown, ChevronUp, Search } from 'lucide-react';
 import Tooltip, { InlineHelp } from '../../../ui/Tooltip';
 import { Combobox } from '../../../ui/combobox';
 import SupplierNearby from '../supplier-nearby';
@@ -32,6 +32,12 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
   const [stockOutItems, setStockOutItems] = useState<Record<string, string>>({}); // itemId -> supplierName
+  const [stockCheck, setStockCheck] = useState<{ open: boolean; loading: boolean; data: any; medicineName: string | null }>({
+    open: false,
+    loading: false,
+    data: null,
+    medicineName: null,
+  });
 
   // Use the new, refactored hooks
   const { options: supplierOptions, isLoading: isLoadingOptions } = useSupplierOptions(location);
@@ -123,6 +129,29 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
               <span className={`flex-1 ${checkedItems.has(it.id) ? 'line-through text-slate-400' : ''}`}>
                 {it.quantity}x {it.name}
               </span>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  setStockCheck({ open: true, loading: true, data: null, medicineName: it.name });
+                  try {
+                    const response = await fetch('/api/stock-check', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ medicineName: it.name }),
+                    });
+                    const data = await response.json();
+                    setStockCheck({ open: true, loading: false, data, medicineName: it.name });
+                  } catch {
+                    setStockCheck({ open: true, loading: false, data: { error: 'Error fetching data' }, medicineName: it.name });
+                  }
+                }}
+                className="text-[10px] text-blue-500 font-bold flex items-center gap-1 hover:bg-blue-50 px-2 py-1 rounded-lg transition-colors shrink-0"
+                title="Buscar proveedores probables"
+              >
+                <Search size={12} /> Buscar
+              </button>
+
               {selectedSupplier && !stockOutItems[it.id] && (
                 <button
                   type="button"
@@ -157,6 +186,36 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
               )}
             </li>))}</ul>
         </div>
+        
+        {stockCheck.open && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-in fade-in">
+            <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl relative">
+              <button onClick={() => setStockCheck({ open: false, loading: false, data: null, medicineName: null })} className="absolute top-3 right-3 text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100">
+                <XCircle size={20} />
+              </button>
+              <h3 className="text-lg font-bold text-slate-800 mb-2">Búsqueda Rápida de Stock</h3>
+              <p className="text-sm text-slate-600 mb-4">Proveedores 24h verificados (mayor probabilidad de stock) para <span className="font-bold">{stockCheck.medicineName}</span>:</p>
+              {stockCheck.loading ? (
+                <div className="text-center py-8">
+                  <p className="text-sm text-slate-500 animate-pulse">Buscando...</p>
+                </div>
+              ) : stockCheck.data?.suppliers && stockCheck.data.suppliers.length > 0 ? (
+                <ul className="space-y-3 max-h-64 overflow-y-auto">
+                  {stockCheck.data.suppliers.map((s: Supplier) => (
+                    <li key={s.name} className="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                      <p className="font-bold text-slate-700">{s.name}</p>
+                      <p className="text-xs text-slate-500">{s.address}</p>
+                      <p className="text-xs text-slate-500 font-mono mt-1">{s.phone}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-center text-red-500 py-8">No se encontraron proveedores probables.</p>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="space-y-5">
             <SupplierNearby
               location={location}
