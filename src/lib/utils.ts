@@ -61,6 +61,38 @@ export const generateWaLink = (phone: string, text: string): string => {
 export const mapsDirectionsUrl = (lat: number, lng: number): string =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
 
+/**
+ * Check if a supplier is currently open based on their hours field.
+ * - '24h' → always open
+ * - 'business' → open Mon-Sat 8:00-18:00 in Venezuela time
+ * - 'unknown' → assumed closed (no info)
+ */
+export function isSupplierOpenNow(hours: '24h' | 'business' | 'unknown' | null | undefined): boolean {
+  if (hours === '24h') return true;
+  if (hours !== 'business') return false;
+  try {
+    const now = new Date();
+    const venezuelaOptions: Intl.DateTimeFormatOptions = {
+      timeZone: 'America/Caracas',
+      weekday: 'short',
+      hour: '2-digit',
+      hour12: false,
+    };
+    const formatter = new Intl.DateTimeFormat('es-VE', venezuelaOptions);
+    // formatter returns like "lun, 14" — extract parts
+    const parts = formatter.formatToParts(now);
+    const weekday = parts.find(p => p.type === 'weekday')?.value || '';
+    const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
+    // Closed on Sunday
+    if (weekday === 'dom') return false;
+    // Business hours: 8 AM - 6 PM
+    return hour >= 8 && hour < 18;
+  } catch {
+    // Fallback: assume open during business hours
+    return true;
+  }
+}
+
 // --- PROVEEDOR MÁS CERCANO ---
 import type { Supplier } from './types';
 
