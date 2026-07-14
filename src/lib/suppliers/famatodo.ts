@@ -106,17 +106,6 @@ export const FARMATODO_SUPPLIERS: Supplier[] = [
       "last_verified_at": "2026-06-30"
     },
     {
-      "name": "Farmatodo San Bernardino",
-      "chain": "Farmatodo",
-      "address": "Av. Las Delicias, San Bernardino, Caracas",
-      "phone": "0800-3276286",
-      "lat": 10.512,
-      "lng": -66.895,
-      "hours": "business",
-      "is_verified": true,
-      "last_verified_at": "2026-06-30"
-    },
-    {
       "name": "Farmatodo Altamira",
       "chain": "Farmatodo",
       "address": "Av. San Juan Bosco, Altamira, Caracas",

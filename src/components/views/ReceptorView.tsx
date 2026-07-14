@@ -10,7 +10,7 @@ import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
 import type { CategoryId, ViewProps, Mission, mission_priority } from '@/lib/types';
 import { usePersistedString } from '@/hooks/usePersistedState';
 import ShareMission from '@/components/ui/ShareMission';
-import { HOSPITALS, SORTED_HOSPITALS } from '@/lib/hospitals';
+import { SORTED_HOSPITALS } from '@/lib/hospitals';
 import { Combobox, ComboBoxOption } from '@/components/ui/combobox';
 import { useDebounce } from 'use-debounce';
 import { missionRefId } from '@/lib/helpers';
@@ -39,6 +39,29 @@ export default function ReceptorView({ showToast }: ViewProps) {
   const [locating, setLocating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [savedPhone, setSavedPhone] = usePersistedString('wmm_receptor_phone', '');
+  const [savedHospital, setSavedHospital] = usePersistedString('wmm_receptor_hospital', '');
+  const [savedAddress, setSavedAddress] = usePersistedString('wmm_receptor_address', '');
+  const [savedContactName, setSavedContactName] = usePersistedString('wmm_receptor_contact_name', '');
+  const [initialized, setInitialized] = useState(false);
+  
+  // Seed form from saved data on mount — one-time
+  useEffect(() => {
+    if (savedPhone || savedHospital || savedAddress || savedContactName) {
+      setFormData(prev => ({
+        ...prev,
+        phone: savedPhone || prev.phone,
+        hospital: savedHospital || prev.hospital,
+        address: savedAddress || prev.address,
+      }));
+      setLocalFormData(prev => ({
+        ...prev,
+        phone: savedPhone || prev.phone,
+        hospital: savedHospital || prev.hospital,
+        address: savedAddress || prev.address,
+      }));
+    }
+    setInitialized(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery] = useDebounce(searchQuery, 300);
   const [statusFilter, setStatusFilter] = useState<string>('todas');
@@ -55,6 +78,15 @@ export default function ReceptorView({ showToast }: ViewProps) {
   useEffect(() => {
     setFormData(debouncedFormData);
   }, [debouncedFormData]);
+
+  // Persist hospital, address, contactName as they change (debounced to reduce writes)
+  useEffect(() => {
+    if (!initialized) return;
+    if (debouncedFormData.hospital) setSavedHospital(debouncedFormData.hospital);
+    if (debouncedFormData.address) setSavedAddress(debouncedFormData.address);
+    if (debouncedFormData.contactName) setSavedContactName(debouncedFormData.contactName);
+    if (debouncedFormData.phone) setSavedPhone(debouncedFormData.phone);
+  }, [debouncedFormData, initialized]);
 
   const trackedPhone = formData.phone || savedPhone;
   const { missions, updateMission, loading } = useMissions({ initialStatus: trackedPhone ? undefined : DEFAULT_STATUS });
@@ -554,6 +586,15 @@ export default function ReceptorView({ showToast }: ViewProps) {
                            <div>
                              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ángel Asignado</p>
                              <p className="font-bold text-slate-800">{m.angelName}</p>
+                             {/* Show item-finding progress when Angel is actively purchasing */}
+                             {!isCompleted && !isRejected && m.items.filter(i => i.found).length > 0 && (
+                               <div className="mt-2 flex items-center gap-1.5 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2">
+                                 <CheckCircle size={14} className="text-teal-600 shrink-0" />
+                                 <span className="text-xs text-teal-700 font-bold">
+                                   {m.items.filter(i => i.found).length}/{m.items.length} insumos encontrados
+                                 </span>
+                               </div>
+                             )}
                              {isEnRoute && (
                                <div className="mt-2 space-y-1.5">
                                  <Callout variant="info">El Ángel está en camino para entregar los insumos.</Callout>

@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { useMemo, useState, useEffect, useRef, useCallback, memo } from 'react';
 import { MapPin, Search, Store, X, MessageSquareText } from 'lucide-react';
 import type { Mission, MissionStatus, ViewProps } from '@/lib/types';
 import { SUPPLIERS } from '@/lib/suppliers';
@@ -35,7 +35,7 @@ function MissionCardSkeleton() {
   );
 }
 
-const SupplierCard = ({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
+const SupplierCard = memo(({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
   <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
     <div className="flex items-center mb-2">
       <Store className="w-5 h-5 text-slate-500 mr-3" />
@@ -66,7 +66,7 @@ const SupplierCard = ({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
       )}
     </div>
   </div>
-);
+));
 
 
 export default function AngelView({ showToast }: ViewProps) {
@@ -138,6 +138,12 @@ export default function AngelView({ showToast }: ViewProps) {
         return 0;
       });
   }, [missions, location]);
+
+  // Pre-compute nearest verified suppliers once for all open missions (perf optimization)
+  const nearestVerifiedSuppliers = useMemo(() => {
+    if (!location) return [];
+    return findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.is_verified), 3);
+  }, [location]);
 
   const filteredSuppliers = useMemo(() => {
     if (!supplierSearch.trim()) return SUPPLIERS;
@@ -239,6 +245,21 @@ export default function AngelView({ showToast }: ViewProps) {
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
         {tab === 'open' && (
           <>
+            {openMissions.length > 0 && location && (
+              <div className="mb-4 p-4 bg-teal-50 border border-teal-200 rounded-xl shadow-sm">
+                <h3 className="text-sm font-bold text-teal-700 mb-2">Misión Sugerida (Más Cercana y Urgente)</h3>
+                <OpenMissionCard
+                  mission={openMissions[0]}
+                  location={location}
+                  smartMatches={nearestVerifiedSuppliers}
+                  isNew={false} // It's the main suggestion, so 'new' isn't the primary info
+                  loadingAction={loadingAction}
+                  angelName={angelName}
+                  handleTakeMission={handleTakeMission}
+                  showToast={showToast}
+                />
+              </div>
+            )}
             {openMissions.length === 0 && !loading && (
               <div className="pt-20 text-center">
                 <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><Search className="text-slate-400" /></div>
@@ -251,7 +272,7 @@ export default function AngelView({ showToast }: ViewProps) {
                 key={mission.id}
                 mission={mission}
                 location={location}
-                smartMatches={location ? findNearestN(location.lat, location.lng, SUPPLIERS.filter(s => s.is_verified), 3) : []}
+                smartMatches={nearestVerifiedSuppliers}
                 isNew={initialMissionIdsRef.current ? !initialMissionIdsRef.current.has(mission.id) : false}
                 loadingAction={loadingAction}
                 angelName={angelName}
