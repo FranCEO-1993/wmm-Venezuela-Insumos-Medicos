@@ -15,6 +15,7 @@ import { batchUpdateMissionStatus } from '@/lib/actions/admin-actions';
 import MissionCardSkeleton from './MissionCardSkeleton';
 import { useMissions } from '@/hooks/useMissions';
 import DashboardSkeleton from './DashboardSkeleton';
+import { VirtualizedList } from '@/components/ui/VirtualizedList';
 
 export default function MissionDashboard({ showToast }: ViewProps) {
   const { missions, updateMission, loading, fetchMore, hasMore } = useMissions();
@@ -150,10 +151,23 @@ export default function MissionDashboard({ showToast }: ViewProps) {
     showToast(`Resumen de ${filteredMissions.length} misiones copiado al portapapeles`);
   };
 
+  const getMissionCardHeight = (mission: Mission) => {
+    let height = 250; // base height
+    if (mission.items) {
+      height += mission.items.length * 15;
+    }
+    if (mission.extremeUrgency) height += 30;
+    return height;
+  };
+
   useTabBadge(totalActions, 'admin');
 
-  const approveSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Verificada y Publicada por Admin'); showToast('Misión publicada en el mapa'); };
-  const rejectSOS = (id: string) => { updateMission(id, { status: 'rejected' }, 'Rechazada por Admin'); showToast('Misión rechazada y archivada', 'error'); };
+  const approveSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Verificada y Publicada por Admin'); showToast('Misión publicada en el mapa'); };  const rejectSOS = (id: string) => {
+    const reason = window.prompt('Razón del rechazo (opcional). Esta nota será visible para el solicitante.');
+    if (reason === null) return; // User cancelled
+    updateMission(id, { status: 'rejected', admin_notes: reason || 'Rechazado por admin sin nota.' }, `Rechazada por Admin: ${reason}`);
+    showToast('Misión rechazada y archivada', 'error');
+  };
   const reopenSOS = (id: string) => { updateMission(id, { status: 'open' }, 'Re-abierta por Admin (2da oportunidad)'); showToast('Misión re-abierta en el mapa'); };
 
   const approveFunds = (id: string) => {
@@ -165,7 +179,12 @@ export default function MissionDashboard({ showToast }: ViewProps) {
     );
     showToast('Zelle confirmado al Ángel');
   };
-  const rejectFunds = (id: string) => { updateMission(id, { status: 'active', adminFeedback: 'Monto irregular o falta info.' }, 'Fondos Rechazados (Corrección Necesaria)'); showToast('Rechazo enviado al Ángel', 'error'); };
+  const rejectFunds = (id: string) => {
+    const reason = window.prompt('Razón para rechazar los fondos (opcional). La nota será visible para el Ángel.');
+    if (reason === null) return; // User cancelled
+    updateMission(id, { status: 'active', adminFeedback: reason || 'Monto irregular o falta info.', admin_notes: reason }, `Fondos Rechazados: ${reason}`);
+    showToast('Rechazo enviado al Ángel', 'error');
+  };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -295,33 +314,39 @@ export default function MissionDashboard({ showToast }: ViewProps) {
           {pendingVerification.length === 0 ? (
               <p className={emptyClass}>Bandeja de SOS limpia. <span className="block font-normal text-slate-400 mt-1">Las nuevas solicitudes de doctores aparecerán aquí para que las valides.</span></p>
             ) : (
-              <div className="space-y-4">
-                {pendingVerification.map(m => (
-                  <div key={m.id} className={`p-5 rounded-2xl border shadow-sm ${m.extremeUrgency ? 'bg-red-50 border-red-200 ring-1 ring-red-500/10' : 'bg-white border-slate-200'}`}>
-                    {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex gap-1 mb-3 uppercase tracking-wide"><Siren size={12}/> Riesgo Vital Reportado</div>}
-                    <div className="flex items-start justify-between"><div><h3 className="font-bold text-lg text-slate-900">{m.hospital}</h3>
-                    <p className="text-xs text-slate-500 mb-3">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p></div>
-                    <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
-                    <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-700 font-mono mb-4 border border-slate-200">
-                        <p className="text-slate-400 mb-1 uppercase tracking-wide font-sans not-italic">Insumos:</p>
-                        {m.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}
+              <VirtualizedList
+                items={pendingVerification}
+                renderItem={(m: Mission) => (
+                    <div className={`p-5 rounded-2xl border shadow-sm ${m.extremeUrgency ? 'bg-red-50 border-red-200 ring-1 ring-red-500/10' : 'bg-white border-slate-200'}`}>
+                      {m.extremeUrgency && <div className="bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded inline-flex gap-1 mb-3 uppercase tracking-wide"><Siren size={12}/> Riesgo Vital Reportado</div>}
+                      <div className="flex items-start justify-between"><div><h3 className="font-bold text-lg text-slate-900">{m.hospital}</h3>
+                      <p className="text-xs text-slate-500 mb-3">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p></div>
+                      <ShareMission mission={m} onCopy={() => showToast('Resumen copiado')} /></div>
+                      <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-700 font-mono mb-4 border border-slate-200">
+                          <p className="text-slate-400 mb-1 uppercase tracking-wide font-sans not-italic">Insumos:</p>
+                          {m.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}
+                      </div>
+                      <div className="mb-4">
+                          <WaButton
+                              phone={m.phone}
+                              message={`WMM RESCATE:\n\nHola ${m.contactName}, recibimos tu SOS para ${m.hospital}. Te escribimos para validar tu requerimiento antes de enviar al equipo...`}
+                              label="Validar vía WhatsApp"
+                              className="w-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 py-3 rounded-xl text-sm"
+                          />
+                          <InlineHelp>Llama o escribe al solicitante para verificar su identidad antes de aprobar.</InlineHelp>
+                      </div>
+                      <div className="flex gap-2">
+                        <button onClick={() => approveSOS(m.id)} className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl text-sm flex justify-center items-center gap-2 shadow-sm transition-colors"><CheckCircle size={18} /> APROBAR SOS <Tooltip text="Publica la misión en el mapa para que los Ángeles la vean y la la tomen." style="info"/></button>
+                        <button onClick={() => rejectSOS(m.id)} className={rejectBtn} title="Rechazar SOS"><XCircle size={20} /></button>
+                      </div>
                     </div>
-                    <div className="mb-4">
-                        <WaButton
-                            phone={m.phone}
-                            message={`WMM RESCATE:\n\nHola ${m.contactName}, recibimos tu SOS para ${m.hospital}. Te escribimos para validar tu requerimiento antes de enviar al equipo...`}
-                            label="Validar vía WhatsApp"
-                            className="w-full bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 py-3 rounded-xl text-sm"
-                        />
-                        <InlineHelp>Llama o escribe al solicitante para verificar su identidad antes de aprobar.</InlineHelp>
-                    </div>
-                    <div className="flex gap-2">
-                      <button onClick={() => approveSOS(m.id)} className="flex-1 bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl text-sm flex justify-center items-center gap-2 shadow-sm transition-colors"><CheckCircle size={18} /> APROBAR SOS <Tooltip text="Publica la misión en el mapa para que los Ángeles la vean y la tomen." style="info"/></button>
-                      <button onClick={() => rejectSOS(m.id)} className={rejectBtn} title="Rechazar SOS"><XCircle size={20} /></button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                )}
+                getItemHeight={(index) => getMissionCardHeight(pendingVerification[index])}
+                containerHeight={800}
+                itemKey={(m) => m.id}
+                className="space-y-4"
+            />
+              
             )}
         </>
       )}

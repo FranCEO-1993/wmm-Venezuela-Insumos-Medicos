@@ -12,6 +12,7 @@ import { calculateDistance, generateWaLink, mapsDirectionsUrl, findNearestN, fin
 import WaButton from '@/components/ui/WaButton';
 import { OpenMissionCard, MissionHistoryCard } from '@/components/dashboard/angel/mission-cards';
 import ActiveMissionWorkflow from '@/components/dashboard/angel/ActiveMissionWorkflow';
+import { VirtualizedList } from '@/components/ui/VirtualizedList';
 
 interface Coords { lat: number; lng: number; }
 
@@ -282,7 +283,7 @@ export default function AngelView({ showToast }: ViewProps) {
             ))}
           </>
         )}
-        
+       
         {tab === 'my_missions' && (
           <>
             {angelMissions.length === 0 && (
@@ -343,9 +344,17 @@ export default function AngelView({ showToast }: ViewProps) {
                         <p className="text-xs text-slate-400">No se encontraron proveedores con "{supplierSearch}"</p>
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-400 mb-3">{filteredSuppliers.length} proveedores encontrados</p>
+                      <>
+                        <p className="text-xs text-slate-400 mb-3">{filteredSuppliers.length} proveedores encontrados</p>
+                        <VirtualizedList
+                          items={filteredSuppliers}
+                          renderItem={(supplier) => <SupplierCard supplier={supplier} />}
+                          itemHeight={140}
+                          containerHeight={400}
+                          itemKey={(supplier) => supplier.name}
+                        />
+                      </>
                     )}
-                    {filteredSuppliers.map(supplier => <SupplierCard key={supplier.name} supplier={supplier} />)}
                   </>
                 )}
       </div>

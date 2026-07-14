@@ -11,6 +11,11 @@ import { INSUMOS_MEDICOS_SUPPLIERS } from './insumos-medicos';
 import { FARMACIAS_UNIDAS_SUPPLIERS } from './farmacias-unidas';
 import { DROGUERIAS_NENA_SUPPLIERS } from './droguerias-nena';
 import { INDEPENDIENTES_SUPPLIERS } from './independientes';
+import { farmaciasNuevas } from './farmacias-nuevas';
+import { LA_ESPERANZA_SUPPLIERS } from './la-esperanza';
+import { SUMINISTROS_GASES_SUPPLIERS } from './suministros-gases';
+import { ORTOPEDICOS_SUPPLIERS } from './ortopedicos';
+import { LABORATORIOS_SUPPLIERS } from './laboratorios';
 
 export const ALL_SUPPLIERS = [
   ...FARMATODO_SUPPLIERS,
@@ -26,6 +31,11 @@ export const ALL_SUPPLIERS = [
   ...FARMACIAS_UNIDAS_SUPPLIERS,
   ...DROGUERIAS_NENA_SUPPLIERS,
   ...INDEPENDIENTES_SUPPLIERS,
+  ...farmaciasNuevas,
+  ...LA_ESPERANZA_SUPPLIERS,
+  ...SUMINISTROS_GASES_SUPPLIERS,
+  ...ORTOPEDICOS_SUPPLIERS,
+  ...LABORATORIOS_SUPPLIERS,
 ];
 
 export {
@@ -42,4 +52,9 @@ export {
   FARMACIAS_UNIDAS_SUPPLIERS,
   DROGUERIAS_NENA_SUPPLIERS,
   INDEPENDIENTES_SUPPLIERS,
+  farmaciasNuevas,
+  LA_ESPERANZA_SUPPLIERS,
+  SUMINISTROS_GASES_SUPPLIERS,
+  ORTOPEDICOS_SUPPLIERS,
+  LABORATORIOS_SUPPLIERS,
 };

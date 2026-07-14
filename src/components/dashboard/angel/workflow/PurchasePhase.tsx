@@ -119,12 +119,26 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
               )}
               Insumos Requeridos <Tooltip text="Marca los insumos que ya encontraste. Ayuda a Admin a ver tu progreso y evita comprar duplicados."/>
             </p>
-            {/* ... progress bar etc. ... */}
+            {/* Progress bar */}
+            {mission.items.length > 0 && (
+              <div className="w-full bg-slate-200 rounded-full h-2 mb-3 overflow-hidden">
+                <div
+                  className="bg-teal-500 h-full rounded-full transition-all duration-300 ease-in-out"
+                  style={{ width: `${Math.round((checkedItems.size / mission.items.length) * 100)}%` }}
+                />
+              </div>
+            )}
             <ul className="text-sm text-slate-700 space-y-2">{mission.items.map((it) => (<li key={it.id} className="flex gap-2 items-center">
               <input type="checkbox" checked={checkedItems.has(it.id)} onChange={() => {
                   const next = new Set(checkedItems);
                   if (next.has(it.id)) next.delete(it.id); else next.add(it.id);
                   setCheckedItems(next);
+                  // Persist found status to mission so Doctor can see progress
+                  const updatedItems = mission.items.map(i => ({
+                    ...i,
+                    found: i.id === it.id ? !checkedItems.has(it.id) : next.has(i.id),
+                  }));
+                  updateMission(mission.id, { items: updatedItems });
                 }} className="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 shrink-0" />
               <span className={`flex-1 ${checkedItems.has(it.id) ? 'line-through text-slate-400' : ''}`}>
                 {it.quantity}x {it.name}

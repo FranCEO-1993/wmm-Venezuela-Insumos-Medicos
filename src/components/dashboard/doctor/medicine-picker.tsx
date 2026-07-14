@@ -6,7 +6,7 @@ import TemplateManager from './template-manager';
 import { VirtualizedList } from '../../ui/VirtualizedList';
 import { PlusCircle, Search, X, Minus, Plus, MapPin, Phone, Store, MessageSquare } from 'lucide-react';
 import { addMedicineToTemplate } from '../../../lib/actions/doctor-actions';
-import { useDebounce } from 'use-debounce';
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { useSupplierDistances } from '../../../hooks/useSupplierDistances';
 import { generateSupplierAvailabilityLink } from '../../../lib/utils';
 
@@ -32,7 +32,7 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const [isSearching, setIsSearching] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showSuppliers, setShowSuppliers] = useState<string | null>(null);
-  const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
+    const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
 
   const { suppliers, isLoading: isLoadingSuppliers } = useSupplierDistances(null);
   const suppliersWithPhone = useMemo(() =>

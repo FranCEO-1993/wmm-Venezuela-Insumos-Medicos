@@ -12,7 +12,7 @@ import { usePersistedString } from '@/hooks/usePersistedState';
 import ShareMission from '@/components/ui/ShareMission';
 import { SORTED_HOSPITALS } from '@/lib/hospitals';
 import { Combobox, ComboBoxOption } from '@/components/ui/combobox';
-import { useDebounce } from 'use-debounce';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { missionRefId } from '@/lib/helpers';
 import { QuickRequest } from '@/components/dashboard/doctor/QuickRequest';
 import { getRecentQuickRequestItems } from '@/lib/actions/doctor-actions';
@@ -32,8 +32,8 @@ export default function ReceptorView({ showToast }: ViewProps) {
   const [cat, setCat] = useState<CategoryId | null>(null);
   const [formData, setFormData] = useState({ hospital: '', address: '', contactName: '', phone: '', extremeUrgency: false });
   const [localFormData, setLocalFormData] = useState(formData);
-  const [debouncedFormData] = useDebounce(localFormData, 300);
-  const [priority, setPriority] = useState<mission_priority>('medium');
+    const debouncedFormData = useDebouncedValue(localFormData, 300);
+    const [priority, setPriority] = useState<mission_priority>('medium');
   const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
@@ -63,8 +63,8 @@ export default function ReceptorView({ showToast }: ViewProps) {
     setInitialized(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearchQuery] = useDebounce(searchQuery, 300);
-  const [statusFilter, setStatusFilter] = useState<string>('todas');
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
+    const [statusFilter, setStatusFilter] = useState<string>('todas');
   const [recentItems, setRecentItems] = useState<string[]>([]);
   
   useEffect(() => {

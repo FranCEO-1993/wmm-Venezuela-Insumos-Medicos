@@ -42,6 +42,8 @@ export interface MissionItem {
   name: string;
   quantity: number;
   notes?: string;
+  /** Set to true when the Angel has confirmed finding this item */
+  found?: boolean;
 }
 
 export interface Mission {
@@ -65,6 +67,7 @@ export interface Mission {
     angelZelle?: string | null;
     angelNotes?: string | null;
     adminFeedback?: string | null;
+    admin_notes?: string | null;
     lat?: number;
     lng?: number;
     eta?: number;
