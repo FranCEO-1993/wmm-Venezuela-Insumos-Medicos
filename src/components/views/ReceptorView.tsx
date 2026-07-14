@@ -31,9 +31,8 @@ export default function ReceptorView({ showToast }: ViewProps) {
   const [step, setStep] = useState(1);
   const [cat, setCat] = useState<CategoryId | null>(null);
   const [formData, setFormData] = useState({ hospital: '', address: '', contactName: '', phone: '', extremeUrgency: false });
-  const [localFormData, setLocalFormData] = useState(formData);
-    const debouncedFormData = useDebouncedValue(localFormData, 300);
-    const [priority, setPriority] = useState<mission_priority>('medium');
+  const debouncedFormData = useDebouncedValue(formData, 300);
+  const [priority, setPriority] = useState<mission_priority>('medium');
   const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
@@ -43,7 +42,11 @@ export default function ReceptorView({ showToast }: ViewProps) {
   const [savedAddress, setSavedAddress] = usePersistedString('wmm_receptor_address', '');
   const [savedContactName, setSavedContactName] = usePersistedString('wmm_receptor_contact_name', '');
   const [initialized, setInitialized] = useState(false);
-  
+  const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
+  const [statusFilter, setStatusFilter] = useState<string>('todas');
+  const [recentItems, setRecentItems] = useState<string[]>([]);
+
   // Seed form from saved data on mount — one-time
   useEffect(() => {
     if (savedPhone || savedHospital || savedAddress || savedContactName) {
@@ -53,20 +56,10 @@ export default function ReceptorView({ showToast }: ViewProps) {
         hospital: savedHospital || prev.hospital,
         address: savedAddress || prev.address,
       }));
-      setLocalFormData(prev => ({
-        ...prev,
-        phone: savedPhone || prev.phone,
-        hospital: savedHospital || prev.hospital,
-        address: savedAddress || prev.address,
-      }));
     }
     setInitialized(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [searchQuery, setSearchQuery] = useState('');
-    const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
-    const [statusFilter, setStatusFilter] = useState<string>('todas');
-  const [recentItems, setRecentItems] = useState<string[]>([]);
-  
+
   useEffect(() => {
     async function fetchRecentItems() {
       const items = await getRecentQuickRequestItems();
@@ -74,10 +67,6 @@ export default function ReceptorView({ showToast }: ViewProps) {
     }
     fetchRecentItems();
   }, []);
-  
-  useEffect(() => {
-    setFormData(debouncedFormData);
-  }, [debouncedFormData]);
 
   // Persist hospital, address, contactName as they change (debounced to reduce writes)
   useEffect(() => {
@@ -137,10 +126,10 @@ export default function ReceptorView({ showToast }: ViewProps) {
       phone: lastMission.phone,
       extremeUrgency: lastMission.extremeUrgency,
     });
+    setPriority(lastMission.priority || 'medium');
     setStep(2);
     showToast('Formulario rellenado desde tu última solicitud');
   };
-
 
 
   const handleQuickSos = async (sos: typeof QUICK_SOS_ITEMS[number]) => {
@@ -295,17 +284,17 @@ export default function ReceptorView({ showToast }: ViewProps) {
             {step === 1 && (
               <div>
                 <div className="space-y-3 animate-in fade-in">
-                  <QuickRequest 
+                  <QuickRequest
                   recentItems={recentItems}
                   onRecentItemClick={(itemName) => {
                     setCat('medica');
                     setStep(2);
                     // Add the item to selectedItems after the picker loads
                     setTimeout(() => {
-                      setSelectedItems(prev => [...prev, { 
-                        id: Date.now().toString(), 
-                        name: itemName, 
-                        quantity: 1 
+                      setSelectedItems(prev => [...prev, {
+                        id: Date.now().toString(),
+                        name: itemName,
+                        quantity: 1
                       }]);
                     }, 100);
                     showToast(`Agregado: ${itemName}`);
@@ -502,164 +491,158 @@ export default function ReceptorView({ showToast }: ViewProps) {
                 <option value="rechazadas">Rechazadas</option>
               </select>
             </div>
-            {searchQuery || statusFilter !== 'todas' ? (
-              <p className="text-xs text-slate-500 flex items-center gap-1 flex-wrap">
-                Filtrado: {myMissions.length} de {myMissionsBase.length} alertas
-                <button
-                  onClick={() => { setSearchQuery(''); setStatusFilter('todas'); }}
-                  className="text-teal-600 font-bold hover:underline ml-1"
-                >
-                  Limpiar
-                </button>
-              </p>
-            ) : null}
-
-            {myMissions.length === 0 ? (
-              <div className="text-center p-10 bg-white border border-slate-200 rounded-2xl border-dashed space-y-2">
-                <Activity className="mx-auto text-slate-300" size={32}/>
-                <p className="text-slate-500 font-bold">Sin solicitudes aún</p>
-                <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">Crea tu primer SOS desde la pestaña "Nuevo SOS". Tus alertas aparecerán aquí para que les des seguimiento.</p>
+            {loading ? (
+              <div className="text-center py-20">
+                <Activity className="mx-auto text-teal-500 animate-spin" size={32} />
+                <p className="mt-4 text-slate-500">Cargando tus alertas...</p>
+              </div>
+            ) : myMissions.length === 0 ? (
+              <div className="pt-20 text-center">
+                <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><Search className="text-slate-400" /></div>
+                <h3 className="text-lg font-bold text-slate-700">No tienes alertas</h3>
+                <p className="text-sm text-slate-500">Crea una nueva alerta en la pestaña "Nuevo SOS".</p>
               </div>
             ) : (
-              myMissions.map(m => {
-                const isPending = m.status === 'pending_verification';
-                const isRejected = m.status === 'rejected';
-                const isEnRoute = m.status === 'en_route';
-                const isCompleted = m.status === 'completed' || m.status === 'delivery_confirmed';
-                const isConfirmed = m.status === 'delivery_confirmed';
-                const isAngelAssigned = m.status === 'angel_assigned';
-                const needsAcknowledgment = isAngelAssigned && !m.angel_acknowledged_at;
-                return (
-                  <div key={m.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                    <div className={`p-4 border-b border-slate-100 ${isPending ? 'bg-amber-50' : needsAcknowledgment ? 'bg-teal-50' : isEnRoute ? 'bg-blue-50' : isCompleted || isConfirmed ? 'bg-emerald-50' : isRejected ? 'bg-red-50' : 'bg-slate-50'}`}>
-                      <div className="flex justify-between items-start">
-                        <div><p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Estado Actual</p><p className="text-[9px] text-slate-400 font-mono tracking-wider">{missionRefId(m.id)}</p><h3 className={`font-black text-lg ${isPending ? 'text-amber-600' : needsAcknowledgment ? 'text-teal-600' : isEnRoute ? 'text-blue-600' : isCompleted ? 'text-emerald-600' : isConfirmed ? 'text-blue-700' : isRejected ? 'text-red-600' : 'text-slate-700'}`}>{isPending ? 'En Revisión (Admin)' : needsAcknowledgment ? '¡Ángel Asignado!' : isRejected ? 'Rechazada' : isEnRoute ? '¡ÁNGEL EN CAMINO!' : isCompleted ? 'Entregada' : isConfirmed ? 'Confirmada ✓' : 'Buscando Ángel...'}</h3></div>
-                        <ShareMission mission={m} onCopy={() => showToast('Resumen copiado al portapapeles')} />
-                      </div>
-                    </div>
-                    <div className="p-4">
-                      {m.extremeUrgency && <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3"><Siren size={20} className="text-red-500 shrink-0" /><p className="text-xs text-red-700 font-bold">Esta es una alerta de RIESGO VITAL INMINENTE y tiene prioridad sobre todas las demás.</p></div>}
-                      
-                      {needsAcknowledgment && (
-                        <div className="mb-3 p-3 bg-teal-50 border border-teal-200 rounded-xl flex items-center gap-3">
-                          <Zap size={20} className="text-teal-600 shrink-0" />
-                          <div className="flex-1">
-                            <p className="text-xs text-teal-800 font-bold">Ángel <span className="underline">{m.angelName}</span> ha aceptado tu misión.</p>
-                            <p className="text-xs text-teal-600">Revisa tu WhatsApp para coordinar.</p>
+              <div className="space-y-4">
+                {myMissions.map(mission => {
+                  const isCompleted = ['completed', 'delivery_confirmed'].includes(mission.status);
+                  const isRejected = mission.status === 'rejected';
+                  const isConfirmed = mission.status === 'delivery_confirmed';
+                  const isActive = ['active', 'pending_funds', 'funded', 'en_route'].includes(mission.status);
+                  const isPending = ['pending_verification', 'angel_assigned'].includes(mission.status);
+
+                  return (
+                    <div key={mission.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:border-slate-300 transition-colors">
+                      <div className="flex items-start justify-between gap-4 mb-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap mb-1">
+                            <span className={`text-xs font-bold px-2 py-1 rounded-full ${
+                              isCompleted ? 'bg-emerald-100 text-emerald-700' :
+                              isRejected ? 'bg-red-100 text-red-700' :
+                              isActive ? 'bg-blue-100 text-blue-700' :
+                              isPending ? 'bg-amber-100 text-amber-700' :
+                              'bg-slate-100 text-slate-600'
+                            }`}>
+                              {isCompleted ? 'Completada' :
+                              isRejected ? 'Rechazada' :
+                              isActive ? 'En Proceso' :
+                              isPending ? 'En Verificación' :
+                              'Abierta'}
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-mono">#{mission.id.slice(-4)}</span>
+                            <span className="text-[10px] text-slate-400">{mission.category}</span>
+                            {mission.extremeUrgency && (
+                              <span className="text-[10px] bg-red-100 text-red-600 font-bold px-2 py-0.5 rounded-full animate-pulse flex items-center gap-0.5">
+                                <Zap size={8} /> EXTREMA
+                              </span>
+                            )}
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              mission.priority === 'high' ? 'bg-red-100 text-red-600' :
+                              mission.priority === 'medium' ? 'bg-amber-100 text-amber-600' :
+                              'bg-slate-100 text-slate-500'
+                            }`}>
+                              {mission.priority === 'high' ? 'Alta' : mission.priority === 'medium' ? 'Normal' : 'Baja'}
+                            </span>
                           </div>
-                           <button onClick={() => updateMission(m.id, { angel_acknowledged_at: new Date().toISOString() }, 'Receptor notificado')} className="bg-teal-500 text-white text-xs font-bold px-3 py-2 rounded-lg hover:bg-teal-600 transition-colors">Entendido</button>
+                          <h3 className="font-bold text-slate-900 mb-1 truncate">{mission.hospital}</h3>
+                          <p className="text-sm text-slate-600 truncate">{mission.address}</p>
+                          <p className="text-xs text-slate-500 mt-1">{mission.contactName} · {mission.phone}</p>
+                        </div>
+                        <span className="text-[10px] text-slate-400 font-mono shrink-0">{missionRefId(mission.id)}</span>
+                      </div>
+
+                      <ul className="text-sm text-slate-700 space-y-1.5 mb-3">
+                        {mission.items.map((it) => (
+                          <li key={it.id} className="flex gap-2 items-center">
+                            <span className="bg-slate-100 px-2 py-0.5 rounded text-xs font-mono text-slate-600">{it.quantity}x</span>
+                            <span>{it.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {isPending && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+                          <p className="text-sm text-amber-700 font-semibold">En revisión de seguridad</p>
+                          <p className="text-xs text-amber-600 mt-1">Un administrador te contactará por WhatsApp para validar tu identidad.</p>
                         </div>
                       )}
 
-                      <div className="flex items-start gap-4">
-                        <div className="flex-1 pr-4">
-                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Insumos Solicitados</p>
-                          <ul className="list-disc list-inside text-sm text-slate-600 mt-1">
-                            {m.items.map(i => <li key={i.id}><span className="font-bold">{i.quantity}x</span> {i.name}</li>)}
-                          </ul>
-                        </div>
-                        <div className="w-28 shrink-0 flex flex-col items-center justify-center bg-slate-50 rounded-lg p-2">
-                          {(() => {
-                            const category = CATEGORIES[m.category as CategoryId];
-                            const CategoryIcon = category?.icon;
-                            return (
-                              <>
-                                <span className={`${category?.color} text-white p-3 rounded-xl mb-2`}>
-                                  {CategoryIcon && <CategoryIcon size={24} />}
-                                </span>
-                                <p className="text-xs text-center text-slate-500 font-bold">{category?.label}</p>
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                      
-                      <div className="h-px bg-slate-200 my-4" />
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Destino</p>
-                          <p className="font-bold text-slate-800">{m.hospital}</p>
-                          <p className="text-xs text-slate-500">{m.address}</p>
-                        </div>
-                        {m.angelName && (
-                           <div>
-                             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Ángel Asignado</p>
-                             <p className="font-bold text-slate-800">{m.angelName}</p>
-                             {/* Show item-finding progress when Angel is actively purchasing */}
-                             {!isCompleted && !isRejected && m.items.filter(i => i.found).length > 0 && (
-                               <div className="mt-2 flex items-center gap-1.5 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2">
-                                 <CheckCircle size={14} className="text-teal-600 shrink-0" />
-                                 <span className="text-xs text-teal-700 font-bold">
-                                   {m.items.filter(i => i.found).length}/{m.items.length} insumos encontrados
-                                 </span>
-                               </div>
-                             )}
-                             {isEnRoute && (
-                               <div className="mt-2 space-y-1.5">
-                                 <Callout variant="info">El Ángel está en camino para entregar los insumos.</Callout>
-                                 {m.angel_phone && (
-                                   <div className="flex gap-1.5 mt-2">
-                                     <a
-                                       href={`tel:${m.angel_phone.replace(/\D/g, '')}`}
-                                       className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold bg-blue-500 text-white rounded-xl py-2 hover:bg-blue-600 transition-colors"
-                                     >
-                                       <Phone size={14} /> Llamar
-                                     </a>
-                                     <a
-                                       href={`https://wa.me/${m.angel_phone.replace(/\D/g, '')}?text=${encodeURIComponent('Hola, soy el receptor de la misión. ¿Cómo vamos?')}`}
-                                       target="_blank"
-                                       rel="noopener noreferrer"
-                                       className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold bg-green-500 text-white rounded-xl py-2 hover:bg-green-600 transition-colors"
-                                     >
-                                       <MessageSquareText size={14} /> WhatsApp
-                                     </a>
-                                   </div>
-                                 )}
-                               </div>
-                             )}
-                           </div>
-                           )}
-                           </div>
-
-                        {isCompleted && (
-                          <div className="mt-4 flex gap-2">
-                            {!isConfirmed && (
-                              <button 
-                                onClick={async () => {
-                                  await updateMission(m.id, { status: 'delivery_confirmed' }, 'Entrega confirmada por receptor');
-                                  showToast('¡Gracias por confirmar!', 'success');
-                                }}
-                                className="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2"
-                              >
-                                <CheckCircle size={16} /> Confirmar Entrega
-                              </button>
-                              )}
-                              <button onClick={() => handleEditResend(m)} disabled={submitting} className="flex-1 text-sm text-teal-600 font-bold flex items-center justify-center gap-1 bg-teal-50 border border-teal-200 rounded-xl py-2.5 hover:bg-teal-100 transition-colors disabled:opacity-50">
-                              <Send size={14}/> Re-solicitar
-                              </button>
-                              </div>
-                        )}
-                        {isRejected && (
-                          <div className="mt-4 w-full">
-                            <Callout variant="warning">
-                              <>
-                                <p className="font-bold mb-1">Razón del Rechazo</p>
-                                {m.admin_notes || m.adminFeedback || 'El administrador no dejó una nota.'}
-                              </>
-                            </Callout>
-                            <div className="flex gap-2 mt-2">
-                              <button onClick={() => handleEditResend(m)} className="flex-1 text-sm text-teal-600 font-bold flex items-center justify-center gap-1 bg-teal-50 border border-teal-200 rounded-xl py-2.5 hover:bg-teal-100 transition-colors"><Send size={14}/> Corregir y Reenviar</button>
-                              <button onClick={() => handleReRequest(m)} disabled={submitting} className="flex-1 text-sm text-emerald-600 font-bold flex items-center justify-center gap-1 bg-emerald-50 border border-emerald-200 rounded-xl py-2.5 hover:bg-emerald-100 transition-colors disabled:opacity-50">
-                                <Send size={14}/> Re-enviar igual
-                              </button>
+                      {isActive && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <div className="bg-blue-500 text-white rounded-lg p-2"><Activity size={16} /></div>
+                            <h4 className="text-sm font-bold text-blue-700">Ángel en misión</h4>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3 text-sm">
+                            <div>
+                              <p className="text-blue-600 font-bold">{mission.angelName || 'Asignado...'}</p>
+                              <p className="text-xs text-blue-500">Ángel asignado</p>
+                            </div>
+                            <div>
+                              <p className="text-blue-600 font-bold">${mission.cost || '—'}</p>
+                              <p className="text-xs text-blue-500">Costo estimado</p>
                             </div>
                           </div>
-                        )}
-                      </div>
+                          {mission.angel_phone && (
+                            <div className="flex gap-2 mt-3">
+                              <a
+                                href={`tel:${mission.angel_phone.replace(/\D/g, '')}`}
+                                className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold bg-blue-500 text-white rounded-xl py-2 hover:bg-blue-600 transition-colors"
+                              >
+                                <Phone size={14} /> Llamar
+                              </a>
+                              <a
+                                href={`https://wa.me/${mission.angel_phone.replace(/\D/g, '')}?text=${encodeURIComponent('Hola, soy el receptor de la misión. ¿Cómo vamos?')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold bg-green-500 text-white rounded-xl py-2 hover:bg-green-600 transition-colors"
+                              >
+                                <MessageSquareText size={14} /> WhatsApp
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {isCompleted && (
+                        <div className="mt-4 flex gap-2">
+                          {!isConfirmed && (
+                            <button
+                              onClick={async () => {
+                                await updateMission(mission.id, { status: 'delivery_confirmed' }, 'Entrega confirmada por receptor');
+                                showToast('¡Gracias por confirmar!', 'success');
+                              }}
+                              className="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2"
+                            >
+                              <CheckCircle size={16} /> Confirmar Entrega
+                            </button>
+                          )}
+                          <button onClick={() => handleEditResend(mission)} disabled={submitting} className="flex-1 text-sm text-teal-600 font-bold flex items-center justify-center gap-1 bg-teal-50 border border-teal-200 rounded-xl py-2.5 hover:bg-teal-100 transition-colors disabled:opacity-50">
+                          <Send size={14}/> Re-solicitar
+                          </button>
+                        </div>
+                      )}
+
+                      {isRejected && (
+                        <div className="mt-4 w-full">
+                          <Callout variant="warning">
+                            <>
+                              <p className="font-bold mb-1">Razón del Rechazo</p>
+                              {mission.admin_notes || mission.adminFeedback || 'El administrador no dejó una nota.'}
+                            </>
+                          </Callout>
+                          <div className="flex gap-2 mt-2">
+                            <button onClick={() => handleEditResend(mission)} className="flex-1 text-sm text-teal-600 font-bold flex items-center justify-center gap-1 bg-teal-50 border border-teal-200 rounded-xl py-2.5 hover:bg-teal-100 transition-colors"><Send size={14}/> Corregir y Reenviar</button>
+                            <button onClick={() => handleReRequest(mission)} disabled={submitting} className="flex-1 text-sm text-emerald-600 font-bold flex items-center justify-center gap-1 bg-emerald-50 border border-emerald-200 rounded-xl py-2.5 hover:bg-emerald-100 transition-colors disabled:opacity-50">
+                              <Send size={14}/> Re-enviar igual
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                )
-              })
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
