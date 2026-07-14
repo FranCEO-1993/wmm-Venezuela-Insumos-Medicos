@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { DollarSign, Send, CheckCircle, MessageSquareText, XCircle, PackageX, ChevronDown, ChevronUp, Search, Target, Zap, Trophy } from 'lucide-react';
 import Tooltip, { InlineHelp } from '../../../ui/Tooltip';
 import { Combobox } from '../../../ui/combobox';
 import SupplierNearby from '../supplier-nearby';
-import { generateWaLink, getSmartSupplierMatches, generateSupplierAvailabilityLink } from '../../../../lib/utils';
+import { generateWaLink, getSmartSupplierMatches, generateSupplierAvailabilityLink, generateSupplierAvailabilityLinks } from '../../../../lib/utils';
 import { useSupplierOptions, useNearestSuppliersWithPhone, useSupplierDistances } from '../../../../hooks/useSupplierDistances';
 import { usePersistedString } from '../../../../hooks/usePersistedState';
 import type { Mission, ViewProps, Supplier } from '../../../../lib/types';
@@ -113,20 +113,49 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
   };
 
   const abortMission = (id: string) => {
-      updateMission(id, { status: 'open', angelName: null, cost: null, adminFeedback: null }, 'Misión abortada por el Ángel');
-      setShowAbortConfirm(false);
-      showToast('Misión liberada para otro Ángel');
-  };
+        updateMission(id, { status: 'open', angelName: null, cost: null, adminFeedback: null }, 'Misión abortada por el Ángel');
+        setShowAbortConfirm(false);
+        showToast('Misión liberada para otro Ángel');
+    };
 
-  useEffect(() => {
-    setCheckedItems(new Set());
-  }, [mission.id]);
+    // Quick Stock Check: one-tap WhatsApp to nearest 3 verified pharmacies with mission items pre-filled
+    const handleQuickStockCheck = useCallback(() => {
+          if (!location || !angelName) return;
 
-  // The rest of the JSX remains the same, but it's driven by the new hooks.
-  // I will return the full component code to be safe.
+          const missionItems = mission.items.map(i => i.name);
+          if (!missionItems.length) return;
+
+          const verifiedSuppliers = allSupplierDistances
+            .filter(s => s.is_verified && s.phone)
+            .sort((a, b) => (a.distance ?? Number.MAX_SAFE_INTEGER) - (b.distance ?? Number.MAX_SAFE_INTEGER))
+            .slice(0, 3);
+
+          if (!verifiedSuppliers.length) {
+            showToast('No hay farmacias verificadas con teléfono cerca', 'error');
+            return;
+          }
+
+          const links = generateSupplierAvailabilityLinks(
+            verifiedSuppliers.map(s => ({ name: s.name, phone: s.phone! })),
+            missionItems,
+            mission.id,
+            angelName
+          );
+
+          // Open all 3 WhatsApp links
+          links.forEach(({ url }) => window.open(url, '_blank'));
+          showToast(`Abriendo WhatsApp con ${links.length} farmacias cercanas...`);
+        }, [location, angelName, mission.items, mission.id, allSupplierDistances, showToast]);
+
+    useEffect(() => {
+      setCheckedItems(new Set());
+    }, [mission.id]);
+
+    // The rest of the JSX remains the same, but it's driven by the new hooks.
+    // I will return the full component code to be safe.
   
-  return (
-    <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm animate-in fade-in">
+    return (
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm animate-in fade-in">
         <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <p className="text-[10px] text-slate-400 uppercase font-bold mb-2 tracking-widest flex items-center gap-1">
               {checkedItems.size > 0 && (
@@ -322,25 +351,35 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
                                           Score: {match.matchScore}
                                         </span>
                                         {match.matchedSpecializations?.length && (
-                                          <span className="text-[9px] bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded">
-                                            {match.matchedSpecializations[0]}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-                                    {waLink && (
-                                      <div className="flex items-center justify-center">
-                                        <MessageSquareText size={20} className="text-green-500" />
-                                      </div>
-                                    )}
-                                  </a>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
+                                                                                  <span className="text-[9px] bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded">
+                                                                                    {match.matchedSpecializations[0]}
+                                                                                  </span>
+                                                                                )}
+                                                                              </div>
+                                                                            </div>
+                                                                            {waLink && (
+                                                                              <div className="flex items-center justify-center">
+                                                                                <MessageSquareText size={20} className="text-green-500" />
+                                                                              </div>
+                                                                            )}
+                                                                          </a>
+                                                                        );
+                                                                      })}
+                                                                    </div>
+                                                                  </div>
+                                                                )}
 
-                        <div>
+                                                                {/* Quick Stock Check Button */}
+                                                                {location && angelName && allSupplierDistances.some(s => s.is_verified && s.phone) && (
+                                                                  <button
+                                                                    onClick={handleQuickStockCheck}
+                                                                    className="w-full bg-teal-600 hover:bg-teal-500 text-white font-bold py-3 rounded-xl mt-4 flex items-center justify-center gap-2 transition-colors shadow-sm"
+                                                                  >
+                                                                    <Zap size={18} /> Verificar Stock en 3 Farmacias Cercanas (WhatsApp)
+                                                                  </button>
+                                                                )}
+
+                                                                <div>
                 <label className="text-xs font-bold text-slate-500 uppercase">2. Monto Exacto a Pagar (USD) <Tooltip text="..." style="help"/></label>
                 <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-300 mt-1 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 transition-colors"><DollarSign className="text-emerald-500 ml-2" /><input type="number" value={costInput} onChange={e => setCostInput(e.target.value)} placeholder="0.00" className="w-full bg-transparent p-2 text-slate-900 font-black text-2xl outline-none placeholder:text-slate-300" /></div>
             </div>
