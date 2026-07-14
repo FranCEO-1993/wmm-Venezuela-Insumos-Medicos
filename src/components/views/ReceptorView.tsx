@@ -14,9 +14,9 @@ import { HOSPITALS, SORTED_HOSPITALS } from '@/lib/hospitals';
 import { Combobox, ComboBoxOption } from '@/components/ui/combobox';
 import { useDebounce } from 'use-debounce';
 import { missionRefId } from '@/lib/helpers';
-
-import QuickRequest from '@/components/dashboard/doctor/QuickRequest';
+import { QuickRequest } from '@/components/dashboard/doctor/QuickRequest';
 import { getRecentQuickRequestItems } from '@/lib/actions/doctor-actions';
+import { QUICK_SOS_ITEMS } from '@/lib/constants/quick-sos-items';
 
 const RECEPTOR_PHONE_KEY = 'wmm_receptor_phone';
 
@@ -31,6 +31,8 @@ export default function ReceptorView({ showToast }: ViewProps) {
   const [step, setStep] = useState(1);
   const [cat, setCat] = useState<CategoryId | null>(null);
   const [formData, setFormData] = useState({ hospital: '', address: '', contactName: '', phone: '', extremeUrgency: false });
+  const [localFormData, setLocalFormData] = useState(formData);
+  const [debouncedFormData] = useDebounce(localFormData, 300);
   const [priority, setPriority] = useState<mission_priority>('medium');
   const [selectedItems, setSelectedItems] = useState<SelectedItem[]>([]);
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
@@ -50,6 +52,10 @@ export default function ReceptorView({ showToast }: ViewProps) {
     fetchRecentItems();
   }, []);
   
+  useEffect(() => {
+    setFormData(debouncedFormData);
+  }, [debouncedFormData]);
+
   const trackedPhone = formData.phone || savedPhone;
   const { missions, updateMission, loading } = useMissions({ initialStatus: trackedPhone ? undefined : DEFAULT_STATUS });
   const myMissionsBase = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
@@ -103,28 +109,7 @@ export default function ReceptorView({ showToast }: ViewProps) {
     showToast('Formulario rellenado desde tu última solicitud');
   };
 
-  const QUICK_SOS_ITEMS = [
-      { name: 'Adrenalina 1mg/ml', items: ['5 x Adrenalina 1mg/ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Atropina 1mg', items: ['5 x Atropina 1mg'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Amiodarona 150mg', items: ['3 x Amiodarona 150mg/3ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Dopamina 200mg', items: ['5 x Dopamina 200mg/5ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Norepinefrina 4mg', items: ['5 x Norepinefrina 4mg/4ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Fentanilo 50mcg/ml', items: ['5 x Fentanilo 50mcg/ml 2ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Midazolam 5mg/ml', items: ['5 x Midazolam 5mg/ml 2ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Propofol 1%', items: ['3 x Propofol 1% 20ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Rocuronio 50mg', items: ['5 x Rocuronio 50mg/5ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Succinilcolina 100mg', items: ['5 x Succinilcolina 100mg/2ml'], category: 'medica' as CategoryId, urgency: true },
-      { name: 'Ceftriaxona 1g', items: ['5 x Ceftriaxona 1g IV'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Meropenem 1g', items: ['3 x Meropenem 1g IV'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Vancomicina 500mg', items: ['3 x Vancomicina 500mg IV'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Solución Fisiológica 500ml', items: ['3 x Solución Fisiológica 0.9% 500ml'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Ringer Lactato 500ml', items: ['3 x Ringer Lactato 500ml'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Glucosa 5% 500ml', items: ['3 x Glucosa 5% 500ml'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Hidrocortisona 100mg', items: ['5 x Hidrocortisona 100mg IV'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Metilprednisolona 500mg', items: ['3 x Metilprednisolona 500mg IV'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Furosemida 20mg', items: ['5 x Furosemida 20mg/2ml IV'], category: 'medica' as CategoryId, urgency: false },
-      { name: 'Ondansetrón 4mg', items: ['5 x Ondansetrón 4mg/2ml IV'], category: 'medica' as CategoryId, urgency: false },
-    ];
+
 
   const handleQuickSos = async (sos: typeof QUICK_SOS_ITEMS[number]) => {
     if (submitting) return;
@@ -608,18 +593,18 @@ export default function ReceptorView({ showToast }: ViewProps) {
                               >
                                 <CheckCircle size={16} /> Confirmar Entrega
                               </button>
-                            )}
-                            <button onClick={() => handleReRequest(m)} disabled={submitting} className="flex-1 text-sm text-teal-600 font-bold flex items-center justify-center gap-1 bg-teal-50 border border-teal-200 rounded-xl py-2.5 hover:bg-teal-100 transition-colors disabled:opacity-50">
+                              )}
+                              <button onClick={() => handleEditResend(m)} disabled={submitting} className="flex-1 text-sm text-teal-600 font-bold flex items-center justify-center gap-1 bg-teal-50 border border-teal-200 rounded-xl py-2.5 hover:bg-teal-100 transition-colors disabled:opacity-50">
                               <Send size={14}/> Re-solicitar
-                            </button>
-                          </div>
+                              </button>
+                              </div>
                         )}
                         {isRejected && (
                           <div className="mt-4 w-full">
                             <Callout variant="warning">
                               <>
                                 <p className="font-bold mb-1">Razón del Rechazo</p>
-                                {m.adminFeedback || 'El administrador no dejó una nota.'}
+                                {m.admin_notes || m.adminFeedback || 'El administrador no dejó una nota.'}
                               </>
                             </Callout>
                             <div className="flex gap-2 mt-2">

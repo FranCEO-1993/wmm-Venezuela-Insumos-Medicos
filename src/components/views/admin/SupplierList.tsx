@@ -31,7 +31,7 @@ export default function SupplierList({ showToast }: ViewProps) {
   }, []);
 
   const renderSupplier = (supplier: Supplier) => (
-    <div key={supplier.name} className={`bg-white border rounded-lg p-4 h-full flex flex-col justify-center ${supplier.is_verified ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
+    <div className={`bg-white border rounded-lg p-4 h-full flex flex-col justify-center ${supplier.is_verified ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
         <div className="flex items-start justify-between">
           <div className="flex-1 min-w-0">
             <h2 className="font-bold text-slate-800 flex items-center gap-2">
@@ -122,7 +122,7 @@ export default function SupplierList({ showToast }: ViewProps) {
         items={filteredSuppliers}
         renderItem={renderSupplier}
         itemHeight={112}
-        containerHeight={800}
+        containerHeight={500}
         itemKey={(item) => item.name}
         className="space-y-3"
       />

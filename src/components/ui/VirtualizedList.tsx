@@ -1,12 +1,14 @@
 'use client';
 
-import { useRef, useState, useEffect, useMemo, useCallback } from 'react';
+import { useRef, useState, useMemo, useCallback } from 'react';
 import { cn } from '@/lib/utils';
 
 interface VirtualizedListProps<T> {
   items: T[];
   renderItem: (item: T, index: number) => React.ReactNode;
-  itemHeight: number;
+  /** Either provide getItemHeight or itemHeight (constant height). */
+  getItemHeight?: (index: number) => number;
+  itemHeight?: number;
   containerHeight: number;
   overscan?: number;
   className?: string;
@@ -16,6 +18,7 @@ interface VirtualizedListProps<T> {
 export function VirtualizedList<T>({
   items,
   renderItem,
+  getItemHeight,
   itemHeight,
   containerHeight,
   overscan = 5,
@@ -25,21 +28,54 @@ export function VirtualizedList<T>({
   const [scrollTop, setScrollTop] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const getHeight = useMemo(() => {
+    const fn = getItemHeight ?? ((_: number) => itemHeight ?? 44);
+    return fn;
+  }, [getItemHeight, itemHeight]);
+
+  const { itemOffsets, totalHeight } = useMemo(() => {
+    let total = 0;
+    const offsets = items.map((_, index) => {
+      const height = getHeight(index);
+      const offset = total;
+      total += height;
+      return offset;
+    });
+    return { itemOffsets: offsets, totalHeight: total };
+  }, [items, getHeight]);
+
   const visibleRange = useMemo(() => {
-    const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
-    const endIndex = Math.min(
-      items.length - 1,
-      Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan
-    );
+    let startIndex = 0;
+    let endIndex = items.length - 1;
+
+    for(let i = 0; i < items.length; i++) {
+        if (itemOffsets[i] + getHeight(i) > scrollTop) {
+            startIndex = i;
+            break;
+        }
+    }
+
+    for(let i = startIndex; i < items.length; i++) {
+        if (itemOffsets[i] > scrollTop + containerHeight) {
+            endIndex = i;
+            break;
+        }
+    }
+
+    startIndex = Math.max(0, startIndex - overscan);
+    endIndex = Math.min(items.length - 1, endIndex + overscan);
+
     return { startIndex, endIndex };
-  }, [scrollTop, itemHeight, containerHeight, items.length, overscan]);
+  }, [scrollTop, containerHeight, items.length, overscan, itemOffsets, getHeight]);
 
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     setScrollTop(e.currentTarget.scrollTop);
   }, []);
 
-  const totalHeight = items.length * itemHeight;
-  const offsetY = visibleRange.startIndex * itemHeight;
+  const visibleItems = useMemo(() => {
+    return items.slice(visibleRange.startIndex, visibleRange.endIndex + 1);
+  }, [items, visibleRange]);
+
 
   return (
     <div
@@ -49,24 +85,26 @@ export function VirtualizedList<T>({
       className={cn('relative', className)}
     >
       <div style={{ height: totalHeight, position: 'relative' }}>
-        <div
-          style={{
-            transform: `translateY(${offsetY}px)`,
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-          }}
-        >
-          {items.slice(visibleRange.startIndex, visibleRange.endIndex + 1).map((item, index) => (
-            <div
-              key={itemKey(item)}
-              style={{ height: itemHeight, position: 'relative' }}
-            >
-              {renderItem(item, visibleRange.startIndex + index)}
-            </div>
-          ))}
-        </div>
+        {visibleItems.map((item, i) => {
+            const index = visibleRange.startIndex + i;
+            const offsetY = itemOffsets[index];
+            const height = getHeight(index);
+            return (
+                <div
+                key={itemKey(item)}
+                style={{
+                    transform: `translateY(${offsetY}px)`,
+                    height: height,
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                }}
+                >
+                {renderItem(item, index)}
+                </div>
+            )
+        })}
       </div>
     </div>
   );

@@ -40,17 +40,16 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
     [suppliers]
   );
 
+  // Pre-fetch all medicines on component mount for a faster search experience.
+  useEffect(() => {
+    getMedicines().then(setMedicines);
+  }, []);
+
   useEffect(() => {
     setIsSearching(searchTerm !== debouncedSearchTerm);
   }, [searchTerm, debouncedSearchTerm]);
 
   const categories = useMemo(() => Object.keys(medicines), [medicines]);
-
-  useEffect(() => {
-    if (debouncedSearchTerm.length >= 3 && Object.keys(medicines).length === 0) {
-      getMedicines().then(setMedicines);
-    }
-  }, [debouncedSearchTerm, medicines]);
 
   const filteredMedicines = useMemo(() => {
     if (!debouncedSearchTerm) return medicines;
@@ -304,10 +303,10 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
         {flattenedMedicines.length > 0 && (
             <VirtualizedList
               items={flattenedMedicines}
-              renderItem={renderMedicineItem}
+              renderItem={(item) => renderMedicineItem(item as Medicine)}
               itemHeight={44}
               containerHeight={240}
-              itemKey={(item) => item.id.toString()}
+              itemKey={(item) => (item as Medicine).id.toString()}
               className="p-3"
             />
         )}
