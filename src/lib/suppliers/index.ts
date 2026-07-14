@@ -16,6 +16,7 @@ import { LA_ESPERANZA_SUPPLIERS } from './la-esperanza';
 import { SUMINISTROS_GASES_SUPPLIERS } from './suministros-gases';
 import { ORTOPEDICOS_SUPPLIERS } from './ortopedicos';
 import { LABORATORIOS_SUPPLIERS } from './laboratorios';
+import { FARMAKET_SUPPLIERS } from './farmarket';
 
 export const ALL_SUPPLIERS = [
   ...FARMATODO_SUPPLIERS,
@@ -36,6 +37,7 @@ export const ALL_SUPPLIERS = [
   ...SUMINISTROS_GASES_SUPPLIERS,
   ...ORTOPEDICOS_SUPPLIERS,
   ...LABORATORIOS_SUPPLIERS,
+  ...FARMAKET_SUPPLIERS,
 ];
 
 export {
@@ -57,4 +59,5 @@ export {
   SUMINISTROS_GASES_SUPPLIERS,
   ORTOPEDICOS_SUPPLIERS,
   LABORATORIOS_SUPPLIERS,
+  FARMAKET_SUPPLIERS,
 };

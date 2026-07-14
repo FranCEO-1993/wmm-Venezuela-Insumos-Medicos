@@ -1,6 +1,5 @@
 "use client";
-
-import { useState, useTransition } from 'react';
+import { memo, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import type { MissionItem, Supplier } from '@/lib/types';
 import { reportStockForSupplier } from '@/app/actions';
@@ -12,7 +11,7 @@ interface SupplierCardProps {
   angelName: string;
 }
 
-export default function SupplierCard({ missionId, missionItems, supplier, angelName }: SupplierCardProps) {
+const SupplierCard = memo(function SupplierCard({ missionId, missionItems, supplier, angelName }: SupplierCardProps) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -44,4 +43,6 @@ export default function SupplierCard({ missionId, missionItems, supplier, angelN
       </form>
     </div>
   );
-}
+});
+
+export default SupplierCard;
