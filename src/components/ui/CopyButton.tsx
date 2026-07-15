@@ -6,9 +6,10 @@ import { cn } from '@/lib/utils';
 
 interface CopyButtonProps extends React.HTMLAttributes<HTMLButtonElement> {
   textToCopy: string;
+  children?: React.ReactNode;
 }
 
-export default function CopyButton({ textToCopy, className, ...props }: CopyButtonProps) {
+export default function CopyButton({ textToCopy, children, className, ...props }: CopyButtonProps) {
   const [hasCopied, setHasCopied] = useState(false);
 
   const handleCopy = () => {
@@ -28,8 +29,12 @@ export default function CopyButton({ textToCopy, className, ...props }: CopyButt
       )}
       {...props}
     >
-      {hasCopied ? <Check size={18} className="text-emerald-500" /> : <Copy size={18} />}
-      {hasCopied ? 'Copiado' : 'Copiar Dir.'}
+      {hasCopied ? (
+        <Check size={18} className="text-emerald-500" />
+      ) : (
+        children || <Copy size={18} />
+      )}
+      {!children && (hasCopied ? 'Copiado' : 'Copiar Dir.')}
     </button>
   );
 }

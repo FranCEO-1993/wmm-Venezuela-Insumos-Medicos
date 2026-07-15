@@ -16,6 +16,8 @@ import MissionCardSkeleton from './MissionCardSkeleton';
 import { useMissions } from '@/hooks/useMissions';
 import DashboardSkeleton from './DashboardSkeleton';
 import { VirtualizedList } from '@/components/ui/VirtualizedList';
+import { SUPPLIERS } from '@/lib/suppliers';
+import { isSupplierOpenNow } from '@/lib/utils';
 
 export default function MissionDashboard({ showToast }: ViewProps) {
   const { missions, updateMission, loading, fetchMore, hasMore } = useMissions();
@@ -414,6 +416,44 @@ export default function MissionDashboard({ showToast }: ViewProps) {
               )}
               </>
               )}
+              </div>
+
+              {/* Supplier Intelligence — compact dashboard widget */}
+              <div className="bg-gradient-to-br from-slate-50 to-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <h2 className="text-sm font-bold text-indigo-600 mb-4 flex items-center gap-2 uppercase tracking-wide">
+                  <Store size={18} /> Inteligencia de Proveedores
+                </h2>
+                {(() => {
+                  const verified = SUPPLIERS.filter(s => s.is_verified).length;
+                  const total = SUPPLIERS.length;
+                  const openNow = SUPPLIERS.filter(s => isSupplierOpenNow(s.hours)).length;
+                  const chains = new Set(SUPPLIERS.map(s => s.chain).filter(Boolean)).size;
+                  const havePhone = SUPPLIERS.filter(s => s.phone).length;
+                  return (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                      <div className="bg-white rounded-xl border border-slate-200 p-3 text-center">
+                        <p className="text-lg font-black text-slate-900">{total}</p>
+                        <p className="text-[10px] text-slate-500 uppercase font-bold">Total</p>
+                      </div>
+                      <div className="bg-emerald-50 rounded-xl border border-emerald-200 p-3 text-center">
+                        <p className="text-lg font-black text-emerald-700">{verified}</p>
+                        <p className="text-[10px] text-emerald-600 uppercase font-bold">Verificados</p>
+                      </div>
+                      <div className="bg-green-50 rounded-xl border border-green-200 p-3 text-center">
+                        <p className="text-lg font-black text-green-700">{openNow}</p>
+                        <p className="text-[10px] text-green-600 uppercase font-bold">Abiertos ahora</p>
+                      </div>
+                      <div className="bg-teal-50 rounded-xl border border-teal-200 p-3 text-center">
+                        <p className="text-lg font-black text-teal-700">{chains}</p>
+                        <p className="text-[10px] text-teal-600 uppercase font-bold">Cadenas</p>
+                      </div>
+                      <div className="bg-blue-50 rounded-xl border border-blue-200 p-3 text-center">
+                        <p className="text-lg font-black text-blue-700">{havePhone}</p>
+                        <p className="text-[10px] text-blue-600 uppercase font-bold">WhatsApp</p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="h-px w-full bg-slate-200"></div>

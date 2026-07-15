@@ -49,13 +49,13 @@ export const OpenMissionCard = memo(function OpenMissionCard({
   const smartSupplierMatches = React.useMemo(() => {
     if (!location) return [];
     return getSmartSupplierMatches(
-      missionItemNames,
-      location.lat,
-      location.lng,
-      m.lat ?? undefined,
-      m.lng ?? undefined,
-      SUPPLIERS
-    );
+          missionItemNames,
+          location.lat,
+          location.lng,
+          m.lat ?? undefined,
+          m.lng ?? undefined,
+          SUPPLIERS as Supplier[]
+        );
   }, [location, missionItemNames, m.lat, m.lng]);
 
   // Combine parent-provided smartMatches (nearest verified) with our smart matches

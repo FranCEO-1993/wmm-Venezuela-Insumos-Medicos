@@ -7,7 +7,7 @@ import { reportStockForSupplier } from '@/app/actions';
 interface SupplierCardProps {
   missionId: string;
   missionItems: MissionItem[];
-  supplier: Supplier;
+  supplier: Omit<Supplier, "is_stale">;
   angelName: string;
 }
 

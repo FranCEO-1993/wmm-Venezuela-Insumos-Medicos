@@ -6,7 +6,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { VirtualizedList } from '@/components/ui/VirtualizedList';
 import { Search, X, Store, CheckCircle, ShieldCheck, MapPin, Loader2 } from 'lucide-react';
 import WaButton from '@/components/ui/WaButton';
-import { mapsDirectionsUrl } from '@/lib/utils';
+import { mapsDirectionsUrl, isSupplierOpenNow } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 export default function SupplierList({ showToast }: ViewProps) {
@@ -24,8 +24,10 @@ export default function SupplierList({ showToast }: ViewProps) {
       limit: 1000 // Fetch a large number as we are virtualizing the list
     });
 
-  const renderSupplier = (supplier: any) => (
-    <div className={`bg-white border rounded-lg p-4 h-full flex flex-col justify-center ${supplier.is_verified ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
+  const renderSupplier = (supplier: any) => {
+    const openNow = isSupplierOpenNow(supplier.hours);
+    return (
+      <div className={`bg-white border rounded-lg p-4 h-full flex flex-col justify-center ${supplier.is_verified ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
         <div className="flex items-start justify-between">
           <div className="flex-1 min-w-0">
             <h2 className="font-bold text-slate-800 flex items-center gap-2">
@@ -35,6 +37,14 @@ export default function SupplierList({ showToast }: ViewProps) {
                 <ShieldCheck size={14} className="text-slate-300 shrink-0" />
               )}
               <span className="truncate">{supplier.name}</span>
+              {openNow ? (
+                <span className="ml-auto flex items-center gap-1 text-[9px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.5 rounded-full">
+                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                  Abierto
+                </span>
+              ) : supplier.hours === '24h' ? (
+                <span className="ml-auto text-[9px] bg-blue-100 text-blue-600 font-bold px-1.5 py-0.5 rounded-full">24h</span>
+              ) : null}
             </h2>
             <p className="text-sm text-slate-600 mt-1">{supplier.address}</p>
             <div className="flex flex-wrap gap-2 mt-2">
@@ -66,8 +76,9 @@ export default function SupplierList({ showToast }: ViewProps) {
           </div>
         </div>
       </div>
-  );
-  
+    );
+  };
+
   const ListSkeleton = () => (
     <div className="space-y-3">
       {[...Array(5)].map((_, i) => (
@@ -81,7 +92,7 @@ export default function SupplierList({ showToast }: ViewProps) {
         </div>
       ))}
     </div>
-  )
+  );
 
   return (
     <div className="p-4">

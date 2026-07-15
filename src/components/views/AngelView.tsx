@@ -8,7 +8,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useTabBadge } from '@/hooks/useTabBadge';
 import { useMissions } from '@/hooks/useMissions';
 import { claimMission } from '@/lib/services/rpc-service';
-import { calculateDistance, generateWaLink, generateSupplierAvailabilityLink, mapsDirectionsUrl, findNearestN, findNearest } from '@/lib/utils';
+import { calculateDistance, generateWaLink, generateSupplierAvailabilityLink, mapsDirectionsUrl, findNearestN, findNearest, isSupplierOpenNow } from '@/lib/utils';
 import WaButton from '@/components/ui/WaButton';
 import { OpenMissionCard, MissionHistoryCard } from '@/components/dashboard/angel/mission-cards';
 import ActiveMissionWorkflow from '@/components/dashboard/angel/ActiveMissionWorkflow';
@@ -36,11 +36,23 @@ function MissionCardSkeleton() {
   );
 }
 
-const SupplierCard = memo(({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
+const SupplierCard = memo(({ supplier }: { supplier: typeof SUPPLIERS[0] }) => {
+  const openNow = isSupplierOpenNow(supplier.hours);
+  return (
   <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
     <div className="flex items-center mb-2">
       <Store className="w-5 h-5 text-slate-500 mr-3" />
       <h3 className="font-bold text-slate-800">{supplier.name}</h3>
+      {openNow ? (
+        <span className="ml-auto flex items-center gap-1 text-[10px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full">
+          <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+          Abierto
+        </span>
+      ) : (
+        <span className="ml-auto text-[10px] bg-slate-100 text-slate-400 font-medium px-2 py-0.5 rounded-full">
+          {supplier.hours === '24h' ? '24h' : supplier.hours === 'business' ? 'Horario comercial' : ''}
+        </span>
+      )}
     </div>
     <p className="text-sm text-slate-600 pl-8">{supplier.address}</p>
     {supplier.phone && (
@@ -67,7 +79,7 @@ const SupplierCard = memo(({ supplier }: { supplier: typeof SUPPLIERS[0] }) => (
       )}
     </div>
   </div>
-));
+)});
 
 export default function AngelView({ showToast }: ViewProps) {
   const { missions, updateMission, loading } = useMissions();
@@ -123,22 +135,34 @@ export default function AngelView({ showToast }: ViewProps) {
     return 1; // low
   };
 
-  const openMissions = useMemo(() => {
-    return missions
-      .filter(m => m.status === 'open')
-      .sort((a, b) => {
-        if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
-        const pwA = priorityWeight(a.priority);
-        const pwB = priorityWeight(b.priority);
-        if (pwA !== pwB) return pwB - pwA;
-        if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
-          const distA = calculateDistance(location.lat, location.lng, a.lat, a.lng);
-          const distB = calculateDistance(location.lat, location.lng, b.lat, b.lng);
-          return distA - distB;
-        }
-        return 0;
+  const [missionSearch, setMissionSearch] = useState('');
+    const debouncedMissionSearch = useDebouncedValue(missionSearch, 300);
+
+    const openMissions = useMemo(() => {
+      const filtered = missions.filter(m => {
+        if (m.status !== 'open') return false;
+        if (!debouncedMissionSearch.trim()) return true;
+        const q = debouncedMissionSearch.toLowerCase();
+        return (
+          (m.items.map(i => i.name).join(' ').toLowerCase().includes(q)) ||
+                  (m.doctor?.full_name || '').toLowerCase().includes(q) ||
+                  (m.hospital || '').toLowerCase().includes(q)
+        );
       });
-  }, [missions, location]);
+
+      return filtered.sort((a, b) => {
+          if (a.extremeUrgency !== b.extremeUrgency) return a.extremeUrgency ? -1 : 1;
+          const pwA = priorityWeight(a.priority);
+          const pwB = priorityWeight(b.priority);
+          if (pwA !== pwB) return pwB - pwA;
+          if (location && a.lat != null && a.lng != null && b.lat != null && b.lng != null) {
+            const distA = calculateDistance(location.lat, location.lng, a.lat, a.lng);
+            const distB = calculateDistance(location.lat, location.lng, b.lat, b.lng);
+            return distA - distB;
+          }
+          return 0;
+        });
+    }, [missions, location, debouncedMissionSearch]);
 
   // Pre-compute nearest verified suppliers once for all open missions (perf optimization)
   const nearestVerifiedSuppliers = useMemo(() => {
@@ -245,12 +269,27 @@ export default function AngelView({ showToast }: ViewProps) {
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
         {tab === 'open' && (
-          <>
-            {openMissions.length > 0 && location && (
-              <div className="mb-4 p-4 bg-teal-50 border border-teal-200 rounded-xl shadow-sm">
-                <h3 className="text-sm font-bold text-teal-700 mb-2">Misión Sugerida (Más Cercana y Urgente)</h3>
-                <OpenMissionCard
-                  mission={openMissions[0]}
+                  <>
+                    <div className="relative mb-3">
+                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        value={missionSearch}
+                        onChange={e => setMissionSearch(e.target.value)}
+                        placeholder="Buscar por título, doctor, hospital..."
+                        className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
+                      />
+                      {missionSearch && (
+                        <button onClick={() => setMissionSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5" aria-label="Limpiar búsqueda">
+                          <X size={14} />
+                        </button>
+                      )}
+                    </div>
+                    {openMissions.length > 0 && location && (
+                      <div className="mb-4 p-4 bg-teal-50 border border-teal-200 rounded-xl shadow-sm">
+                        <h3 className="text-sm font-bold text-teal-700 mb-2">Misión Sugerida (Más Cercana y Urgente)</h3>
+                        <OpenMissionCard
+                          mission={openMissions[0]}
                   location={location}
                   smartMatches={nearestVerifiedSuppliers}
                   isNew={false}

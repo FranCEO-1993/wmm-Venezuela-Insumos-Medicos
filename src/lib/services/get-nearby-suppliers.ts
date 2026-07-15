@@ -52,5 +52,5 @@ export function getNearbySuppliers(
     .sort((a, b) => a.distance - b.distance)
     .slice(0, limit);
 
-  return nearbySuppliers;
+  return nearbySuppliers as SupplierWithDistance[];
 }

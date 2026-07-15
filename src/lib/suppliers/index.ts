@@ -17,6 +17,7 @@ import { SUMINISTROS_GASES_SUPPLIERS } from './suministros-gases';
 import { ORTOPEDICOS_SUPPLIERS } from './ortopedicos';
 import { LABORATORIOS_SUPPLIERS } from './laboratorios';
 import { FARMAKET_SUPPLIERS } from './farmarket';
+import { NUEVOS_VERIFICADOS_SUPPLIERS } from './nuevos-verificados';
 
 export const ALL_SUPPLIERS = [
   ...FARMATODO_SUPPLIERS,
@@ -38,7 +39,48 @@ export const ALL_SUPPLIERS = [
   ...ORTOPEDICOS_SUPPLIERS,
   ...LABORATORIOS_SUPPLIERS,
   ...FARMAKET_SUPPLIERS,
+  ...NUEVOS_VERIFICADOS_SUPPLIERS,
 ];
+
+/**
+ * Returns suppliers filtered by chain name (partial match, case-insensitive).
+ */
+export function getSuppliersByCategory(chain: string) {
+  if (!chain) return ALL_SUPPLIERS;
+  return ALL_SUPPLIERS.filter((s) =>
+    (s.chain || '').toLowerCase().includes(chain.toLowerCase()),
+  );
+}
+
+/**
+ * Quick-search across name, chain, address, and phone.
+ */
+export function searchSuppliers(query: string) {
+  const q = query.toLowerCase();
+  return ALL_SUPPLIERS.filter(
+    (s) =>
+      s.name.toLowerCase().includes(q) ||
+      (s.chain || '').toLowerCase().includes(q) ||
+      (s.address || '').toLowerCase().includes(q) ||
+      (s.phone || '').toLowerCase().includes(q),
+  );
+}
+
+/**
+ * Returns all verified suppliers — the first line of contact for rescue medicine.
+ */
+export function getPrioritySuppliers() {
+  return ALL_SUPPLIERS.filter((s) => s.is_verified);
+}
+
+/**
+ * Counts verified vs. unverified suppliers for dashboard display.
+ */
+export function getSupplierStats() {
+  const total = ALL_SUPPLIERS.length;
+  const verified = ALL_SUPPLIERS.filter((s) => s.is_verified).length;
+  return { total, verified, unverified: total - verified };
+}
 
 export {
   FARMATODO_SUPPLIERS,
@@ -60,4 +102,5 @@ export {
   ORTOPEDICOS_SUPPLIERS,
   LABORATORIOS_SUPPLIERS,
   FARMAKET_SUPPLIERS,
+  NUEVOS_VERIFICADOS_SUPPLIERS,
 };

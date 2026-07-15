@@ -12,6 +12,8 @@ import type { Mission } from '@/lib/types';
 
 // ── Pending Verification Card ──
 
+import CopyButton from '@/components/ui/CopyButton';
+
 interface PendingVerificationCardProps {
   mission: Mission;
   onApprove: (id: string) => void;
@@ -40,7 +42,15 @@ export const PendingVerificationCard = memo(function PendingVerificationCard({
           <h3 className="font-bold text-lg text-slate-900">{m.hospital}</h3>
           <p className="text-xs text-slate-500 mb-3">{m.contactName}{m.contactRole ? ` • ${m.contactRole}` : ''}</p>
         </div>
-        <ShareMission mission={m} onCopy={() => onCopySummary('Resumen copiado')} />
+        <div className="flex flex-col items-end">
+          <ShareMission mission={m} onCopy={() => onCopySummary('Resumen copiado')} />
+          <div className="flex items-center gap-2 mt-1">
+            <span className="text-xs text-slate-400 font-mono">{m.id.split('-')[0]}</span>
+            <CopyButton textToCopy={m.id} className="bg-transparent border-0 py-1 px-2 text-slate-400 hover:bg-slate-100">
+              <Copy size={14} />
+            </CopyButton>
+          </div>
+        </div>
       </div>
       <div className="bg-slate-50 p-3 rounded-lg text-xs text-slate-700 font-mono mb-4 border border-slate-200">
         <p className="text-slate-400 mb-1 uppercase tracking-wide font-sans not-italic">Insumos:</p>
