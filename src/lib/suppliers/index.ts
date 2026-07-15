@@ -18,6 +18,7 @@ import { ORTOPEDICOS_SUPPLIERS } from './ortopedicos';
 import { LABORATORIOS_SUPPLIERS } from './laboratorios';
 import { FARMAKET_SUPPLIERS } from './farmarket';
 import { NUEVOS_VERIFICADOS_SUPPLIERS } from './nuevos-verificados';
+import { MARACAIBO_SUPPLIERS } from './maracaibo';
 
 export const ALL_SUPPLIERS = [
   ...FARMATODO_SUPPLIERS,
@@ -40,6 +41,7 @@ export const ALL_SUPPLIERS = [
   ...LABORATORIOS_SUPPLIERS,
   ...FARMAKET_SUPPLIERS,
   ...NUEVOS_VERIFICADOS_SUPPLIERS,
+  ...MARACAIBO_SUPPLIERS,
 ];
 
 /**
@@ -103,4 +105,5 @@ export {
   LABORATORIOS_SUPPLIERS,
   FARMAKET_SUPPLIERS,
   NUEVOS_VERIFICADOS_SUPPLIERS,
+  MARACAIBO_SUPPLIERS,
 };

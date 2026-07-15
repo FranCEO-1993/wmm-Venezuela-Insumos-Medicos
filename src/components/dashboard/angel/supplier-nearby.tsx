@@ -47,6 +47,7 @@ const SupplierSkeleton = () => (
 export default React.memo(function SupplierNearby({ location, onSelect, destinationCoords, missionItems, missionCoords }: SupplierNearbyProps) {
   const [showAll, setShowAll] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('proximity');
+  const [openNowOnly, setOpenNowOnly] = useState(false);
 
   // Use the new hook to fetch suppliers and handle distances
   const { suppliers: allSuppliers, isLoading, error } = useSupplierDistances(location);
@@ -89,11 +90,18 @@ export default React.memo(function SupplierNearby({ location, onSelect, destinat
   }, [smartMatches]);
 
   const displaySuppliers = useMemo(() => {
+    let candidates: EnrichedSupplier[];
     if (sortMode === 'smart' && smartSuppliers.length > 0) {
-      return showAll ? smartSuppliers : smartSuppliers.slice(0, 5);
+      candidates = showAll ? smartSuppliers : smartSuppliers.slice(0, 5);
+    } else {
+      candidates = showAll ? sortedByDistance : sortedByDistance.slice(0, 5);
     }
-    return showAll ? sortedByDistance : sortedByDistance.slice(0, 5);
-  }, [sortMode, smartSuppliers, sortedByDistance, showAll]);
+    // Apply open-now filter if toggled
+    if (openNowOnly) {
+      candidates = candidates.filter(s => isSupplierOpenNow(s.hours));
+    }
+    return candidates;
+  }, [sortMode, smartSuppliers, sortedByDistance, showAll, openNowOnly]);
 
   // Generate availability check links — MUST come before any early return (Rules of Hooks)
   const availabilityLinks = useMemo(() => {
@@ -147,6 +155,18 @@ export default React.memo(function SupplierNearby({ location, onSelect, destinat
           <MapPin size={12} className="text-teal-500" /> {sortMode === 'destination' ? 'Cerca del hospital' : sortMode === 'smart' ? 'Mejor coincidencia' : 'Cerca de ti'}
         </p>
         <div className="flex items-center gap-1">
+          <button
+            onClick={() => setOpenNowOnly(!openNowOnly)}
+            className={`text-[10px] font-bold px-2 py-1 rounded-lg transition-colors flex items-center gap-1 ${
+              openNowOnly
+                ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300'
+                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+            }`}
+            title={openNowOnly ? 'Mostrar todos los proveedores' : 'Mostrar solo proveedores abiertos ahora'}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${openNowOnly ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+            Abiertos
+          </button>
           {canSortByDestination && (
             <button
               onClick={() => setSortMode(sortMode === 'proximity' ? 'destination' : 'proximity')}

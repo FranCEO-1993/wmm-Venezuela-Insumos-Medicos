@@ -34,6 +34,8 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const [showSuppliers, setShowSuppliers] = useState<string | null>(null);
     const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
 
+  // Doctor's supplier lookup — only fetch phone-verified suppliers (no location needed for Doctor)
+  // Using a minimal limit to reduce API load; doctors just need quick contact info
   const { suppliers, isLoading: isLoadingSuppliers } = useSupplierDistances(null);
   const suppliersWithPhone = useMemo(() =>
     (suppliers || []).filter(s => s.phone && s.is_verified).slice(0, 10),

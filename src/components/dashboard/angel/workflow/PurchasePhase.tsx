@@ -6,7 +6,7 @@ import Tooltip, { InlineHelp } from '../../../ui/Tooltip';
 import { Combobox } from '../../../ui/combobox';
 import SupplierNearby from '../supplier-nearby';
 import { generateWaLink, getSmartSupplierMatches, generateSupplierAvailabilityLink, generateSupplierAvailabilityLinks } from '../../../../lib/utils';
-import { useSupplierOptions, useNearestSuppliersWithPhone, useSupplierDistances } from '../../../../hooks/useSupplierDistances';
+import { useSupplierDistances } from '../../../../hooks/useSupplierDistances';
 import { usePersistedString } from '../../../../hooks/usePersistedState';
 import type { Mission, ViewProps, Supplier } from '../../../../lib/types';
 import WaButton from '../../../ui/WaButton';
@@ -31,7 +31,7 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
-  const [stockOutItems, setStockOutItems] = useState<Record<string, string>>({}); // itemId -> supplierName
+  const [stockOutItems, setStockOutItems] = useState<Record<string, string>>({});
   const [stockCheck, setStockCheck] = useState<{ open: boolean; loading: boolean; data: any; medicineName: string | null }>({
     open: false,
     loading: false,
@@ -39,10 +39,19 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
     medicineName: null,
   });
 
-  // Use the new, refactored hooks
-  const { options: supplierOptions, isLoading: isLoadingOptions } = useSupplierOptions(location);
-  const { suppliers: nearestSuppliers, isLoading: isLoadingNearest } = useNearestSuppliersWithPhone(location, 3);
-  const { suppliers: allSupplierDistances, isLoading: _allLoading } = useSupplierDistances(location);
+  // CONSOLIDATED: Single hook call instead of 4 separate useSupplierDistances-based hooks
+  const { suppliers: allSupplierDistances, isLoading: isLoadingSuppliers } = useSupplierDistances(location);
+
+  // Derive combobox options, nearest suppliers from the single data source
+  const supplierOptions = useMemo(() => {
+    if (isLoadingSuppliers) return [];
+    return allSupplierDistances.map(s => ({ value: s.name, label: s.name }));
+  }, [allSupplierDistances, isLoadingSuppliers]);
+
+  const nearestSuppliers = useMemo(() => {
+    if (isLoadingSuppliers || !location) return [];
+    return allSupplierDistances.filter(s => s.phone).slice(0, 3);
+  }, [allSupplierDistances, isLoadingSuppliers, location]);
 
   // Smart Supplier Matching - top 3 matches for this mission's items
     const missionItemNames = useMemo(() => mission.items.map(i => i.name), [mission.items]);
@@ -291,7 +300,7 @@ export default function PurchasePhase({ mission, zelle, location, updateMission,
                     placeholder="Selecciona una farmacia..."
                     searchPlaceholder="Buscar farmacia..."
                     emptyPlaceholder="No se encontró la farmacia."
-                    disabled={isLoadingOptions}
+                    disabled={isLoadingSuppliers}
                 />
                 {selectedSupplierPhone && stockQueryMessage && (
                   <a href={generateWaLink(selectedSupplierPhone, stockQueryMessage)} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center justify-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 font-bold text-sm py-2.5 px-3 rounded-xl hover:bg-blue-100 transition-colors w-full">
