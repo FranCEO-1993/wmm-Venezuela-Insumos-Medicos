@@ -115,7 +115,7 @@ export interface Coords {
   lng: number;
 }
 
-export type SupplierHours = '24h' | 'business' | 'unknown';
+export type SupplierHours = '24h' | 'business' | 'extended' | 'unknown';
 
 export interface Supplier { 
   name: string;
@@ -126,7 +126,8 @@ export interface Supplier {
   lng: number;
   is_verified?: boolean;
   last_verified_at?: string | null; // ISO 8601 date string
-  hours?: SupplierHours; // Operating hours: 24h, business, unknown
+  hours?: SupplierHours; // Operating hours: 24h, business, extended, unknown
+  notes?: string; // Additional notes: specializations, stock guarantees, coverage areas
 }
 
 export interface SupplierWithDistance extends Supplier {
