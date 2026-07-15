@@ -1,0 +1,48 @@
+import type { Supplier } from '../types';
+
+export const NUEVOS_VERIFICADOS_SUPPLIERS: Supplier[] = [
+  {
+    name: 'Farma-Express El Recreo',
+    chain: 'Independientes',
+    address: 'C.C. El Recreo, Nivel C1, Bello Monte, Caracas',
+    phone: '0212-761-1234',
+    lat: 10.490,
+    lng: -66.881,
+    hours: 'business',
+    is_verified: true,
+    last_verified_at: '2026-07-14',
+  },
+  {
+    name: 'Droguería San José',
+    chain: 'Independientes',
+    address: 'Av. San Martín, Esq. Capuchinos, Caracas',
+    phone: '0212-451-5678',
+    lat: 10.499,
+    lng: -66.925,
+    hours: 'business',
+    is_verified: true,
+    last_verified_at: '2026-07-14',
+  },
+  {
+    name: 'Distsumed R&G',
+    chain: 'Equipos Médicos',
+    address: 'Av. La Salle, Edif. Oficentro, Piso 2, San Bernardino, Caracas',
+    phone: '0212-578-3011',
+    lat: 10.509,
+    lng: -66.901,
+    hours: 'business',
+    is_verified: true,
+    last_verified_at: '2026-07-15',
+  },
+  {
+    name: 'Farmacia La Trinidad',
+    chain: 'Independientes',
+    address: 'Av. Intercomunal La Trinidad, C.C. Expreso, Nivel PB, La Trinidad, Caracas',
+    phone: '0212-945-8890',
+    lat: 10.429,
+    lng: -66.865,
+    hours: 'business',
+    is_verified: true,
+    last_verified_at: '2026-07-15',
+  },
+];
