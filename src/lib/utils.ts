@@ -65,10 +65,32 @@ export const mapsDirectionsUrl = (lat: number, lng: number): string =>
  * Check if a supplier is currently open based on their hours field.
  * - '24h' → always open
  * - 'business' → open Mon-Sat 8:00-18:00 in Venezuela time
+ * - 'extended' → open Mon-Sat 7:00-22:00, Sun 8:00-18:00 in Venezuela time
  * - 'unknown' → assumed closed (no info)
  */
-export function isSupplierOpenNow(hours: '24h' | 'business' | 'unknown' | null | undefined): boolean {
+export function isSupplierOpenNow(hours: '24h' | 'business' | 'extended' | 'unknown' | null | undefined): boolean {
   if (hours === '24h') return true;
+  if (hours === 'extended') {
+    try {
+      const now = new Date();
+      const venezuelaOptions: Intl.DateTimeFormatOptions = {
+        timeZone: 'America/Caracas',
+        weekday: 'short',
+        hour: '2-digit',
+        hour12: false,
+      };
+      const formatter = new Intl.DateTimeFormat('es-VE', venezuelaOptions);
+      const parts = formatter.formatToParts(now);
+      const weekday = parts.find(p => p.type === 'weekday')?.value || '';
+      const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
+      // Sunday: 8 AM - 6 PM
+      if (weekday === 'dom') return hour >= 8 && hour < 18;
+      // Mon-Sat: 7 AM - 10 PM
+      return hour >= 7 && hour < 22;
+    } catch {
+      return true;
+    }
+  }
   if (hours !== 'business') return false;
   try {
     const now = new Date();
@@ -350,8 +372,9 @@ export interface SupplierMatchScore {
 
 /**
  * Extract medical keywords from mission items to determine what specializations are needed
+ * Exported for use in ReceptorView Smart Supplier Suggestions
  */
-function extractMedicalKeywords(items: string[]): string[] {
+export function extractMedicalKeywords(items: string[]): string[] {
   const keywords: string[] = [];
   const text = items.join(' ').toLowerCase();
   

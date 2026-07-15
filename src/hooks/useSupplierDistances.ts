@@ -10,6 +10,7 @@ import {
 } from '../lib/utils';
 import type { Supplier, Coords } from '../lib/types';
 import { useSuppliers, type FetchSuppliersParams } from './use-suppliers';
+import { SUPPLIERS as STATIC_SUPPLIERS } from '../lib/suppliers';
 
 interface UseSupplierDistancesReturn {
   suppliers: (Supplier & { distance?: number })[];
@@ -35,12 +36,16 @@ interface SuppliersResponse {
 // Module-level singleton for supplier index (shared across hook instances)
 let globalSupplierIndex: ReturnType<typeof getSupplierIndex> | null = null;
 
-function getGlobalSupplierIndex(suppliers: Supplier[]) {
-  if (!globalSupplierIndex && suppliers.length > 0) {
-    globalSupplierIndex = initializeSupplierIndex(suppliers);
+// Initialize the supplier index once from the static database (always available)
+function initializeGlobalSupplierIndex() {
+  if (!globalSupplierIndex) {
+    globalSupplierIndex = initializeSupplierIndex(STATIC_SUPPLIERS);
   }
   return globalSupplierIndex;
 }
+
+// Initialize immediately at module load (static suppliers are already loaded)
+initializeGlobalSupplierIndex();
 
 /**
  * Optimized supplier distance calculation using SupplierIndex for fast filtering
@@ -61,20 +66,13 @@ export function useSupplierDistances(location: Coords | null, options: Partial<F
   const lastLocationHashRef = useRef<string>('');
   const distanceCacheRef = useRef<Map<string, number>>(new Map());
 
-  // Initialize supplier index once from static database
-  useEffect(() => {
-    if (!globalSupplierIndex && allSuppliers.length > 0) {
-      globalSupplierIndex = initializeSupplierIndex(allSuppliers);
-    }
-  }, [allSuppliers]);
-
   // Cleanup old cache entries periodically (keep max 500 entries)
-  useEffect(() => {
-    if (distanceCacheRef.current.size > 500) {
-      const entries = Array.from(distanceCacheRef.current.entries());
-      distanceCacheRef.current = new Map(entries.slice(-400));
-    }
-  }, [allSuppliers.length]);
+    useEffect(() => {
+      if (distanceCacheRef.current.size > 500) {
+        const entries = Array.from(distanceCacheRef.current.entries());
+        distanceCacheRef.current = new Map(entries.slice(-400));
+      }
+    }, [allSuppliers.length]);
 
   const calculateDistances = useCallback((loc: Coords, suppliers: Supplier[]) => {
     return suppliers.map(s => {

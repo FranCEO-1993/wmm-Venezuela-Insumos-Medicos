@@ -1,12 +1,12 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send, Building, Phone, MessageSquareText } from 'lucide-react';
+import { ShieldAlert, Siren, CheckCircle, ChevronRight, Activity, MapPin, LocateFixed, Search, X, Zap, Store, Send, Building, Phone, MessageSquareText, Target, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import Tooltip, { InlineHelp, Callout } from '@/components/ui/Tooltip';
 import WaButton from '@/components/ui/WaButton';
 import { CATEGORIES } from '@/lib/constants';
 import type { SelectedItem } from '@/lib/types';
 import MedicinePicker from '@/components/dashboard/doctor/medicine-picker';
-import { getRandomCaracasCoords, getTimestamp } from '@/lib/utils';
+import { getRandomCaracasCoords, getTimestamp, generateWaLink, isSupplierOpenNow, findNearestN, calculateDistance, extractMedicalKeywords } from '@/lib/utils';
 import type { CategoryId, ViewProps, Mission, mission_priority } from '@/lib/types';
 import { usePersistedString } from '@/hooks/usePersistedState';
 import ShareMission from '@/components/ui/ShareMission';
@@ -17,6 +17,8 @@ import { missionRefId } from '@/lib/helpers';
 import { QuickRequest } from '@/components/dashboard/doctor/QuickRequest';
 import { getRecentQuickRequestItems } from '@/lib/actions/doctor-actions';
 import { QUICK_SOS_ITEMS } from '@/lib/constants/quick-sos-items';
+import { SUPPLIERS, getPrioritySuppliers, searchSuppliers } from '@/lib/suppliers';
+import type { Supplier } from '@/lib/types';
 
 const RECEPTOR_PHONE_KEY = 'wmm_receptor_phone';
 
@@ -69,15 +71,117 @@ export default function ReceptorView({ showToast }: ViewProps) {
   }, []);
 
   // Persist hospital, address, contactName as they change (debounced to reduce writes)
-  useEffect(() => {
-    if (!initialized) return;
-    if (debouncedFormData.hospital) setSavedHospital(debouncedFormData.hospital);
-    if (debouncedFormData.address) setSavedAddress(debouncedFormData.address);
-    if (debouncedFormData.contactName) setSavedContactName(debouncedFormData.contactName);
-    if (debouncedFormData.phone) setSavedPhone(debouncedFormData.phone);
-  }, [debouncedFormData, initialized]);
+    useEffect(() => {
+      if (!initialized) return;
+      if (debouncedFormData.hospital) setSavedHospital(debouncedFormData.hospital);
+      if (debouncedFormData.address) setSavedAddress(debouncedFormData.address);
+      if (debouncedFormData.contactName) setSavedContactName(debouncedFormData.contactName);
+      if (debouncedFormData.phone) setSavedPhone(debouncedFormData.phone);
+    }, [debouncedFormData, initialized]);
 
-  const trackedPhone = formData.phone || savedPhone;
+    // Smart Supplier Suggestions — computed once per render cycle when items/location change
+    const smartSuppliers = useMemo(() => {
+      if (selectedItems.length === 0 || (!geo && !formData.hospital)) return [];
+
+      // Determine reference location for distance calculation
+      let refLat: number = geo?.lat ?? 0;
+      let refLng: number = geo?.lng ?? 0;
+      if (!refLat && formData.hospital) {
+        const hosp = SORTED_HOSPITALS.find(h => h.name.toLowerCase() === formData.hospital.toLowerCase());
+        if (hosp) { refLat = hosp.lat; refLng = hosp.lng; }
+      }
+      if (!refLat) { refLat = 10.4979; refLng = -66.8532; } // Plaza Venezuela fallback
+
+      // Extract keywords from selected items to match supplier specializations
+      const keywords = extractMedicalKeywords(selectedItems.map(i => i.name));
+
+      // Filter and rank suppliers
+      const allSuppliers = SUPPLIERS;
+      const candidates = allSuppliers.filter((s): s is Supplier & { lat: number; lng: number } => !!s.lat && !!s.lng);
+
+      // Score each supplier
+      const scored = candidates.map(s => {
+        const distanceKm = calculateDistance(refLat, refLng, s.lat, s.lng);
+        let matchScore = 0;
+        const matchedSpecs: string[] = [];
+        const reasons: string[] = [];
+
+        const searchText = `${s.name} ${s.chain || ''} ${s.address || ''}`.toLowerCase();
+
+        // Specialization matching
+        for (const kw of keywords) {
+          const specMap: Record<string, string[]> = {
+            'oncológico': ['oncológica', 'oncologia', 'cancer', 'quimioterapia', 'razetti'],
+            'quirúrgico': ['quirurgico', 'quirúrgico', 'suturas', 'bisturí', 'material quirúrgico'],
+            'cardiología': ['cardiologia', 'cardiología', 'cardio', 'marcapasos', 'stent'],
+            'radiología': ['radiologia', 'radiología', 'rayos x', 'tomografia', 'resonancia'],
+            'pediátrico': ['pediatrico', 'pediátrico', 'niños', 'pediatria', 'j.m. rios'],
+            'emergencia': ['emergencia', 'urgencias', 'trauma', 'adrenalina', 'atropina', '24 horas', '24h'],
+            'hospitalaria': ['hospital', 'clínica', 'clinica', 'hospitalaria', 'interno'],
+            'antibióticos': ['antibiotico', 'farmacia', 'farmacia'],
+            'analgesia': ['farmacia', 'farmacia'],
+            'anestesia': ['hospital', 'clínica', 'quirófano'],
+            'insulina': ['farmacia', 'farmacia', 'diabetes'],
+            'anticoagulantes': ['farmacia', 'farmacia'],
+            'inmunosupresores': ['hospital', 'especialidad', 'farmacia'],
+          };
+          const specKeywords = specMap[kw] || [];
+          if (specKeywords.some(k => searchText.includes(k))) {
+            matchScore += 15;
+            if (!matchedSpecs.includes(kw)) matchedSpecs.push(kw);
+            reasons.push(`Especialización en ${kw}`);
+          }
+        }
+
+        // Near hospital bonus
+        const addr = (s.address || '').toLowerCase();
+        if (addr.includes('hospital') || addr.includes('emergencia') || addr.includes('clínica') || addr.includes('clinica')) {
+          matchScore += 10;
+          reasons.push('Ubicado en hospital/clínica');
+        }
+
+        // Verified bonus
+        if (s.is_verified) {
+          matchScore += 10;
+          reasons.push('Verificado recientemente');
+        }
+
+        // 24h bonus for emergency items
+        if (keywords.includes('emergencia') && (searchText.includes('24 hora') || searchText.includes('24h') || searchText.includes('farmahora'))) {
+          matchScore += 15;
+          reasons.push('Farmacia 24h para emergencias');
+        }
+
+        // Major chain reliability bonus
+        const majorChains = ['farmatodo', 'locatel', 'farmahorro', 'saas', 'farmapatria'];
+        if (majorChains.some(c => (s.chain || '').toLowerCase().includes(c))) {
+          matchScore += 5;
+          reasons.push('Cadena mayor con stock confiable');
+        }
+
+        // Distributor bonus for specialized items
+        const chain = (s.chain || '').toLowerCase();
+        if ((chain.includes('distribuidor') || chain.includes('mayorista')) &&
+            keywords.some(k => ['oncológico', 'cardiología', 'radiología', 'quirúrgico', 'anestesia', 'inmunosupresores'].includes(k))) {
+          matchScore += 10;
+          reasons.push('Distribuidor mayorista para insumos especializados');
+        }
+
+        matchScore = Math.min(100, matchScore);
+
+        return { supplier: s, distanceKm, matchScore, matchedSpecs, reasons };
+      });
+
+      // Sort by composite score: 70% match + 30% proximity (inverse distance)
+      const topSuppliers = scored
+        .map(s => ({ ...s, compositeScore: s.matchScore * 0.7 + Math.max(0, 100 - s.distanceKm * 5) * 0.3 }))
+        .sort((a, b) => b.compositeScore - a.compositeScore)
+        .slice(0, 5);
+
+      return topSuppliers;
+    }, [selectedItems, geo, formData.hospital]);
+
+    const trackedPhone = formData.phone || savedPhone;
   const { missions, updateMission, loading } = useMissions({ initialStatus: trackedPhone ? undefined : DEFAULT_STATUS });
   const myMissionsBase = useMemo(() => trackedPhone ? missions.filter(m => m.phone === trackedPhone) : [], [missions, trackedPhone]);
 
@@ -404,7 +508,87 @@ export default function ReceptorView({ showToast }: ViewProps) {
                   </div>
                 </div>
                 <MedicinePicker selectedItems={selectedItems} onSelectionChange={setSelectedItems} />
-                <div>
+
+                                {/* Smart Supplier Suggestions — shown when items selected and location available */}
+                                {(selectedItems.length > 0 && (geo || formData.hospital)) && (
+                                  <div className="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
+                                    <div className="flex items-center gap-2 mb-3">
+                                      <div className="bg-teal-500 text-white rounded-lg p-2"><Target size={18} /></div>
+                                      <h3 className="text-sm font-bold text-teal-700">Proveedores Sugeridos para tus Insumos</h3>
+                                    </div>
+                                    <p className="text-xs text-teal-600 mb-3">
+                                      Basado en tus {selectedItems.length} insumo(s) y {geo ? 'tu ubicación GPS' : 'el hospital seleccionado'}.
+                                      {selectedItems.some(i => i.name.toLowerCase().includes('oncol') || i.name.toLowerCase().includes('quimioter')) && (
+                                        <span className="font-bold">⚠ Insumos oncológicos detectados — se priorizan distribuidores especializados.</span>
+                                      )}
+                                    </p>
+                                    <div className="space-y-2 max-h-48 overflow-y-auto">
+                                      {smartSuppliers.length === 0 ? (
+                                        <p className="text-xs text-teal-500 text-center py-2">No hay proveedores coincidentes cerca</p>
+                                      ) : (
+                                        smartSuppliers.map((s, i) => (
+                                          <div key={s.supplier.name} className="bg-white border border-teal-100 rounded-lg p-3 flex items-start gap-2">
+                                            <span className="bg-teal-500 text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
+                                            <div className="flex-1 min-w-0">
+                                              <p className="text-sm font-bold text-slate-900 truncate">{s.supplier.name}</p>
+                                              <p className="text-[10px] text-slate-500 mt-0.5 truncate">
+                                                {s.supplier.chain && <span className="text-teal-600 font-semibold">{s.supplier.chain}</span>}
+                                                {s.supplier.chain && s.supplier.address ? ' · ' : ''}
+                                                {s.supplier.address}
+                                              </p>
+                                              <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                                {s.supplier.is_verified && (
+                                                  <span className="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">
+                                                    <CheckCircle2 size={9} className="inline-block align-middle mr-0.5" /> Verificado
+                                                  </span>
+                                                )}
+                                                {isSupplierOpenNow(s.supplier.hours) ? (
+                                                  <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full">
+                                                    <Clock size={9} className="inline-block align-middle mr-0.5" /> Abierto
+                                                  </span>
+                                                ) : s.supplier.hours === 'business' ? (
+                                                  <span className="text-[10px] bg-slate-100 text-slate-500 font-bold px-2 py-0.5 rounded-full">
+                                                    <Clock size={9} className="inline-block align-middle mr-0.5" /> Cerrado
+                                                  </span>
+                                                ) : null}
+                                                {s.matchScore > 0 && (
+                                                  <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold px-2 py-1 rounded-lg">
+                                                    Score: {s.matchScore}
+                                                  </span>
+                                                )}
+                                                {s.matchedSpecs?.length && s.matchedSpecs.map((spec: string) => (
+                                                  <span key={spec} className="bg-teal-50 border border-teal-200 text-teal-700 text-[9px] font-medium px-2 py-1 rounded-lg">
+                                                    {spec}
+                                                  </span>
+                                                ))}
+                                              </div>
+                                              {s.reasons.length > 0 && (
+                                                <p className="text-[10px] text-teal-600 mt-1">{s.reasons.join(' · ')}</p>
+                                              )}
+                                            </div>
+                                            <div className="flex flex-col items-end gap-1 shrink-0">
+                                              <span className="text-[11px] font-bold text-slate-500 font-mono bg-slate-100 px-2 py-0.5 rounded-md">
+                                                {s.distanceKm.toFixed(1)} km
+                                              </span>
+                                              {s.supplier.phone && (
+                                                <a
+                                                  href={generateWaLink(s.supplier.phone, `Hola, soy un Ángel de WMM Rescate. ¿Tienen disponible: ${selectedItems.map(it => it.name).join(', ')}?`)}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  className="text-[10px] bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-2 py-1 rounded-lg hover:bg-emerald-100 transition-colors"
+                                                >
+                                                  <MessageSquareText size={10} className="inline-block align-middle mr-0.5" /> WhatsApp
+                                                </a>
+                                              )}
+                                            </div>
+                                          </div>
+                                        ))
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div>
                   <label className={`${labelClass} mb-2`}>
                     <Building size={12} className="mr-1" /> Centro de Salud <Tooltip text="Elige rápido de la lista o escribe manually." style="info" />
                   </label>
