@@ -28,6 +28,7 @@ export function useSuppliers(params: FetchSuppliersParams = {}) {
   return { 
     suppliers: response?.data || [], 
     pagination: response?.pagination,
+    stats: response?.stats,
     filters: response?.filters,
     isLoading, 
     error,

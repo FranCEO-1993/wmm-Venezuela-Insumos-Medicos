@@ -24,6 +24,10 @@ interface SuppliersResponse {
     hasNext: boolean;
     hasPrev: boolean;
   };
+  stats: {
+    verified: number;
+    chains: number;
+  };
   filters: Record<string, unknown>;
 }
 

@@ -1,36 +1,30 @@
 'use client';
-import type { ViewProps, Supplier } from '@/lib/types';
-import { SUPPLIERS } from '@/lib/suppliers';
-import { useState, useMemo } from 'react';
+import type { ViewProps } from '@/lib/types';
+import { useState } from 'react';
+import { useSuppliers } from '@/hooks/use-suppliers';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { VirtualizedList } from '@/components/ui/VirtualizedList';
-import { Search, X, Store, CheckCircle, ShieldCheck, MapPin } from 'lucide-react';
+import { Search, X, Store, CheckCircle, ShieldCheck, MapPin, Loader2 } from 'lucide-react';
 import WaButton from '@/components/ui/WaButton';
-import { generateWaLink, mapsDirectionsUrl } from '@/lib/utils';
+import { mapsDirectionsUrl } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 export default function SupplierList({ showToast }: ViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 300);
 
-  const filteredSuppliers = useMemo(() => {
-    if (!searchQuery.trim()) return SUPPLIERS;
-    const q = searchQuery.toLowerCase();
-    return SUPPLIERS.filter(s => 
-      s.name.toLowerCase().includes(q) ||
-      (s.chain || '').toLowerCase().includes(q) ||
-      (s.address || '').toLowerCase().includes(q)
-    );
-  }, [searchQuery]);
+  const {
+      suppliers,
+      pagination,
+      stats,
+      isLoading,
+      error,
+    } = useSuppliers({
+      search: debouncedSearchQuery,
+      limit: 1000 // Fetch a large number as we are virtualizing the list
+    });
 
-  const verifiedCount = useMemo(() => SUPPLIERS.filter(s => s.is_verified).length, []);
-  const verifiedThisWeek = useMemo(() => {
-    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    return SUPPLIERS.filter(s => s.last_verified_at && new Date(s.last_verified_at).getTime() > weekAgo).length;
-  }, []);
-  const chainsCount = useMemo(() => {
-    const chains = new Set(SUPPLIERS.map(s => s.chain).filter(Boolean));
-    return chains.size;
-  }, []);
-
-  const renderSupplier = (supplier: Supplier) => (
+  const renderSupplier = (supplier: any) => (
     <div className={`bg-white border rounded-lg p-4 h-full flex flex-col justify-center ${supplier.is_verified ? 'border-slate-200' : 'border-dashed border-slate-300'}`}>
         <div className="flex items-start justify-between">
           <div className="flex-1 min-w-0">
@@ -73,6 +67,21 @@ export default function SupplierList({ showToast }: ViewProps) {
         </div>
       </div>
   );
+  
+  const ListSkeleton = () => (
+    <div className="space-y-3">
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className="bg-white border border-slate-200 rounded-lg p-4 h-[112px]">
+          <Skeleton className="h-5 w-3/4 mb-2" />
+          <Skeleton className="h-4 w-full mb-3" />
+          <div className="flex gap-2">
+            <Skeleton className="h-5 w-20" />
+            <Skeleton className="h-5 w-24" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 
   return (
     <div className="p-4">
@@ -80,15 +89,15 @@ export default function SupplierList({ showToast }: ViewProps) {
       
       <div className="grid grid-cols-3 gap-2 mb-4">
         <div className="bg-white border border-slate-200 rounded-xl p-3 text-center">
-          <p className="text-xl font-black text-slate-900">{SUPPLIERS.length}</p>
+          <p className="text-xl font-black text-slate-900">{isLoading ? '...' : pagination?.total ?? 0}</p>
           <p className="text-[10px] text-slate-500 uppercase font-bold">Total</p>
         </div>
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
-          <p className="text-xl font-black text-emerald-700">{verifiedCount}</p>
+          <p className="text-xl font-black text-emerald-700">{isLoading ? '...' : stats?.verified ?? 0}</p>
           <p className="text-[10px] text-emerald-600 uppercase font-bold">Verificados</p>
         </div>
         <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 text-center">
-          <p className="text-xl font-black text-teal-700">{chainsCount}</p>
+          <p className="text-xl font-black text-teal-700">{isLoading ? '...' : stats?.chains ?? 0}</p>
           <p className="text-[10px] text-teal-600 uppercase font-bold">Cadenas</p>
         </div>
       </div>
@@ -113,19 +122,30 @@ export default function SupplierList({ showToast }: ViewProps) {
         )}
       </div>
 
-      {filteredSuppliers.length === 0 && (
+      {isLoading && suppliers.length === 0 && <ListSkeleton />}
+
+      {!isLoading && error && (
+        <div className="text-center py-10 text-red-500 text-sm">
+          Error al cargar proveedores: {error.message}
+        </div>
+      )}
+
+      {!isLoading && !error && suppliers.length === 0 && (
         <div className="text-center py-10 text-slate-400 text-sm">
           No se encontraron proveedores con &ldquo;{searchQuery}&rdquo;
         </div>
       )}
-      <VirtualizedList
-        items={filteredSuppliers}
-        renderItem={renderSupplier}
-        itemHeight={112}
-        containerHeight={500}
-        itemKey={(item) => item.name}
-        className="space-y-3"
-      />
+      
+      {suppliers.length > 0 && (
+        <VirtualizedList
+          items={suppliers}
+          renderItem={renderSupplier}
+          itemHeight={112}
+          containerHeight={500}
+          itemKey={(item) => item.name + item.address}
+          className="space-y-3"
+        />
+      )}
     </div>
   );
 }

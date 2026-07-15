@@ -75,6 +75,10 @@ export async function GET(request: Request) {
     filtered.sort((a, b) => (b.is_verified ? 1 : 0) - (a.is_verified ? 1 : 0))
   }
   
+  // Calculate stats AFTER filtering but BEFORE pagination
+  const verifiedCount = filtered.filter(s => s.is_verified).length
+  const chainCount = new Set(filtered.map(s => s.chain).filter(Boolean)).size
+
   const finalData = withDistance.length > 0 ? withDistance : filtered
   const total = finalData.length
   const totalPages = Math.ceil(total / limit)
@@ -91,6 +95,10 @@ export async function GET(request: Request) {
       hasNext: page < totalPages,
       hasPrev: page > 1,
     },
-    filters: { search, chain, verified, hours, sort },
+    stats: {
+      verified: verifiedCount,
+      chains: chainCount,
+    },
+    filters: { search, chain, verified, hours, sort }
   })
 }
