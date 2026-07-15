@@ -3,11 +3,12 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Mission, MissionItem } from '@/lib/types';
 import { notFound } from 'next/navigation';
-import { User, MapPin, Phone, Hospital, Package, Store, Truck } from 'lucide-react';
+import { User, MapPin, Phone, Hospital, Package, Store, Truck, MessageSquare } from 'lucide-react';
 import { SUPPLIERS } from '@/lib/suppliers';
 import { Button } from '@/components/ui/button';
 import { getNearbySuppliers } from '@/lib/services/get-nearby-suppliers';
 import SupplierCard from '@/components/angel/mission/supplier-card';
+import { generateSupplierAvailabilityLink } from '@/lib/utils';
 
 
 const InteractiveMap = ({ lat, lng, name }: { lat: number; lng: number; name: string }) => {

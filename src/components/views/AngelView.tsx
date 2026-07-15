@@ -101,42 +101,60 @@ export default function AngelView({ showToast }: ViewProps) {
   const saveZelle = (z: string) => setZelleInput(z);
 
   useEffect(() => {
-    if (!("geolocation" in navigator)) {
-      setGpsError("GPS no soportado en este dispositivo");
-      return;
-    }
+      if (!("geolocation" in navigator)) {
+        setGpsError("GPS no soportado en este dispositivo");
+        return;
+      }
 
-    // Use getCurrentPosition with periodic refresh instead of continuous
-    // watchPosition to save battery and avoid wake locks on mobile.
-    let intervalId: ReturnType<typeof setInterval> | null = null;
+      // Use getCurrentPosition with periodic refresh instead of continuous
+      // watchPosition to save battery and avoid wake locks on mobile.
+      // Only fetch GPS when tab is visible and on 'open' tab (where distance sorting matters).
+      let intervalId: ReturnType<typeof setInterval> | null = null;
+      let isVisible = !document.hidden;
 
-    const fetchPosition = () => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const newLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          setRawLocation(newLocation);
-          setGpsError(null);
-        },
-        (err) => {
-          if (err.code === 1) setGpsError("GPS: Permiso denegado");
-          else if (err.code === 2) setGpsError("GPS: Posición no disponible");
-          else if (err.code === 3) setGpsError("GPS: Timeout");
-          else setGpsError("GPS Desactivado");
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
-      );
-    };
+      const fetchPosition = () => {
+        // Skip if tab is hidden (Page Visibility API)
+        if (document.hidden) return;
+      
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const newLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            setRawLocation(newLocation);
+            setGpsError(null);
+          },
+          (err) => {
+            if (err.code === 1) setGpsError("GPS: Permiso denegado");
+            else if (err.code === 2) setGpsError("GPS: Posición no disponible");
+            else if (err.code === 3) setGpsError("GPS: Timeout");
+            else setGpsError("GPS Desactivado");
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
+        );
+      };
 
-    // Initial fetch
-    fetchPosition();
+      // Initial fetch
+      fetchPosition();
 
-    // Refresh GPS every 60s (instead of continuous watchPosition which drains battery)
-    intervalId = setInterval(fetchPosition, 60000);
+      // Listen for visibility changes to pause/resume GPS polling
+      const handleVisibilityChange = () => {
+        isVisible = !document.hidden;
+        if (isVisible) fetchPosition(); // Immediate fetch when tab becomes visible
+      };
+      document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-    };
-  }, []);
+      // Refresh GPS every 60s ONLY when tab is visible and on 'open' tab
+      // On other tabs, we don't need fresh GPS as frequently
+      intervalId = setInterval(() => {
+        if (!document.hidden && tab === 'open') {
+          fetchPosition();
+        }
+      }, 60000);
+
+      return () => {
+        if (intervalId) clearInterval(intervalId);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      };
+    }, [tab]); // Re-run when tab changes to adjust polling strategy
 
   const activeMission = useMemo(() => missions.find(m => (['angel_assigned', 'active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);
 
