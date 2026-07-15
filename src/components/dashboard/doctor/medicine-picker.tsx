@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { getGroupedMedicines, GroupedMedicines, Medicine } from '../../../lib/actions/medicine-actions';
 import type { SelectedItem } from '../../../lib/types';
 import TemplateManager from './template-manager';
@@ -7,8 +7,8 @@ import { VirtualizedList } from '../../ui/VirtualizedList';
 import { PlusCircle, Search, X, Minus, Plus, MapPin, Phone, Store, MessageSquare } from 'lucide-react';
 import { addMedicineToTemplate } from '../../../lib/actions/doctor-actions';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { useSupplierDistances } from '../../../hooks/useSupplierDistances';
-import { generateSupplierAvailabilityLink } from '../../../lib/utils';
+import { generateSupplierAvailabilityLink, getSmartSuppliersForItems } from '../../../lib/utils';
+import { SUPPLIERS as STATIC_SUPPLIERS } from '../../../lib/suppliers';
 
 import MedicineListItem from './medicine-list-item';
 
@@ -25,6 +25,11 @@ const getMedicines = () => {
   return medicinePromise;
 };
 
+// Light-weight filter for doctor's supplier view - no API call, no distance calc
+function getVerifiedSuppliersWithPhone(): typeof STATIC_SUPPLIERS {
+  return STATIC_SUPPLIERS.filter(s => s.is_verified && s.phone).slice(0, 15);
+}
+
 export default function MedicinePicker({ selectedItems, onSelectionChange }: MedicinePickerProps) {
   const [medicines, setMedicines] = useState<GroupedMedicines>({});
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -32,15 +37,11 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
   const [isSearching, setIsSearching] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showSuppliers, setShowSuppliers] = useState<string | null>(null);
-    const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
+  const [showAllSuppliers, setShowAllSuppliers] = useState(false);
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
 
-  // Doctor's supplier lookup — only fetch phone-verified suppliers (no location needed for Doctor)
-  // Using a minimal limit to reduce API load; doctors just need quick contact info
-  const { suppliers, isLoading: isLoadingSuppliers } = useSupplierDistances(null);
-  const suppliersWithPhone = useMemo(() =>
-    (suppliers || []).filter(s => s.phone && s.is_verified).slice(0, 10),
-    [suppliers]
-  );
+  // Only fetch suppliers when user clicks "Proveedores" or "Verificar stock"
+  const verifiedSuppliersWithPhone = useMemo(() => getVerifiedSuppliersWithPhone(), []);
 
   // Pre-fetch all medicines on component mount for a faster search experience.
   useEffect(() => {
@@ -177,86 +178,163 @@ export default function MedicinePicker({ selectedItems, onSelectionChange }: Med
       </div>
 
       {/* Supplier finder for selected item */}
-      {showSuppliers && !isLoadingSuppliers && suppliersWithPhone.length > 0 && (
-        <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-3 animate-in slide-in-from-top-2">
-          <div className="flex items-center justify-between mb-2">
-            <h4 className="text-sm font-bold text-teal-800 flex items-center gap-1">
-              <Store size={14} /> Proveedores con stock potencial para: <span className="font-mono">{showSuppliers}</span>
-            </h4>
-            <button onClick={() => setShowSuppliers(null)} className="text-teal-500 hover:text-teal-700 p-1">
-              <X size={16} />
-            </button>
-          </div>
-          <div className="space-y-2 max-h-48 overflow-y-auto">
-            {suppliersWithPhone.map((supplier) => (
-              <button
-                key={supplier.name}
-                type="button"
-                className="w-full text-left p-2 bg-white rounded-lg border border-teal-100 hover:border-teal-300 hover:bg-teal-50 transition-colors flex items-center gap-2"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-teal-900 truncate">{supplier.name}</p>
-                  <p className="text-[10px] text-teal-600 truncate">{supplier.address}</p>
+            {showSuppliers && (
+              <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 mb-3 animate-in slide-in-from-top-2">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-sm font-bold text-teal-800 flex items-center gap-1">
+                    <Store size={14} /> Proveedores con stock potencial para: <span className="font-mono">{showSuppliers}</span>
+                  </h4>
+                  <button onClick={() => setShowSuppliers(null)} className="text-teal-500 hover:text-teal-700 p-1">
+                    <X size={16} />
+                  </button>
                 </div>
-                <div className="flex items-center gap-1">
-                  <a
-                    href={generateSupplierAvailabilityLink(supplier.phone || '', [showSuppliers || ''], '', 'Ángel WMM')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1.5 bg-teal-100 text-teal-600 rounded-md hover:bg-teal-200 hover:text-teal-700 transition-colors"
-                    title={`Contactar a ${supplier.name} por WhatsApp`}
-                    onClick={(e) => e.stopPropagation()} // Prevent card click
-                  >
-                    <MessageSquare size={12} />
-                  </a>
-                  <span className="text-[10px] text-teal-500 bg-teal-100 px-1.5 py-0.5 rounded whitespace-nowrap">
-                    {supplier.hours === '24h' ? '24h' : 'Horario laboral'}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-          <p className="text-[10px] text-teal-600 mt-2 text-center">
-            Llama antes para confirmar disponibilidad.
-          </p>
-        </div>
-      )}
-
-      {/* Quick Stock Check WhatsApp buttons for ALL selected items */}
-      {!showSuppliers && selectedItems.length > 0 && suppliersWithPhone.length > 0 && (
-        <div className="bg-violet-50 border border-violet-200 rounded-xl p-3 mb-3">
-          <h4 className="text-sm font-bold text-violet-800 flex items-center gap-1 mb-2">
-            <MessageSquare size={14} /> Verificar stock de todo vía WhatsApp
-          </h4>
-          <div className="space-y-2">
-                      {suppliersWithPhone.slice(0, 5).map((supplier) => (
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {verifiedSuppliersWithPhone.map((supplier) => (
+                    <button
+                      key={supplier.name}
+                      type="button"
+                      className="w-full text-left p-2 bg-white rounded-lg border border-teal-100 hover:border-teal-300 hover:bg-teal-50 transition-colors flex items-center gap-2"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-teal-900 truncate">{supplier.name}</p>
+                        <p className="text-[10px] text-teal-600 truncate">{supplier.address}</p>
+                      </div>
+                      <div className="flex items-center gap-1">
                         <a
-                          key={supplier.name}
-                          href={generateSupplierAvailabilityLink(
-                            supplier.phone || '',
-                            selectedItems.map(i => `${i.name} x${i.quantity}`),
-                            '',
-                            'Ángel WMM'
-                          )}
+                          href={generateSupplierAvailabilityLink(supplier.phone || '', [showSuppliers || ''], '', 'Ángel WMM')}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full inline-flex items-center gap-2 bg-white rounded-lg border border-violet-100 hover:border-violet-300 hover:bg-violet-50 transition-colors p-2"
+                          className="p-1.5 bg-teal-100 text-teal-600 rounded-md hover:bg-teal-200 hover:text-teal-700 transition-colors"
+                          title={`Contactar a ${supplier.name} por WhatsApp`}
+                          onClick={(e) => e.stopPropagation()} // Prevent card click
                         >
-                <MessageSquare size={14} className="text-violet-600" />
-                <span className="text-xs font-semibold text-violet-900 truncate flex-1">{supplier.name}</span>
-                <span className="text-[10px] text-violet-500 font-medium px-2 py-0.5 rounded bg-violet-100">
-                  {supplier.hours === '24h' ? '24h' : 'Horario'}
-                </span>
-              </a>
-            ))}
-          </div>
-          <p className="text-[10px] text-violet-600 mt-2 text-center">
-            Mensaje prellenado con todos los insumos y cantidades. ¡Solo envía!
-          </p>
-        </div>
-      )}
+                          <MessageSquare size={12} />
+                        </a>
+                        <span className="text-[10px] text-teal-500 bg-teal-100 px-1.5 py-0.5 rounded whitespace-nowrap">
+                          {supplier.hours === '24h' ? '24h' : 'Horario laboral'}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-teal-600 mt-2 text-center">
+                  Llama antes para confirmar disponibilidad.
+                </p>
+              </div>
+            )}
 
-      {selectedItems.length > 0 && (
+            {/* Quick Stock Check WhatsApp buttons for ALL selected items */}
+            {!showSuppliers && selectedItems.length > 0 && verifiedSuppliersWithPhone.length > 0 && (
+              <div className="bg-violet-50 border border-violet-200 rounded-xl p-3 mb-3">
+                <h4 className="text-sm font-bold text-violet-800 flex items-center gap-1 mb-2">
+                  <MessageSquare size={14} /> Verificar stock de todo vía WhatsApp
+                </h4>
+                <div className="space-y-2">
+                            {verifiedSuppliersWithPhone.slice(0, 5).map((supplier) => (
+                              <a
+                                key={supplier.name}
+                                href={generateSupplierAvailabilityLink(
+                                  supplier.phone || '',
+                                  selectedItems.map(i => `${i.name} x${i.quantity}`),
+                                  '',
+                                  'Ángel WMM'
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-full inline-flex items-center gap-2 bg-white rounded-lg border border-violet-100 hover:border-violet-300 hover:bg-violet-50 transition-colors p-2"
+                              >
+                      <MessageSquare size={14} className="text-violet-600" />
+                      <span className="text-xs font-semibold text-violet-900 truncate flex-1">{supplier.name}</span>
+                      <span className="text-[10px] text-violet-500 font-medium px-2 py-0.5 rounded bg-violet-100">
+                        {supplier.hours === '24h' ? '24h' : 'Horario'}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+                <p className="text-[10px] text-violet-600 mt-2 text-center">
+                  Mensaje prellenado con todos los insumos y cantidades. ¡Solo envía!
+                </p>
+              </div>
+            )}
+
+            {/* Smart Supplier Matching - Show best suppliers for ALL selected items based on specialization */}
+            {selectedItems.length > 0 && !showSuppliers && !showAllSuppliers && (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-3">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-sm font-bold text-emerald-800 flex items-center gap-1">
+                    <MessageSquare size={14} /> Mejores proveedores para tu lista completa
+                  </h4>
+                  <button
+                    onClick={() => setShowAllSuppliers(true)}
+                    className="text-xs text-emerald-600 hover:text-emerald-800 font-medium"
+                  >
+                    Ver todos (15) →
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {getSmartSuppliersForItems(selectedItems.map(i => `${i.name} x${i.quantity}`), verifiedSuppliersWithPhone).slice(0, 3).map((supplier: any) => (
+                    <a
+                      key={supplier.name}
+                      href={generateSupplierAvailabilityLink(
+                        supplier.phone || '',
+                        selectedItems.map(i => `${i.name} x${i.quantity}`),
+                        '',
+                        'Ángel WMM'
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center gap-2 bg-white rounded-lg border border-emerald-100 hover:border-emerald-300 hover:bg-emerald-50 transition-colors p-2"
+                    >
+                      <MessageSquare size={14} className="text-emerald-600" />
+                      <span className="text-xs font-semibold text-emerald-900 truncate flex-1">{supplier.name}</span>
+                      <span className="text-[10px] text-emerald-500 font-medium px-2 py-0.5 rounded bg-emerald-100">
+                        {supplier.hours === '24h' ? '24h' : 'Horario'}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+                <p className="text-[10px] text-emerald-600 mt-2 text-center">
+                  Ranking por especialidad médica + cobertura 24h. ¡Contacta directo!
+                </p>
+              </div>
+            )}
+
+            {showAllSuppliers && (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-3">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-sm font-bold text-emerald-800 flex items-center gap-1">
+                    <MessageSquare size={14} /> Todos los proveedores verificados (15)
+                  </h4>
+                  <button onClick={() => setShowAllSuppliers(false)} className="text-emerald-600 hover:text-emerald-800 p-1">
+                    <X size={16} />
+                  </button>
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {verifiedSuppliersWithPhone.map((supplier) => (
+                    <a
+                      key={supplier.name}
+                      href={generateSupplierAvailabilityLink(
+                        supplier.phone || '',
+                        selectedItems.map(i => `${i.name} x${i.quantity}`),
+                        '',
+                        'Ángel WMM'
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center gap-2 bg-white rounded-lg border border-emerald-100 hover:border-emerald-300 hover:bg-emerald-50 transition-colors p-2"
+                    >
+                      <MessageSquare size={14} className="text-emerald-600" />
+                      <span className="text-xs font-semibold text-emerald-900 truncate flex-1">{supplier.name}</span>
+                      <span className="text-[10px] text-emerald-500 font-medium px-2 py-0.5 rounded bg-emerald-100">
+                        {supplier.hours === '24h' ? '24h' : 'Horario'}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedItems.length > 0 && (
         <div className="flex justify-end mb-3">
           <button
             type="button"

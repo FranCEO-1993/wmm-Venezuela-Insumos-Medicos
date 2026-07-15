@@ -13,6 +13,88 @@ export function calculateETA(distanceKm: number): number {
   return Math.max(5, Math.round(5 + (distanceKm * 3.5)));
 }
 
+/**
+ * Smart supplier matching for doctors (no location needed)
+ * Ranks suppliers by: specialty match, 24h availability, chain reliability, verification status
+ * Returns top N suppliers best suited for the given medicine items
+ */
+export function getSmartSuppliersForItems(
+  items: string[],
+  suppliers: any[],
+  limit: number = 5
+): any[] {
+  if (!suppliers.length || !items.length) return [];
+
+  // Keywords that map to medical specializations
+  const specKeywords: Record<string, string[]> = {
+    'oncológico': ['oncología', 'quimioterapia', 'oncofarm', 'oncofarma', 'lenalidomida', 'pomalidomida', 'rituximab', 'trastuzumab'],
+    'pediátrico': ['pediátrico', 'neonatal', 'j.m. de los ríos', 'pediatría', 'fórmulas', 'suspensión', 'jarabe pediátrico'],
+    'quirúrgico': ['quirúrgico', 'suturas', 'mallas', 'instrumental', 'quirófano', 'osteosíntesis'],
+    'trauma': ['trauma', 'perez carreño', 'hemoderivados', 'trombolíticos', 'factor de coagulación'],
+    'diabético': ['diabetes', 'insulina', 'glucosa', 'bomba', 'sensor', 'tiras reactivas', 'glp-1'],
+    'endocrino': ['tiroides', 'hormonas', 'corticoides', 'crecimiento', 'anticonceptivos', 'osteoporosis'],
+    'emergencia': ['emergencia', 'urgencia', '24 horas', '24h', 'adrenalina', 'atropina', 'amiodarona', 'bicarbonato'],
+    'antibióticos': ['antibiótico', 'ampicilina', 'ceftriaxona', 'vancomicina', 'meropenem', 'piperacilina'],
+    'hospitalaria': ['hospital', 'clínica', 'clinica', 'hospitalaria', 'interno'],
+  };
+
+  const scored = suppliers.map(supplier => {
+    let score = 0;
+    const reasons: string[] = [];
+    const supplierText = `${supplier.name} ${supplier.address} ${supplier.chain || ''} ${supplier.notes || ''}`.toLowerCase();
+    const itemsText = items.join(' ').toLowerCase();
+
+    // Check each item for specialty matches
+    items.forEach(item => {
+      const itemLower = item.toLowerCase();
+      Object.entries(specKeywords).forEach(([spec, keywords]) => {
+        if (keywords.some(k => itemLower.includes(k)) && keywords.some(k => supplierText.includes(k))) {
+          score += 20;
+          reasons.push(`Especialista en ${spec}`);
+        }
+      });
+    });
+
+    // Bonus for 24h pharmacies (critical for emergencies)
+    if (supplier.hours === '24h' || supplierText.includes('24h') || supplierText.includes('24 hora')) {
+      score += 15;
+      reasons.push('Disponible 24 horas');
+    }
+
+    // Bonus for verified suppliers
+    if (supplier.is_verified) {
+      score += 10;
+      reasons.push('Verificado recientemente');
+    }
+
+    // Bonus for major chains (reliability)
+    const majorChains = ['farmatodo', 'locatel', 'farmahorro', 'saas', 'farmapatria', 'oncofarma', 'oncovenezuela'];
+    if (majorChains.some(c => supplierText.includes(c))) {
+      score += 8;
+      reasons.push('Cadena mayor confiable');
+    }
+
+    // Bonus for distributors (specialized stock)
+    if (supplierText.includes('distribuidor') || supplierText.includes('mayorista')) {
+      score += 5;
+      reasons.push('Distribuidor mayorista');
+    }
+
+    // Bonus for hospital-located suppliers
+    if (supplierText.includes('hospital') || supplierText.includes('clínica') || supplierText.includes('clinica')) {
+      score += 12;
+      reasons.push('Ubicado en hospital/clínica');
+    }
+
+    return { supplier, score, reasons };
+  });
+
+  return scored
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(s => s.supplier);
+}
+
 export function getTimestamp(): string {
   // Venezuela uses 24-hour time.
   const now = new Date();
