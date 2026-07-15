@@ -178,69 +178,99 @@ export const OpenMissionCard = memo(function OpenMissionCard({
                       )}
                       <span className="text-[9px] bg-slate-100 text-slate-600 font-bold px-1.5 py-0.5 rounded">
                         {match.distanceKm.toFixed(1)} km
-                      </span>
-                      <span className="text-[9px] bg-violet-100 text-violet-700 font-bold px-1.5 py-0.5 rounded">
-                        Score: {match.matchScore}%
-                      </span>
-                      {match.matchedSpecializations?.length && (
-                        <span className="text-[9px] bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded">
-                          {match.matchedSpecializations[0]}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  {waLink && (
-                    <div className="flex items-center justify-center">
-                      <MessageSquareText size={20} className="text-green-500" />
-                    </div>
-                  )}
-                </a>
-              );
-            })}
-          </div>
-        </div>
-      )}
+                                              </span>
+                                              <span className="text-[9px] bg-violet-100 text-violet-700 font-bold px-1.5 py-0.5 rounded">
+                                                Score: {match.matchScore}%
+                                              </span>
+                                              {match.matchedSpecializations?.length && (
+                                                <span className="text-[9px] bg-blue-50 text-blue-700 font-bold px-1.5 py-0.5 rounded">
+                                                  {match.matchedSpecializations[0]}
+                                                </span>
+                                              )}
+                                            </div>
+                                          </div>
+                                          {waLink && (
+                                            <div className="flex items-center justify-center">
+                                              <MessageSquareText size={20} className="text-green-500" />
+                                            </div>
+                                          )}
+                                        </a>
+                                      );})}
+                                  </div>
+                                </div>
+                              )}
 
-      {/* Fallback: nearest verified suppliers (original behavior) */}
-      {!showSmartPreview && combinedMatches.length > 0 && (
-        <div className="mb-4">
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-2 flex items-center gap-1">
-            <Store size={12} /> Proveedores sugeridos
-            {combinedMatches.some(m => m.matchScore !== undefined) && (
-              <span className="text-[9px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded">IA</span>
-            )}
-          </p>
-          <div className="space-y-1.5">
-            {combinedMatches.slice(0, 3).map((match) => (
-              <div key={match.point.name} className="flex items-center justify-between bg-teal-50 border border-teal-200 rounded-lg px-3 py-2">
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-teal-800 truncate">{match.point.name}</p>
-                  <p className="text-[10px] text-teal-600">{match.distanceKm.toFixed(1)} km</p>
-                  {match.matchScore !== undefined && (
-                    <div className="flex items-center gap-1 mt-1">
-                      <span className="text-[9px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded font-bold">
-                        Match: {match.matchScore}%
-                      </span>
-                      {match.reasons && match.reasons.length > 0 && (
-                                                  <Tooltip text={match.reasons.join('; ')} style="help" />
-                                                )}
-                    </div>
-                  )}
-                </div>
-                {match.point.phone && (
-                  <WaButton
-                    phone={match.point.phone}
-                    message={`Hola, soy un Ángel de WMM Rescate. ¿Tienen disponibilidad de: ${missionItemNames.join(', ')}?`}
-                    label="Contactar"
-                    className="bg-green-500 border border-green-600 text-white hover:bg-green-600 rounded-lg px-2.5 py-1 text-[10px] gap-1 shrink-0 ml-2"
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      <div className="flex gap-2">
+                              {/* Fallback: nearest verified suppliers (original behavior) */}
+                              {!showSmartPreview && combinedMatches.length > 0 && (
+                                <div className="mb-4">
+                                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-2 flex items-center gap-1">
+                                    <Store size={12} /> Proveedores sugeridos
+                                    {combinedMatches.some(m => m.matchScore !== undefined) && (
+                                      <span className="text-[9px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded">IA</span>
+                                    )}
+                                  </p>
+                                  <div className="space-y-1.5">
+                                    {combinedMatches.slice(0, 3).map((match) => (
+                                      <div key={match.point.name} className="flex items-center justify-between bg-teal-50 border border-teal-200 rounded-lg px-3 py-2">
+                                        <div className="min-w-0 flex-1">
+                                          <p className="text-xs font-bold text-teal-800 truncate">{match.point.name}</p>
+                                          <p className="text-[10px] text-teal-600">{match.distanceKm.toFixed(1)} km</p>
+                                          {match.matchScore !== undefined && (
+                                            <div className="flex items-center gap-1 mt-1">
+                                              <span className="text-[9px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded font-bold">
+                                                Match: {match.matchScore}%
+                                              </span>
+                                              {match.reasons && match.reasons.length > 0 && (
+                                                                          <Tooltip text={match.reasons.join('; ')} style="help" />
+                                                                        )}
+                                            </div>
+                                          )}
+                                        </div>
+                                        {match.point.phone && (
+                                          <WaButton
+                                            phone={match.point.phone}
+                                            message={`Hola, soy un Ángel de WMM Rescate. ¿Tienen disponibilidad de: ${missionItemNames.join(', ')}?`}
+                                            label="Contactar"
+                                            className="bg-green-500 border border-green-600 text-white hover:bg-green-600 rounded-lg px-2.5 py-1 text-[10px] gap-1 shrink-0 ml-2"
+                                          />
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* HIGH-IMPACT FEATURE: Quick Stock Check - One tap to WhatsApp top 3 suppliers */}
+                              {showSmartPreview && smartSupplierMatches.length > 0 && (
+                                <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+                                  <p className="text-xs font-bold text-emerald-700 mb-2 flex items-center gap-1">
+                                    <Zap size={12} /> Verificación Rápida de Stock
+                                  </p>
+                                  <p className="text-[10px] text-emerald-600 mb-2">Abre WhatsApp pre-llenado a los 3 mejores proveedores para esta misión</p>
+                                  <div className="flex gap-2 flex-wrap">
+                                    {smartSupplierMatches.slice(0, 3).map((match, i) => {
+                                      const supplier = match.supplier;
+                                      if (!supplier.phone) return null;
+                                      const waLink = generateWaLink(
+                                        supplier.phone,
+                                        `Hola, soy un Ángel de WMM Rescate. Misión: ${m.hospital}. ¿Tienen disponibilidad de: ${missionItemNames.join(', ')}?`
+                                      );
+                                      return (
+                                        <a
+                                          key={supplier.name}
+                                          href={waLink}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="flex-1 min-w-[120px] bg-emerald-500 text-white text-[10px] font-bold py-2 px-3 rounded-lg text-center hover:bg-emerald-600 transition-colors flex items-center justify-center gap-1"
+                                        >
+                                          <MessageSquareText size={12} /> #{i + 1} {supplier.name.split(' ')[0]}
+                                        </a>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              )}
+                              <div className="flex gap-2">
         <button
           onClick={() => handleTakeMission(m.id)}
           disabled={!angelName || loadingAction === m.id}
