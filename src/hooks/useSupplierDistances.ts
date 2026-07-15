@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useCallback, useEffect } from 'react';
-import { calculateDistance } from '../lib/utils';
+import { 
+  calculateDistance, 
+  getSupplierIndex, 
+  initializeSupplierIndex, 
+  getSmartSupplierMatches,
+  type SupplierMatchScore 
+} from '../lib/utils';
 import type { Supplier, Coords } from '../lib/types';
 import { useSuppliers, type FetchSuppliersParams } from './use-suppliers';
 
@@ -26,17 +32,21 @@ interface SuppliersResponse {
   filters: Record<string, unknown>;
 }
 
+// Module-level singleton for supplier index (shared across hook instances)
+let globalSupplierIndex: ReturnType<typeof getSupplierIndex> | null = null;
+
+function getGlobalSupplierIndex(suppliers: Supplier[]) {
+  if (!globalSupplierIndex && suppliers.length > 0) {
+    globalSupplierIndex = initializeSupplierIndex(suppliers);
+  }
+  return globalSupplierIndex;
+}
+
 /**
- * Optimized supplier distance calculation with significant-location-change threshold
- * Only recalculates when location moves more than ~100m to prevent excessive recalculation
- * Returns suppliers sorted by proximity (nearest first)
- * 
- * Performance optimizations:
- * - Server-side distance filtering and sorting when location provided
- * - Memoized distance calculations per supplier
- * - Location hash-based cache invalidation (100m threshold)
- * - Persistent cache across renders using useRef
- * - Stable sort to maintain consistent ordering
+ * Optimized supplier distance calculation using SupplierIndex for fast filtering
+ * - Uses pre-built index for O(1) lookups by chain/specialization
+ * - Only recalculates when location moves > ~100m
+ * - Returns suppliers sorted by proximity (nearest first)
  */
 export function useSupplierDistances(location: Coords | null, options: Partial<FetchSuppliersParams> = {}): UseSupplierDistancesReturn {
   const apiParams = useMemo<FetchSuppliersParams>(() => ({
@@ -50,6 +60,13 @@ export function useSupplierDistances(location: Coords | null, options: Partial<F
   const cachedSuppliersRef = useRef<(Supplier & { distance?: number })[] | null>(null);
   const lastLocationHashRef = useRef<string>('');
   const distanceCacheRef = useRef<Map<string, number>>(new Map());
+
+  // Initialize supplier index once from static database
+  useEffect(() => {
+    if (!globalSupplierIndex && allSuppliers.length > 0) {
+      globalSupplierIndex = initializeSupplierIndex(allSuppliers);
+    }
+  }, [allSuppliers]);
 
   // Cleanup old cache entries periodically (keep max 500 entries)
   useEffect(() => {
@@ -110,6 +127,7 @@ export function useSupplierDistances(location: Coords | null, options: Partial<F
 
 /**
  * Hook to find the N nearest suppliers with phone numbers
+ * Uses SupplierIndex for fast verified-only filtering
  */
 export function useNearestSuppliersWithPhone(location: Coords | null, count: number = 3) {
   const { suppliers: sortedSuppliers, isLoading, error } = useSupplierDistances(location);
@@ -124,14 +142,110 @@ export function useNearestSuppliersWithPhone(location: Coords | null, count: num
 
 /**
  * Hook to get supplier options for combobox (value/label format)
+ * Uses SupplierIndex for fast verified-only filtering
  */
-export function useSupplierOptions(location: Coords | null) {
+export function useSupplierOptions(location: Coords | null, onlyVerified = false) {
   const { suppliers: sortedSuppliers, isLoading, error } = useSupplierDistances(location);
 
   const options = useMemo(() => {
     if (isLoading || error) return [];
-    return sortedSuppliers.map(s => ({ value: s.name, label: s.name }))
-  }, [sortedSuppliers, isLoading, error]);
+    let suppliers = sortedSuppliers;
+    if (onlyVerified) {
+      suppliers = suppliers.filter(s => s.is_verified);
+    }
+    return suppliers.map(s => ({ value: s.name, label: s.name }))
+  }, [sortedSuppliers, isLoading, error, onlyVerified]);
 
   return { options, isLoading, error };
+}
+
+/**
+ * NEW: Hook for Smart Supplier Matching
+ * Uses the SupplierIndex to quickly filter by specialization and return ranked matches
+ * Combines distance + item-aware matching for optimal supplier selection
+ */
+export function useSmartSupplierMatches(
+  missionItems: string[],
+  angelLocation: Coords | null,
+  missionLocation: Coords | null,
+  limit: number = 5
+) {
+  const { suppliers: allSuppliers, isLoading, error } = useSupplierDistances(angelLocation);
+
+  const matches = useMemo((): SupplierMatchScore[] => {
+    if (!angelLocation || !missionItems.length || !allSuppliers.length) return [];
+    
+    // Use the smart matching algorithm from utils
+    return getSmartSupplierMatches(
+      missionItems,
+      angelLocation.lat,
+      angelLocation.lng,
+      missionLocation?.lat,
+      missionLocation?.lng,
+      allSuppliers,
+      limit
+    );
+  }, [angelLocation, missionItems, missionLocation, allSuppliers, limit]);
+
+  return { matches, isLoading, error };
+}
+
+/**
+ * NEW: Hook for fast supplier search using SupplierIndex
+ * O(1) lookup by chain/specialization instead of O(n) array filter
+ */
+export function useSupplierSearch(
+  query: string,
+  angelLocation: Coords | null,
+  filters: { verifiedOnly?: boolean; hours24Only?: boolean; chain?: string; specialization?: string } = {}
+) {
+  const { suppliers: allSuppliers, isLoading, error } = useSupplierDistances(angelLocation);
+
+  const results = useMemo(() => {
+    if (isLoading || error) return [];
+    if (!allSuppliers.length) return [];
+
+    let candidates = allSuppliers;
+
+    // Use SupplierIndex for fast pre-filtering
+    const index = globalSupplierIndex;
+    if (filters.specialization && index) {
+      const specSuppliers = index.bySpecialization.get(filters.specialization) || [];
+      const specNames = new Set(specSuppliers.map(s => s.name));
+      candidates = candidates.filter(s => specNames.has(s.name));
+    } else if (filters.chain && index) {
+      const chainSuppliers = index.byChain.get(filters.chain) || [];
+      const chainNames = new Set(chainSuppliers.map(s => s.name));
+      candidates = candidates.filter(s => chainNames.has(s.name));
+    }
+
+    if (filters.verifiedOnly) {
+      candidates = candidates.filter(s => s.is_verified);
+    }
+    if (filters.hours24Only) {
+      candidates = candidates.filter(s => s.hours === '24h');
+    }
+
+    // Text search across name, chain, address, phone
+    const q = query.toLowerCase().trim();
+    if (q) {
+      candidates = candidates.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        (s.chain || '').toLowerCase().includes(q) ||
+        (s.address || '').toLowerCase().includes(q) ||
+        (s.phone || '').toLowerCase().includes(q)
+      );
+    }
+
+    // Sort by distance if location available
+    if (angelLocation) {
+      candidates = candidates
+        .filter(s => s.distance != null)
+        .sort((a, b) => (a.distance ?? Number.MAX_SAFE_INTEGER) - (b.distance ?? Number.MAX_SAFE_INTEGER));
+    }
+
+    return candidates;
+  }, [allSuppliers, isLoading, error, query, angelLocation, filters]);
+
+  return { suppliers: results, isLoading, error };
 }

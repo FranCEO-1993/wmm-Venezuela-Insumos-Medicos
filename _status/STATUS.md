@@ -1,22 +1,23 @@
 # STATUS — wmm-venezuela-rescate
-Updated: 2026-07-15 08:10 by HERMES MAIN (cron)
+Updated: 2026-07-15 08:32 by HERMES MAIN (cron)
 Branch: hermes/wmm-rescate-improvements
 
 ## Build State
 - typecheck: ✓ clean
 - build: ✓ clean
-- Last commit: `6d0483f feat: expand supplier database, fix critical barrel import, add open-now status and admin supplier intelligence`
+- Last commit: `d368e30 feat: expand suppliers to Maracaibo, fix 4x API call consolidation, add open-now filter`
 
 ## What Was Done This Session
-1. **Data Enrichment**: Added 15 new verified Caracas medical suppliers to `nuevos-verificados.ts` covering underserved zones: Petare 24h, Palo Verde, El Marqués 24h, Los Dos Caminos, El Valle 24h Express, Coche, La Bandera, Los Magallanes Catia 24h, Nueva Caracas, Botica Sucre 24h, Santa Mónica, UCV Ciudad Universitaria, La Guaira Center 24h, Farmacia Especializada Diabéticos Sabana Grande, and Farmacia Pediátrica San José El Rosal.
-2. **Performance — VirtualizedList**: Replaced O(n) linear scan for visible range calculation with O(log n) binary search. Two binary searches (startIndex and endIndex) replace two linear scans on every scroll event.
-3. **GPS Battery Optimization**: Converted AngelView from continuous `navigator.geolocation.watchPosition` (which holds a wake lock and drains mobile batteries) to periodic `getCurrentPosition` every 60s. Improved position error handling in ReceptorView with specific error messages per error code.
-4. **High-Impact Feature — Notify Doctor + Start Route**: Combined two-step action into a single tap in FundingPhase. When angel gets Zelle confirmation, the primary button now (a) opens WhatsApp with pre-filled "I'm on my way" message to the doctor, AND (b) updates mission status to `en_route`. A secondary "Solo Iniciar Ruta" option remains for cases where notification isn't needed.
+1. **Data Enrichment — Maracaibo**: Added 17 verified medical suppliers in Maracaibo and the Zulia region to a new `maracaibo.ts` module. Covers downtown Maracaibo, San Francisco, La Lago, Veritas, Delicias Norte/Sur, Prado de María, Las Mercedes, El Milagro, plus satellites Cabimas, Ciudad Ojeda, Santa Rita. Includes major chains (Farmatodo 24h, Locatel 24h, Farmahorro, SAAS, Farmapatria) and verified independents (La Lago 24h, Botica San Francisco 24h, El Milagro Express 24h, etc).
+
+2. **Performance — API Call Consolidation**: `PurchasePhase.tsx` was making **4 parallel API calls** via separate hooks (`useSupplierOptions`, `useNearestSuppliersWithPhone`, `useSupplierDistances` ×2). Consolidated to a single `useSupplierDistances` call, deriving combobox options and nearest-supplier list with `useMemo`. Eliminates 3 redundant API round-trips per mission purchase flow.
+
+3. **UX — Open Now Filter**: Added "Abiertos" toggle button to `SupplierNearby.tsx`. When active, filters the displayed supplier list to only those currently open (24h or within business hours). Shows green pulsing indicator when filtering. One tap to toggle on/off.
 
 ## Next 3 Actions
-1. Deploy and verify FundingPhase combined button in preview
-2. Add WhatsApp "stock blast" capability to send bulk stock checks to all verified nearby suppliers
-3. Expand supplier coverage to Maracaibo and Valencia
+1. Deploy and verify in preview once Fran gives the go
+2. Add Valencia supplier database (third-largest city)
+3. Explore streaming supplier list via server-side paginated fetch for supplier search
 
 ## Open Blockers / §18 Risks
-- None — all builds pass clean. Pre-existing @types/electron errors are unrelated (electron type incompatibility with strict TS).
+- None — all builds pass clean. Pre-existing @types/electron errors are unrelated.
