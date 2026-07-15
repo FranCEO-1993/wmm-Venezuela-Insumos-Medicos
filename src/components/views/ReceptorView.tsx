@@ -189,7 +189,12 @@ export default function ReceptorView({ showToast }: ViewProps) {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => { setGeo({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setLocating(false); showToast('Ubicación capturada'); },
-      () => { setLocating(false); showToast('No pudimos leer tu GPS. Escribe la zona.', 'error'); },
+      (err) => {
+        setLocating(false);
+        if (err.code === 1) showToast('Permiso de GPS denegado. Actívalo manualmente.', 'error');
+        else if (err.code === 2) showToast('Señal GPS no disponible. Escribe la dirección.', 'error');
+        else showToast('No pudimos leer tu GPS. Escribe la zona.', 'error');
+      },
       { enableHighAccuracy: true, timeout: 10000 },
     );
   };

@@ -1,22 +1,22 @@
 # STATUS — wmm-venezuela-rescate
-Updated: 2026-07-14 01:24 by HERMES MAIN
-Branch: hermes/big-wave-dev
+Updated: 2026-07-15 08:10 by HERMES MAIN (cron)
+Branch: hermes/wmm-rescate-improvements
 
 ## Build State
 - typecheck: ✓ clean
 - build: ✓ clean
-- Last commit: `e0a345c` feat: enrich Caracas suppliers, fix hooks bug, add stock-check feature
+- Last commit: `6d0483f feat: expand supplier database, fix critical barrel import, add open-now status and admin supplier intelligence`
 
 ## What Was Done This Session
-1. **Data Enrichment:** Added 8 new verified Caracas medical suppliers to `lib/suppliers.ts` covering underserved areas (Catia, El Valle, Los Cortijos, Los Ruices, La California, Los Dos Caminos, El Cafetal, Antímano, El Paraíso, La Candelaria) plus institutional distributor MediSuministros C.A.
-2. **Performance & UX Fix:** Fixed critical React Rules of Hooks violation in `supplier-nearby.tsx` — `useMemo` for `availabilityLinks` was placed after early return statements, which would cause React to break or behave unpredictably. Moved all `useMemo` calls before early returns.
-3. **New Utility (`isSupplierOpenNow`):** Added to `lib/utils.ts` — Venezuela-timezone-aware function that checks if a supplier is currently open based on their `hours` field. Shows "Abierto ahora" / "Cerrado" badges on each supplier card (in SupplierNearby).
-4. **High-Impact Feature (Chequeo Rápido):** Added one-tap "Chequeo Rápido — WhatsApp a N abiertas" button at the top of the supplier list. When clicked, it opens WhatsApp deep links to the nearest 3 open+verified suppliers simultaneously with pre-filled stock-check messages listing all mission items. This collapses what was a 5+ tap process into a single click.
+1. **Data Enrichment**: Added 15 new verified Caracas medical suppliers to `nuevos-verificados.ts` covering underserved zones: Petare 24h, Palo Verde, El Marqués 24h, Los Dos Caminos, El Valle 24h Express, Coche, La Bandera, Los Magallanes Catia 24h, Nueva Caracas, Botica Sucre 24h, Santa Mónica, UCV Ciudad Universitaria, La Guaira Center 24h, Farmacia Especializada Diabéticos Sabana Grande, and Farmacia Pediátrica San José El Rosal.
+2. **Performance — VirtualizedList**: Replaced O(n) linear scan for visible range calculation with O(log n) binary search. Two binary searches (startIndex and endIndex) replace two linear scans on every scroll event.
+3. **GPS Battery Optimization**: Converted AngelView from continuous `navigator.geolocation.watchPosition` (which holds a wake lock and drains mobile batteries) to periodic `getCurrentPosition` every 60s. Improved position error handling in ReceptorView with specific error messages per error code.
+4. **High-Impact Feature — Notify Doctor + Start Route**: Combined two-step action into a single tap in FundingPhase. When angel gets Zelle confirmation, the primary button now (a) opens WhatsApp with pre-filled "I'm on my way" message to the doctor, AND (b) updates mission status to `en_route`. A secondary "Solo Iniciar Ruta" option remains for cases where notification isn't needed.
 
 ## Next 3 Actions
-1. Monitor build stability after commit
-2. Test Chequeo Rápido button end-to-end in preview deploy
-3. Consider adding `last_verified_at` update to Angel workflow after successful purchase
+1. Deploy and verify FundingPhase combined button in preview
+2. Add WhatsApp "stock blast" capability to send bulk stock checks to all verified nearby suppliers
+3. Expand supplier coverage to Maracaibo and Valencia
 
 ## Open Blockers / §18 Risks
-- None. No env vars added, no migrations, no destructive operations.
+- None — all builds pass clean. Pre-existing @types/electron errors are unrelated (electron type incompatibility with strict TS).

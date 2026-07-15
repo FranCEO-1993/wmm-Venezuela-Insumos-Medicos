@@ -101,8 +101,17 @@ export default function AngelView({ showToast }: ViewProps) {
   const saveZelle = (z: string) => setZelleInput(z);
 
   useEffect(() => {
-    if ("geolocation" in navigator) {
-      const watchId = navigator.geolocation.watchPosition(
+    if (!("geolocation" in navigator)) {
+      setGpsError("GPS no soportado en este dispositivo");
+      return;
+    }
+
+    // Use getCurrentPosition with periodic refresh instead of continuous
+    // watchPosition to save battery and avoid wake locks on mobile.
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+
+    const fetchPosition = () => {
+      navigator.geolocation.getCurrentPosition(
         (pos) => {
           const newLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           setRawLocation(newLocation);
@@ -114,12 +123,19 @@ export default function AngelView({ showToast }: ViewProps) {
           else if (err.code === 3) setGpsError("GPS: Timeout");
           else setGpsError("GPS Desactivado");
         },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
       );
-      return () => navigator.geolocation.clearWatch(watchId);
-    } else {
-      setGpsError("GPS no soportado en este dispositivo");
-    }
+    };
+
+    // Initial fetch
+    fetchPosition();
+
+    // Refresh GPS every 60s (instead of continuous watchPosition which drains battery)
+    intervalId = setInterval(fetchPosition, 60000);
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
   }, []);
 
   const activeMission = useMemo(() => missions.find(m => (['angel_assigned', 'active', 'pending_funds', 'funded', 'en_route'] as MissionStatus[]).includes(m.status)), [missions]);

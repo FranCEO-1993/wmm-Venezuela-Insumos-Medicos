@@ -44,22 +44,43 @@ export function VirtualizedList<T>({
     return { itemOffsets: offsets, totalHeight: total };
   }, [items, getHeight]);
 
+  /**
+   * Binary search to find the visible range — O(log n) instead of O(n).
+   * Finds the first index whose item offset + height > scrollTop,
+   * and the last index whose offset < scrollTop + containerHeight.
+   */
   const visibleRange = useMemo(() => {
-    let startIndex = 0;
-    let endIndex = items.length - 1;
+    if (!items.length) return { startIndex: 0, endIndex: -1 };
 
-    for(let i = 0; i < items.length; i++) {
-        if (itemOffsets[i] + getHeight(i) > scrollTop) {
-            startIndex = i;
-            break;
-        }
+    const offsets = itemOffsets;
+    const bottom = scrollTop + containerHeight;
+
+    // Binary search for startIndex: first item where offset + height > scrollTop
+    let lo = 0;
+    let hi = items.length - 1;
+    let startIndex = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >>> 1;
+      if (offsets[mid] + getHeight(mid) > scrollTop) {
+        startIndex = mid;
+        hi = mid - 1;
+      } else {
+        lo = mid + 1;
+      }
     }
 
-    for(let i = startIndex; i < items.length; i++) {
-        if (itemOffsets[i] > scrollTop + containerHeight) {
-            endIndex = i;
-            break;
-        }
+    // Binary search for endIndex: last item where offset < bottom
+    lo = startIndex;
+    hi = items.length - 1;
+    let endIndex = items.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >>> 1;
+      if (offsets[mid] < bottom) {
+        endIndex = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
     }
 
     startIndex = Math.max(0, startIndex - overscan);
@@ -75,7 +96,6 @@ export function VirtualizedList<T>({
   const visibleItems = useMemo(() => {
     return items.slice(visibleRange.startIndex, visibleRange.endIndex + 1);
   }, [items, visibleRange]);
-
 
   return (
     <div
